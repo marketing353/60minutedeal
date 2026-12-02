@@ -1,0 +1,13 @@
+---
+// Under every price: the dealer's own pricing disclaimer, read from its vehicle
+// pages at build time ("Price includes ... Price does not include ..."), plus
+// its general listing disclaimer. The build fails if the price sentence can't
+// be read. Wording approval: docs/owner-inputs.md.
+import { inventory, asOf } from '../lib/inventory';
+const { lang = 'en' } = Astro.props;
+const inv = inventory();
+---
+<p class="mt-3 text-xs leading-relaxed text-muted" data-disclaimer data-shared>
+  {lang === 'es' ? `Precios anunciados por el concesionario al ${asOf()} (aviso del concesionario en inglés): ` : `Dealer-advertised prices as of ${asOf()}. `}
+  {inv.priceDisclaimer} {inv.disclaimer}
+</p>

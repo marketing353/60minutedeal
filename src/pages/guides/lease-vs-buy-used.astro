@@ -1,0 +1,51 @@
+---
+import Guide from '../../layouts/Guide.astro';
+const faq = [
+  { q: 'Is it better to lease a new car or buy a used one?', a: 'Buying used usually costs less over time because the first owner absorbed the steepest depreciation and you build equity. Leasing can win if you want a new car every few years, drive under the mileage limit, and value the lower payment and warranty coverage.' },
+  { q: 'What are typical lease mileage limits?', a: 'Most leases restrict you to 10,000 to 15,000 miles a year, according to the CFPB, with charges for extra miles and excess wear.' },
+  { q: 'Can I lease a used car?', a: 'Some lenders offer used-car leases, but they are uncommon. Most used cars are bought with cash or a loan.' },
+  { q: 'What happens if I end a lease early?', a: 'You may owe early termination charges, which can be large. A loan can be paid off early, usually without penalty; check the contract.' },
+  { q: 'Do I own anything at the end of a lease?', a: 'No, unless you buy the car at its residual value. Lease payments build no equity.' },
+  { q: 'Who should buy used instead of leasing?', a: 'Anyone who drives a lot (common for Ventura County commuters on the 101 and 118), keeps cars five years or more, or wants to modify the vehicle, which matters for Jeep and truck owners.' },
+];
+const sources = [
+  { label: 'CFPB: leasing versus buying a car', url: 'https://www.consumerfinance.gov/ask-cfpb/what-should-i-know-about-leasing-versus-buying-a-car-en-815/' },
+  { label: 'CFPB: auto loan key terms', url: 'https://www.consumerfinance.gov/consumer-tools/auto-loans/answers/key-terms/' },
+  { label: 'Stellantis Certified Pre-Owned (warranty terms)', url: 'https://www.fcacertified.com/' },
+  { label: 'Cox Automotive: used-vehicle inventory, October 2026', url: 'https://www.coxautoinc.com/insights/used-vehicle-inventory-october-2026/' },
+];
+---
+<Guide
+  slug="lease-vs-buy-used"
+  title="Lease vs Buy Used: Which Costs Less in 2026?"
+  h1="Lease a New Car or Buy Used? How to Decide"
+  description="Leasing new vs buying used, compared on monthly cost, mileage limits, equity, repairs and flexibility, with the situations where each one wins."
+  answer="Buy used if you drive more than about 12,000 miles a year, keep cars five years or longer, or want to own and modify the vehicle; lease new only if you want a new car every two or three years, stay within a 10,000-to-15,000-mile limit, and accept owning nothing at the end."
+  faq={faq} sources={sources}
+  related={[{ href: '/certified-pre-owned', label: 'Certified pre-owned (warranty without the lease)' }, { href: '/car-payment-calculator', label: 'Payment calculator' }, { href: '/used-cars-under-30000', label: 'Used cars under $30,000' }]}
+>
+  <h2>Side by side</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th></th><th>Lease a new car</th><th>Buy a used car</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Monthly payment</th><td>Often lower than a loan on the same new car</td><td>Depends on price and term; no balloon at the end</td></tr>
+        <tr><th scope="row">Mileage</th><td>Usually 10,000–15,000 a year, extra miles charged</td><td>Unlimited</td></tr>
+        <tr><th scope="row">Equity</th><td>None unless you buy it out</td><td>Yours once the loan is paid</td></tr>
+        <tr><th scope="row">Wear and modifications</th><td>Excess-wear charges; modifications restricted</td><td>Your call (lift kits, tyres, racks)</td></tr>
+        <tr><th scope="row">Ending early</th><td>Early termination charges</td><td>Sell or trade any time</td></tr>
+        <tr><th scope="row">Repairs</th><td>Mostly under factory warranty</td><td>Your cost after warranty; CPO adds powertrain cover</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Three quick tests</h2>
+  <ol>
+    <li><strong>Miles:</strong> check last year's odometer change. If it is over the lease allowance you would pick, buying used almost always wins.</li>
+    <li><strong>Years you keep a car:</strong> leasing means a payment forever; a bought car eventually has none.</li>
+    <li><strong>Warranty worries:</strong> a certified pre-owned Jeep, Ram, Dodge or Chrysler carries a 7-year/100,000-mile powertrain warranty from its original sale date, which removes much of the repair risk without leasing.</li>
+  </ol>
+
+  <h2>The middle option</h2>
+  <p>A two-to-three-year-old car coming off a lease is often the best of both: someone else paid for the first years of depreciation, miles are usually moderate because of the lease cap, and some factory warranty may remain. Ask for "lease returns" in your brief.</p>
+</Guide>

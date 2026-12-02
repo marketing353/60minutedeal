@@ -1,0 +1,62 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import { monthlyPayment, usd } from '../../lib/format';
+const price = 25000, apr = 11.19, term = 72;
+const rows = [0, 10, 20, 30].map((pct) => {
+  const L = price * (1 - pct / 100);
+  const p = monthlyPayment(L, apr, term);
+  return { pct, down: price - L, L, p, interest: p * term - L };
+});
+const faq = [
+  { q: 'How much should I put down on a used car?', a: `Many buyers aim for 10% to 20% of the price. More down means a smaller loan, a lower payment and less total interest; on the $25,000 example on this page, going from 10% to 20% down saves about ${usd(rows[1].interest - rows[2].interest)} in interest over 72 months.` },
+  { q: 'Can I buy a used car with no money down?', a: 'Sometimes, depending on credit and the lender. You will borrow more, pay more interest, and start with a loan that may be larger than the car is worth.' },
+  { q: 'Does a trade-in count as a down payment?', a: 'Yes. Its value (after any loan payoff) reduces the amount you finance, just like cash.' },
+  { q: 'Does a bigger down payment get me a lower rate?', a: 'It can help: the lender is taking less risk. The rate depends mainly on credit, but the smaller loan always reduces the total interest.' },
+  { q: 'Should I put down more or keep cash for emergencies?', a: 'Keep an emergency cushion first. A used car out of warranty can need tyres, brakes or a battery in the first year.' },
+  { q: 'What is the average used-car payment right now?', a: 'Experian put it at $542 a month in Q2 2026, on an average used loan of $27,852.' },
+];
+const sources = [
+  { label: 'CFPB: Take control of your auto loan (guide, PDF)', url: 'https://files.consumerfinance.gov/f/documents/cfpb_auto_loan_guide.pdf' },
+  { label: 'CFPB: auto loan key terms (negative equity)', url: 'https://www.consumerfinance.gov/consumer-tools/auto-loans/answers/key-terms/' },
+  { label: 'Experian: Q2 2026 automotive finance (average used loan and payment)', url: 'https://www.experianplc.com/newsroom/press-releases/2026/hybrids-continue-to-gain-ground-amid-elevated-gas-prices--accord' },
+  { label: 'Experian: used car loan rates, Q2 2026', url: 'https://www.experian.com/blogs/ask-experian/used-car-loan-rates/' },
+];
+---
+<Guide
+  slug="how-much-down-payment-for-a-used-car"
+  title="How Much Down Payment for a Used Car? 0% vs 10% vs 20%, With the Numbers"
+  h1="How Much Should You Put Down on a Used Car?"
+  description="What 0%, 10%, 20% and 30% down do to the payment and the total interest on a $25,000 used car at today's average used-car rate, plus when a trade-in counts as your down payment."
+  answer={`Put down at least 10% of a used car's price, and 20% if you can: on a ${usd(price)} car at ${apr}% APR over ${term} months, 20% down instead of nothing lowers the payment by about ${usd(rows[0].p - rows[2].p)} a month and saves about ${usd(rows[0].interest - rows[2].interest)} in interest.`}
+  faq={faq} sources={sources}
+  related={[{ href: '/car-payment-calculator', label: 'Payment calculator' }, { href: '/trade-in-value', label: 'Value my trade (counts as a down payment)' }, { href: '/used-cars-under-25000', label: 'Used cars under $25,000' }]}
+>
+  <h2>{usd(price)} used car, {apr}% APR, {term} months</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Down</th><th>Cash down</th><th>Financed</th><th>Monthly</th><th>Total interest</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td>{r.pct}%</td><td>{usd(r.down)}</td><td>{usd(r.L)}</td><td>{usd(r.p)}</td><td>{usd(r.interest)}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>{apr}% is Experian's Q2 2026 average for used-car loans; payments exclude tax and fees. The CFPB's point in plain terms: the larger the down payment, the less you borrow and the lower the total cost.</p>
+
+  <h2>Why 10% to 20% is the usual target</h2>
+  <ul>
+    <li><strong>It keeps you above water.</strong> With little down, the loan balance can exceed the car's value (negative equity), which hurts if you need to sell or trade early.</li>
+    <li><strong>It cuts the interest you pay,</strong> as the table shows, more than it cuts the payment.</li>
+    <li><strong>It gives a lender less risk,</strong> which helps most when credit is thin or damaged.</li>
+  </ul>
+
+  <h2>Where the down payment can come from</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Source</th><th>Counts as down?</th><th>Watch out for</th></tr></thead>
+      <tbody>
+        <tr><td>Cash or savings</td><td>Yes</td><td>Keep an emergency fund for first-year repairs</td></tr>
+        <tr><td>Trade-in equity</td><td>Yes, the value minus any payoff</td><td>If you owe more than it is worth, that amount is added to the loan instead</td></tr>
+        <tr><td>Manufacturer or dealer rebate</td><td>Usually reduces the price</td><td>Rarely offered on used cars</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Not sure what your trade is worth? <a href="/trade-in-value">Send it for an appraisal</a> first; the answer often decides how much cash you need.</p>
+</Guide>

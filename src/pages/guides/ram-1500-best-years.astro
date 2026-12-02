@@ -1,0 +1,81 @@
+---
+import Guide from '../../layouts/Guide.astro';
+const r = (id: string) => `https://www.nhtsa.gov/recalls?nhtsaId=${id}`;
+const faq = [
+  { q: 'What is the best year for a used Ram 1500?', a: 'On the evidence available, 2023: it is the model year J.D. Power rated as the most dependable large light-duty pickup in its 2026 study, it still offers the HEMI V8, and it was the last EcoDiesel year. For the lowest price, a 2019–2020 crew cab built after May 2019 earned IIHS Top Safety Pick+.' },
+  { q: 'Which Ram 1500 years should I be careful with?', a: '2019 is the first year of the redesigned truck and is covered by both the tailgate recall 22V904 and the stability-control software recall 24V653. EcoDiesel trucks from 2014–2019 need the stall recall 23V411. None of these makes a truck unbuyable once repaired.' },
+  { q: 'Is a Ram 1500 Classic a good buy?', a: 'The Classic is the previous-generation truck sold new from 2019 to 2024. It is a different, older design than a same-year DT, so compare it against 2009–2018 Rams, not against the new body.' },
+  { q: 'Did the 2025 Ram 1500 have a V8?', a: 'No. For 2025 the HEMI was dropped and the 3.0 Hurricane twin-turbo six took over, in 420 hp and 540 hp versions. The 5.7 HEMI returned for 2026 at 395 hp.' },
+  { q: 'Which Ram 1500 tows the most?', a: 'Ram\'s 2025 chart lists 11,600 lb for a 4x2 Quad Cab Tradesman with the 6\'4" box, the standard-output Hurricane and 3.92 axle. A 2026 with the HEMI is rated at up to 11,470 lb.' },
+  { q: 'Which Ram 1500 gets the best fuel economy?', a: 'The EcoDiesel. EPA rates a 2022 4WD EcoDiesel at 24 mpg combined, against 19 mpg for both the 2024 HEMI eTorque and the 2025 Hurricane.' },
+  { q: 'Is the TRX worth looking for used?', a: 'It was sold for 2021–2024 with a supercharged 6.2 V8 and Ram has announced a return. It is a specialist off-road truck with fuel and tyre costs to match.' },
+];
+const sources = [
+  { label: 'J.D. Power 2026 Vehicle Dependability Study winners (via Guide Auto Web)', url: 'https://www.guideautoweb.com/en/articles/81176/the-most-dependable-used-vehicles-in-2026-according-to-j-d.-power/' },
+  { label: 'IIHS Top Safety Pick 2019', url: 'https://www.iihs.org/ratings/top-safety-picks/2019' },
+  { label: 'IIHS Top Safety Pick 2020', url: 'https://www.iihs.org/ratings/top-safety-picks/2020' },
+  { label: 'IIHS Top Safety Pick 2023', url: 'https://www.iihs.org/ratings/top-safety-picks/2023' },
+  { label: 'NHTSA recall 22V904000 (tailgate)', url: r('22V904000') },
+  { label: 'NHTSA recall 24V653000 (ABS software / ESC)', url: r('24V653000') },
+  { label: 'NHTSA recall 23V411000 (EcoDiesel stall)', url: r('23V411000') },
+  { label: 'NHTSA recall 19V347000 (power-lock tailgate)', url: r('19V347000') },
+  { label: 'fueleconomy.gov: 2019 Ram 1500 eTorque', url: 'https://www.fueleconomy.gov/feg/noframes/40737.shtml' },
+  { label: 'fueleconomy.gov: 2022 Ram 1500 EcoDiesel 4WD', url: 'https://www.fueleconomy.gov/feg/noframes/44399.shtml' },
+  { label: 'fueleconomy.gov: 2024 Ram 1500 5.7 eTorque 4WD', url: 'https://www.fueleconomy.gov/feg/noframes/46854.shtml' },
+  { label: 'fueleconomy.gov: 2024 Ram 1500 TRX', url: 'https://www.fueleconomy.gov/feg/noframes/46855.shtml' },
+  { label: 'fueleconomy.gov: 2024 Ram 1500 Classic', url: 'https://www.fueleconomy.gov/feg/noframes/47623.shtml' },
+  { label: 'fueleconomy.gov: 2025 Ram 1500 3.0 4WD', url: 'https://www.fueleconomy.gov/feg/noframes/47725.shtml' },
+  { label: 'Stellantis: 2025 Ram 1500 towing chart (PDF)', url: 'https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2025_Ram_1500_Towingo641sfdhdb3h854lbudqh2hi23.pdf' },
+  { label: 'Motor1: 2026 Ram 1500 HEMI returns', url: 'https://www.motor1.com/news/761717/2026-ram-1500-v8-hemi-returns/' },
+  { label: 'Wikipedia: Ram pickup', url: 'https://en.wikipedia.org/wiki/Ram_pickup' },
+];
+---
+<Guide
+  slug="ram-1500-best-years"
+  title="Ram 1500 Best Years to Buy Used (2019–2026): Dependability, Engines, Recalls"
+  h1="Ram 1500 Best Years to Buy Used"
+  description="The best used Ram 1500 years: the 2023 J.D. Power dependability winner, 2019–2020 IIHS Top Safety Pick+ crew cabs, which years have the HEMI or EcoDiesel, and the recalls by year."
+  answer="The strongest case is for a <strong>2023 Ram 1500</strong>: J.D. Power's 2026 Vehicle Dependability Study named it the most dependable large light-duty pickup, and 2023 still offered the 5.7 HEMI and, for the last time, the EcoDiesel. On a smaller budget, a <strong>2019–2020 crew cab built after May 2019</strong> earned IIHS Top Safety Pick+. Skip the idea that a 2019–2024 truck is automatically the new design; the old one was sold alongside it as the 1500 Classic."
+  faq={faq} sources={sources}
+  briefInterest="Ram 1500" briefHeading="Tell us what Ram 1500 you are after"
+  relatedModels={['ram-1500', 'ram-2500']}
+  related={[{ href: '/used-cars-under-30000', label: 'Used cars under $30,000' }, { href: '/car-payment-calculator', label: 'Payment calculator' }]}
+>
+  <h2>Year-by-year: what you get</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Model year</th><th>Engines offered</th><th>Ratings and awards</th><th>Recalls to confirm</th></tr></thead>
+      <tbody>
+        <tr><td>2019</td><td>3.6 V6 with eTorque, 5.7 HEMI</td><td>IIHS TSP+ (crew cab built after May 2019)</td><td>22V904, 24V653</td></tr>
+        <tr><td>2020</td><td>3.6, 5.7, 3.0 EcoDiesel</td><td>IIHS TSP+ (crew cab)</td><td>22V904</td></tr>
+        <tr><td>2021–2022</td><td>3.6, 5.7, EcoDiesel, TRX 6.2</td><td>IIHS Top Safety Pick</td><td>22V904, 24V653</td></tr>
+        <tr><td>2023</td><td>Same; last EcoDiesel year</td><td>IIHS Top Safety Pick; J.D. Power 2026 VDS segment winner</td><td>24V653</td></tr>
+        <tr><td>2024</td><td>3.6, 5.7; last TRX</td><td>n/a in our sources</td><td>24V653</td></tr>
+        <tr><td>2025</td><td>3.0 Hurricane only (420 or 540 hp); no V8</td><td>Highest tow rating, 11,600 lb</td><td>Run the VIN</td></tr>
+        <tr><td>2026</td><td>Hurricane plus the returning 5.7 HEMI (395 hp)</td><td>Up to 11,470 lb with HEMI</td><td>Run the VIN</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The previous design (DS, 2009–2018) carries its own recalls, including <a href={r('19V347000')}>19V347</a> for power-locking tailgates on 2013–2018 trucks and <a href={r('23V411000')}>23V411</a> on 2014–2019 EcoDiesels (engine stall).</p>
+
+  <h2>Pick by how you will use it</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Your use</th><th>Years and engine to shortlist</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Long highway commute</td><td>2020–2023 EcoDiesel</td><td>24 mpg combined (EPA, 2022 4WD)</td></tr>
+        <tr><td>Heavy trailer</td><td>2025 Hurricane or 2026 HEMI, right axle</td><td>11,600 / 11,470 lb maximums</td></tr>
+        <tr><td>V8 sound and simplicity</td><td>2019–2024 or 2026 5.7 HEMI</td><td>No HEMI in 2025</td></tr>
+        <tr><td>Lowest price, newer body</td><td>2019–2020 crew cab</td><td>IIHS TSP+ for qualifying builds</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Before you sign</h2>
+  <ul>
+    <li>Look at the door-jamb label for the exact tow and payload figures; the brochure maximum rarely matches the truck in front of you.</li>
+    <li>Confirm which tailgate it has and test it: <a href={r('22V904000')}>22V904</a> covers striker alignment on 2019–2022 trucks.</li>
+    <li>Ask whether the ABS software update <a href={r('24V653000')}>24V653</a> has been flashed on 2019 and 2021–2024 trucks.</li>
+    <li>Check for a factory hitch and brake controller if you plan to tow.</li>
+  </ul>
+</Guide>

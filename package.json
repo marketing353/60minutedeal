@@ -1,17 +1,31 @@
 {
-  "name": "60minutedeal",
-  "version": "1.0.0",
-  "description": "60 Minute Car Deals — Stop shopping. Start driving.",
+  "name": "usedcarssimivalley",
+  "version": "2.0.0",
   "private": true,
-  "type": "commonjs",
-  "scripts": {
-    "dev": "node dev-server.js",
-    "start": "node dev-server.js"
+  "type": "module",
+  "description": "usedcarssimivalley.com: used-car leads for Simi Valley Chrysler Dodge Jeep Ram",
+  "engines": {
+    "node": ">=20"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "scripts": {
+    "inventory": "node scripts/fetch-inventory.mjs",
+    "dev": "node scripts/fetch-inventory.mjs --allow-cache && astro dev",
+    "build": "node scripts/fetch-inventory.mjs && astro build && node scripts/check-build.mjs",
+    "build:fixture": "INVENTORY_FIXTURE=tests/fixtures/inventory.json node scripts/fetch-inventory.mjs && astro build && node scripts/check-build.mjs",
+    "check": "node scripts/check-build.mjs",
+    "test": "vitest run",
+    "favicons": "node scripts/make-favicons.mjs"
+  },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1"
+    "@astrojs/vercel": "^8.2.11",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
+    "astro": "^5.18.2",
+    "node-html-parser": "^9.0.7",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

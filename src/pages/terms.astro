@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { DEALER, OPERATOR } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Terms', path: '/terms' }];
+---
+<Base title="Terms of Use | usedcarssimivalley.com" description="The terms for using usedcarssimivalley.com: prices, availability, payment examples, links to the dealer's site and your use of the forms." path="/terms" schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap prose-site">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Terms of use</h1>
+    <p class="text-lg">By using usedcarssimivalley.com you agree to these terms; the short version is that prices and availability come from the dealership and can change, payment figures are examples, and sending a brief commits you to nothing. {OPERATOR.statement}</p>
+    <h2>Prices and availability</h2>
+    <p>Vehicle prices are the dealership's advertised prices, read from its website once a day. What each price includes and excludes is stated in the dealer's disclaimer printed under every vehicle grid; government fees and taxes are always extra. A vehicle may sell between updates. If a price on this site differs from the dealership's current advertised price, the dealership's price applies; please tell us so we can fix it.</p>
+    <h2>Payment examples and the calculator</h2>
+    <p>Payment figures are illustrations based on the assumptions stated next to them, not offers of credit. Your rate and terms depend on a lender's review of your application.</p>
+    <h2>Vehicle information</h2>
+    <p>Equipment, colours, mileage and photos come from the dealership's listing and can contain errors. Confirm anything that matters to you with a salesperson and on the vehicle's window sticker (the FTC Buyers Guide) before you buy.</p>
+    <h2>Your requests</h2>
+    <p>Sending a brief or trade-in request is not an offer to buy or sell and creates no obligation. Please give accurate contact details and do not submit requests for other people without their permission.</p>
+    <h2>Links</h2>
+    <p>"View details" and financing links go to {DEALER.name}'s own website, which has its own terms and privacy policy.</p>
+    <h2>Trademarks</h2>
+    <p>Chrysler, Dodge, Jeep and Ram are registered trademarks of FCA US LLC. Other vehicle makes and model names belong to their owners and are used only to describe vehicles for sale.</p>
+    <h2>Liability and law</h2>
+    <p>The site is provided as is. To the extent the law allows, the operator is not liable for indirect losses arising from use of the site. These terms are governed by California law.</p>
+    <p>Questions: call {DEALER.salesPhone}.</p>
+  </article>
+</Base>

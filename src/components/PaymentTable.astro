@@ -1,0 +1,21 @@
+---
+// Example payments. Always states APR, term, down payment and "with approved credit".
+import { PAYMENT_ASSUMPTIONS as A } from '../config/site';
+import { monthlyPayment, usd } from '../lib/format';
+interface Props { prices: number[]; caption?: string; lang?: 'en' | 'es' }
+const { prices, caption, lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const rows = [...new Set(prices.map((p) => Math.round(p / 500) * 500))].sort((a, b) => a - b);
+---
+<div class="tbl-wrap" data-shared>
+  <table class="tbl" data-payment-table>
+    <caption class="mb-2 text-left text-sm text-muted">{caption || 'Example monthly payments'}: {A.apr}% APR (Experian's Q2 2026 average for used vehicles; yours depends on credit), {A.downPct}% down, with approved credit, before tax, title, registration and fees. Examples only, not an offer.</caption>
+    <thead><tr><th scope="col">{es ? 'Precio' : 'Price'}</th>{A.terms.map((t) => <th scope="col">{t} mo</th>)}</tr></thead>
+    <tbody>
+      {rows.map((p) => {
+        const financed = p * (1 - A.downPct / 100);
+        return <tr><th scope="row">{usd(p)}</th>{A.terms.map((t) => <td>{usd(monthlyPayment(financed, A.apr, t))}</td>)}</tr>;
+      })}
+    </tbody>
+  </table>
+</div>

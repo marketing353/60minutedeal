@@ -1,0 +1,14 @@
+{
+  "source": "OSRM routing on OpenStreetMap data (router.project-osrm.org), free-flow drive time with no traffic, from each city centre to 2350 1st Street, Simi Valley",
+  "computed": "2026-12-02",
+  "rows": [
+    { "city": "Moorpark", "county": "Ventura", "miles": 7.8, "minutes": 11 },
+    { "city": "Thousand Oaks", "county": "Ventura", "miles": 12.5, "minutes": 19 },
+    { "city": "Chatsworth", "county": "Los Angeles", "miles": 12.5, "minutes": 17 },
+    { "city": "Agoura Hills", "county": "Los Angeles", "miles": 16.9, "minutes": 25 },
+    { "city": "Camarillo", "county": "Ventura", "miles": 18.3, "minutes": 27 },
+    { "city": "Oxnard", "county": "Ventura", "miles": 27.7, "minutes": 40 },
+    { "city": "Santa Clarita", "county": "Los Angeles", "miles": 29.6, "minutes": 39 },
+    { "city": "Ventura", "county": "Ventura", "miles": 33.6, "minutes": 46 }
+  ]
+}

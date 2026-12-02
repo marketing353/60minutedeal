@@ -1,0 +1,85 @@
+---
+import Guide from '../../layouts/Guide.astro';
+const r = (id: string) => `https://www.nhtsa.gov/recalls?nhtsaId=${id}`;
+const faq = [
+  { q: 'Which Jeep Wrangler years should you avoid?', a: 'Avoid any Wrangler, of any year, whose safety recalls are still open. By recall count, the 2018–2019 JL, manual-transmission cars from 2018–2023 and the 2020–2025 4xe carry the most campaigns to verify; with the remedies done they are not automatically bad buys.' },
+  { q: 'Is the 2018 Wrangler a bad year?', a: 'The 2018 is the year the JL launched, and early JLs got the front track bar bracket recall (18V675, 2018–2019) and, with a manual, the clutch recall (23V116). The 2018 model year also includes the last JKs, so check which one it is.' },
+  { q: 'Are Wrangler 4xe battery fires still a problem?', a: 'Recall 25V741 covers 2020–2025 Wrangler 4xe models. Until the final remedy is done, NHTSA tells owners to park outside, away from structures, and not to charge. A 4xe with the remedy completed has had the fix.' },
+  { q: 'What is the safest used Wrangler year to buy?', a: 'We do not rank years for safety. What we can tell you is which recalls apply to each year (table above) and how to check a VIN at nhtsa.gov/recalls, which shows only unrepaired recalls for that vehicle.' },
+  { q: 'Do JK Wranglers (2007–2018) have the same problems?', a: 'No, the recalls in this guide are mostly JL-era. The JK had a 3.8 V6 for 2007–2011 and the 3.6 Pentastar from 2012; run the VIN for its own recall history.' },
+  { q: 'Is death wobble a recall?', a: 'We did not find an NHTSA recall campaign for Wrangler steering shimmy. If a test drive shakes after a bump at speed, have the track bar, steering damper, tie rods and ball joints inspected before buying.' },
+];
+const sources = [
+  { label: 'NHTSA recall 18V675000 (2018–2019 track bar bracket)', url: r('18V675000') },
+  { label: 'NHTSA recall 23V116000 (manual clutch pressure plate)', url: r('23V116000') },
+  { label: 'NHTSA recall 23V787000 (2021–2023 4xe battery)', url: r('23V787000') },
+  { label: 'NHTSA recall 24V720000 (4xe battery, superseded)', url: r('24V720000') },
+  { label: 'NHTSA recall 25V741000 (2020–2025 4xe battery)', url: r('25V741000') },
+  { label: 'NHTSA recall 26V363000 (2021–2025 power-steering pump wiring)', url: r('26V363000') },
+  { label: 'NHTSA recall 26V456000 (2026 steel wheels)', url: r('26V456000') },
+  { label: 'Stellantis: 2026 Jeep Wrangler specifications (PDF)', url: 'https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2026_JP_Wrangler_SPl4u58u77eeicb0t51n2lc8s5fg.pdf' },
+  { label: 'fueleconomy.gov: 2021 Wrangler 4xe', url: 'https://www.fueleconomy.gov/feg/noframes/43801.shtml' },
+  { label: 'fueleconomy.gov: 2020 Wrangler EcoDiesel', url: 'https://www.fueleconomy.gov/feg/noframes/45689.shtml' },
+  { label: 'fueleconomy.gov: 2021 Wrangler 392', url: 'https://www.fueleconomy.gov/feg/noframes/43682.shtml' },
+  { label: 'Wikipedia: Jeep Wrangler (JK)', url: 'https://en.wikipedia.org/wiki/Jeep_Wrangler_(JK)' },
+  { label: 'Wikipedia: Jeep Wrangler (JL)', url: 'https://en.wikipedia.org/wiki/Jeep_Wrangler_(JL)' },
+  { label: 'The Drive: Jeep plug-in hybrids discontinued', url: 'https://www.thedrive.com/news/all-jeep-and-chrysler-plug-in-hybrid-models-are-officially-dead-exclusive' },
+];
+---
+<Guide
+  slug="used-jeep-wrangler-years-to-avoid"
+  title="Used Jeep Wrangler Years to Avoid (2018–2026): Recalls by Year, Explained"
+  h1="Used Jeep Wrangler Years to Avoid, and What to Check Instead"
+  description="Which used Wrangler years carry the most recalls: 2018–2019 JL track bar, 2018–2023 manual clutch, 2020–2025 4xe battery. A year-by-year table and how to check any VIN."
+  answer="The Wrangler years to be most careful with are the <strong>2018–2019 JL</strong> (track bar bracket recall), <strong>manual-gearbox cars from 2018 to 2023</strong> (clutch recall) and every <strong>2020–2025 4xe</strong> (battery fire recall, park outside until fixed). The year alone does not make a Wrangler good or bad: a car from those years with every remedy completed is a reasonable buy, and one with open recalls is not, whatever its age."
+  faq={faq} sources={sources}
+  briefInterest="Jeep Wrangler" briefHeading="Tell us which Wrangler you want"
+  relatedModels={['jeep-wrangler', 'jeep-gladiator']}
+  related={[{ href: '/used-cars-under-25000', label: 'Used cars under $25,000' }, { href: '/guides/used-car-checklist', label: 'Used car checklist' }]}
+>
+  <h2>JL Wrangler by model year</h2>
+  <p>The current JL went on sale in fall 2017 as a 2018 model. The recalls listed are the notable ones in NHTSA's database; there are others, so run the VIN.</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Year</th><th>New that year</th><th>Recalls that reach it</th></tr></thead>
+      <tbody>
+        <tr><td>2018</td><td>JL launch (last JKs also sold as 2018s)</td><td>18V675 track bar bracket; 23V116 if manual</td></tr>
+        <tr><td>2019</td><td>2.0 turbo appears in EPA listings</td><td>18V675; 23V116 if manual</td></tr>
+        <tr><td>2020</td><td>3.0 EcoDiesel; eTorque 3.6</td><td>23V116 if manual; 25V741 for the few 2020 4xe in NHTSA's population</td></tr>
+        <tr><td>2021</td><td>4xe plug-in hybrid; 6.4 V8 "392"</td><td>23V116 if manual; 23V787 and 25V741 (4xe); 26V363</td></tr>
+        <tr><td>2022–2023</td><td>Last EcoDiesel and eTorque years</td><td>Same as 2021</td></tr>
+        <tr><td>2024–2025</td><td>Refresh for 2024</td><td>25V741 (4xe); 26V363</td></tr>
+        <tr><td>2026</td><td>Spec sheet lists no 4xe</td><td>26V456 steel wheels</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What each of those recalls means for a buyer</h2>
+  <ul>
+    <li><strong>Track bar bracket, <a href={r('18V675000')}>18V675</a>:</strong> poor welds on the front track bar bracket can let it separate from the frame, which reduces steering control. Early JLs only.</li>
+    <li><strong>Clutch, <a href={r('23V116000')}>23V116</a>:</strong> the pressure plate on manual cars can overheat and break apart. If the seller can't show the repair, assume it needs doing.</li>
+    <li><strong>4xe battery, <a href={r('25V741000')}>25V741</a>:</strong> the high-voltage battery can fail internally and burn. It supersedes 23V787 and 24V720, so a receipt for those older campaigns is not proof of the final fix.</li>
+    <li><strong>Power-steering wiring, <a href={r('26V363000')}>26V363</a>:</strong> the electro-hydraulic pump harness can overheat with the key off. NHTSA's interim advice is to park outside.</li>
+  </ul>
+
+  <h2>A 10-minute check on any used Wrangler</h2>
+  <ol>
+    <li>Copy the VIN from the listing and enter it at nhtsa.gov/recalls. Anything listed is unrepaired.</li>
+    <li>Ask for the service records showing completed campaigns, especially on a 4xe.</li>
+    <li>Look under the front: the track bar and its brackets, the steering damper, and any aftermarket lift parts.</li>
+    <li>On a manual, feel for slipping or a burning smell under load.</li>
+    <li>On a 4xe, plug it in during the visit and watch it accept a charge.</li>
+  </ol>
+
+  <h2>JK or JL?</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th></th><th>JK (2007–2018)</th><th>JL (2018 onward)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Engines</th><td>3.8 V6 to 2011, 3.6 V6 from 2012</td><td>3.6 V6, 2.0 turbo, EcoDiesel 2020–2023, 6.4 V8, 4xe</td></tr>
+        <tr><th scope="row">Plug-in hybrid</th><td>No</td><td>4xe from 2021</td></tr>
+        <tr><th scope="row">Recalls in this guide</th><td>Not covered; check the VIN</td><td>Yes, by year (table above)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</Guide>

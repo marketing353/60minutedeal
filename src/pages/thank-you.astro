@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import DealerCard from '../components/DealerCard.astro';
+import { DEALER } from '../config/site';
+---
+<Base title="Thanks: your brief is in | Used Cars Simi Valley" description="Your request reached the used-car desk." path="/thank-you" noindex alternates={{ en: '/thank-you', es: '/es/thank-you' }}>
+  <div class="wrap max-w-3xl py-10">
+    <h1 class="text-3xl font-extrabold">Got it. Your brief is with the used-car desk.</h1>
+    <h2 class="mt-8 text-xl font-bold">What happens next</h2>
+    <ol class="mt-3 list-decimal space-y-2 pl-5">
+      <li>A salesperson at {DEALER.name} reads your brief and matches it against what is on the lot today.</li>
+      <li>They contact you the way you chose (call, text or email), during sales hours. Outside those hours, expect a reply the next morning.</li>
+      <li>You get real prices on the matching vehicles, with stock numbers, so you can compare them before you visit.</li>
+    </ol>
+    <p class="mt-4">Want to talk now? Call sales at <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click">{DEALER.salesPhone}</a>.</p>
+    <p class="mt-2">Ready to pre-qualify? Use the dealer's <a href={DEALER.preApprovalUrl} rel="noopener">secure finance application</a>; it is separate from the brief you just sent.</p>
+    <div class="mt-8"><DealerCard heading="Visit the lot" /></div>
+    <p class="mt-6"><a href="/">Back to the home page</a></p>
+  </div>
+</Base>

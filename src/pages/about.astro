@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DealerCard from '../components/DealerCard.astro';
+import { DEALER, OPERATOR } from '../config/site';
+import { vehicles, inventory, asOf } from '../lib/inventory';
+import { breadcrumbSchema, dealerSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }];
+const n = vehicles().length;
+---
+<Base title="About usedcarssimivalley.com | Who Runs This Site" description={`${OPERATOR.statement} How the site works, where the prices come from, and what happens to your information.`} path="/about" schema={[breadcrumbSchema(crumbs), dealerSchema()]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap prose-site">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">About usedcarssimivalley.com</h1>
+    <p class="text-lg">{OPERATOR.statement} It exists to do one job: let used-car shoppers say what they want and get real prices back from the dealership's own used lot, without a sales call they did not ask for.</p>
+    <h2>Where the cars and prices come from</h2>
+    <p>Every vehicle on this site is in the dealership's used inventory. Once a day the site reads the dealer's own website, {inventory().source.replace('https://', '')}, and takes each vehicle's VIN, stock number, advertised price, miles and photos. Today's read ({asOf()}) found {n} used vehicles. If that read fails, the site keeps showing the last good copy rather than publish a guess.</p>
+    <h2>What we promise, and what we don't</h2>
+    <ul>
+      <li>The brief is free and runs no credit check.</li>
+      <li>We contact you only the way you choose: call, text or email.</li>
+      <li>No countdown timers, "only 2 left" banners or invented review counts.</li>
+      <li>We don't publish an instant trade-in number or promise loan approval, because neither is real until someone looks at the car or the application.</li>
+    </ul>
+    <h2>Who reads your brief</h2>
+    <p>The used-car sales team at {DEALER.name}. The brief goes to the dealership's customer-management system as a standard dealer lead (ADF/XML), with a copy to the site's manager so nothing gets lost. The <a href="/privacy">privacy policy</a> lists exactly what is collected and why.</p>
+    <h2>Talk to a person</h2>
+    <p>Sales: <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click">{DEALER.salesPhone}</a>. Or visit; the address and hours are below.</p>
+  </article>
+  <div class="wrap mt-8 max-w-3xl"><DealerCard /></div>
+</Base>

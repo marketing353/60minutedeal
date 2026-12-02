@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import TradeForm from '../components/TradeForm.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sources from '../components/Sources.astro';
+import { DEALER } from '../config/site';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Value my trade', path: '/trade-in-value' }];
+const faq = [
+  { q: 'Why don\'t you show an instant trade-in value?', a: 'An instant number from a web form is a guess about a car nobody has seen. The used-car manager looks at the year, miles and condition you send, checks the local market, and replies with a figure the dealership will stand behind once the car is inspected.' },
+  { q: 'Can I trade in a car I still owe money on?', a: 'Yes. The dealer pays off the loan as part of the deal. If you owe more than the car is worth, the difference (negative equity) has to be paid or added to the new loan, which raises what you borrow; the CFPB explains how that works.' },
+  { q: 'Do you take trade-ins that are not Jeep, Ram, Dodge or Chrysler?', a: 'Yes, any make. Most of the used lot is trade-ins of other brands.' },
+  { q: 'What should I bring to the appraisal?', a: 'The title or your lender\'s payoff details, the registration, all keys and fobs, and service records if you have them.' },
+  { q: 'Do I have to buy a car to sell you mine?', a: 'Tell us in the comments if you only want to sell; the appraisal request is the same.' },
+  { q: 'How long does the appraisal take on the lot?', a: `Call ahead on ${DEALER.salesPhone} so the used-car manager is free; with the car there, a walk-around and test drive usually take well under an hour.` },
+];
+---
+<Base title="Trade-In Value in Simi Valley: Send Your Car, Get a Real Appraisal" description="Send your car's year, make, model and miles and the used-car manager at Simi Valley Chrysler Dodge Jeep Ram appraises it and replies. Any make, loan payoffs handled." path="/trade-in-value" hasBrief schema={[breadcrumbSchema(crumbs), faqSchema(faq)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">What's My Trade-In Worth? Get a Real Appraisal in Simi Valley</h1>
+    <p class="mt-4 max-w-3xl text-lg">Send four details (year, make, model, miles) plus its condition, and the used-car manager at {DEALER.name} appraises your car and replies with a figure, the way you choose to be contacted. We don't flash an instant online number, because no one has looked at your car yet.</p>
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+      <TradeForm />
+      <div class="prose-site">
+        <h2>How the appraisal works</h2>
+        <ol>
+          <li>You send the details here (or in step 3 of any car brief).</li>
+          <li>The used-car manager checks the car against recent auction and retail results for the same year, trim and miles.</li>
+          <li>You get a figure back, subject to a look at the car itself.</li>
+          <li>Bring it to 1st Street; if it matches what you described, that figure goes toward your next car or a check.</li>
+        </ol>
+      </div>
+    </div>
+    <section class="prose-site mt-10">
+      <h2>What moves a trade-in value</h2>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Factor</th><th>Why it matters</th><th>What helps</th></tr></thead>
+          <tbody>
+            <tr><td>Miles</td><td>The biggest single driver after year and trim.</td><td>Give the exact odometer reading.</td></tr>
+            <tr><td>Accident history</td><td>Shows on vehicle-history reports and lowers retail value.</td><td>Say so up front, with repair paperwork.</td></tr>
+            <tr><td>Title status</td><td>Salvage or rebuilt titles sell for far less.</td><td>Have the title or lender payoff details ready.</td></tr>
+            <tr><td>Tyres and brakes</td><td>Anything the dealer must replace comes off the value.</td><td>No need to replace them first; it rarely pays back.</td></tr>
+            <tr><td>Keys and records</td><td>A missing fob is a real cost; records support condition.</td><td>Bring every key and the service file.</td></tr>
+            <tr><td>Warning lights</td><td>An unknown fault is priced as the worst case.</td><td>Mention it; a code read is cheaper than a guess.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>Trading in vs selling it yourself in California</h2>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th></th><th>Trade in at the dealer</th><th>Sell privately</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Smog certificate</th><td>Handled in the deal.</td><td>The seller must give the buyer a valid smog certification (DMV).</td></tr>
+            <tr><th scope="row">DMV paperwork</td><td>Dealer files it.</td><td>Seller files a Notice of Transfer and Release of Liability within 5 days.</td></tr>
+            <tr><th scope="row">Loan payoff</td><td>Dealer pays the lender directly.</td><td>You arrange the payoff and title release.</td></tr>
+            <tr><th scope="row">Price</th><td>Usually lower than a private sale.</td><td>Usually higher, after time spent on listings and test drives.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Going to buy anyway? Price the next car in the <a href="/#brief">60-second brief</a> and see the monthly cost in the <a href="/car-payment-calculator">payment calculator</a>.</p>
+    </section>
+    <Faq items={faq} heading="Trade-in questions" />
+    <Sources items={[
+      { label: 'California DMV: smog inspections (seller must provide certification)', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/smog-inspections/' },
+      { label: 'California DMV: Notice of Transfer and Release of Liability', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/titles/title-transfers-and-changes/notice-of-transfer-and-release-of-liability-nrl/' },
+      { label: 'CFPB: auto loan key terms (negative equity)', url: 'https://www.consumerfinance.gov/consumer-tools/auto-loans/answers/key-terms/' },
+    ]} />
+  </article>
+</Base>

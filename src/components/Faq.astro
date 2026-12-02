@@ -1,0 +1,15 @@
+---
+interface Props { items: { q: string; a: string }[]; heading?: string; id?: string }
+const { items, heading = 'FAQ', id = 'faq' } = Astro.props;
+---
+<section id={id} class="mt-12" aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`} class="text-2xl font-extrabold">{heading}</h2>
+  <div class="mt-4 divide-y divide-line rounded-xl border border-line">
+    {items.map((f) => (
+      <details class="group p-4">
+        <summary class="cursor-pointer list-none font-bold text-navy marker:hidden">{f.q}</summary>
+        <p class="mt-2 leading-relaxed" set:html={f.a} />
+      </details>
+    ))}
+  </div>
+</section>

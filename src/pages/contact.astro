@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DealerCard from '../components/DealerCard.astro';
+import Brief from '../components/Brief.astro';
+import { DEALER } from '../config/site';
+import { breadcrumbSchema, dealerSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }];
+---
+<Base title="Contact the Used-Car Desk | Simi Valley" description={`Call sales on ${DEALER.salesPhone}, visit ${DEALER.street} in Simi Valley, or send a brief and get a reply the way you choose.`} path="/contact" hasBrief schema={[breadcrumbSchema(crumbs), dealerSchema()]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Contact the used-car desk</h1>
+    <p class="mt-4 max-w-3xl text-lg">The quickest way to reach a person is to call sales on <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click">{DEALER.salesPhone}</a> during the hours below; outside those hours, send a brief and someone replies the next morning by call, text or email, whichever you pick.</p>
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+      <div class="space-y-6">
+        <DealerCard heading="Phone, address and hours" />
+        <div class="card p-5">
+          <h2 class="text-xl font-extrabold">Other questions</h2>
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li>Service, parts or a car you already own: the dealership's <a href={DEALER.contactUrl} rel="noopener">contact page</a>.</li>
+            <li>Financing: the <a href={DEALER.preApprovalUrl} rel="noopener">finance application</a>.</li>
+            <li>Your data on this site: see <a href="/privacy#your-rights">privacy rights</a>.</li>
+          </ul>
+        </div>
+      </div>
+      <Brief heading="Or send a brief" />
+    </div>
+  </article>
+</Base>

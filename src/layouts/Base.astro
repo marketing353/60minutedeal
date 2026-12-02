@@ -1,0 +1,96 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
+import { SITE } from '../config/site';
+import { abs } from '../lib/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  lang?: 'en' | 'es';
+  noindex?: boolean;
+  alternates?: { en: string; es: string };
+  schema?: object[];
+  hasBrief?: boolean;
+}
+const { title, description, path, lang = 'en', noindex = false, alternates, schema = [], hasBrief = false } = Astro.props;
+const canonical = abs(path);
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+  {alternates && (
+    <>
+      <link rel="alternate" hreflang="en" href={abs(alternates.en)} />
+      <link rel="alternate" hreflang="es" href={abs(alternates.es)} />
+      <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />
+    </>
+  )}
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content={SITE.themeColor} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.brand} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={`${SITE.url}/android-chrome-512x512.png`} />
+  <meta property="og:locale" content={lang === 'es' ? 'es_US' : 'en_US'} />
+  <link rel="preconnect" href="https://www.simivalleychryslerdodgejeepram.com" crossorigin />
+  {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  <script is:inline>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script is:inline defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="min-h-screen pb-16 md:pb-0">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:p-2">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
+  <Header lang={lang} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer lang={lang} />
+  <StickyBar lang={lang} hasBrief={hasBrief} />
+  <script is:inline>
+    (function () {
+      var page = location.pathname;
+      function track(name, data) {
+        data = data || {}; data.page = page;
+        try { window.va && window.va('event', { name: name, data: data }); } catch (e) {}
+      }
+      window.ucsvTrack = track;
+      try {
+        if (!sessionStorage.getItem('ucsv_land')) {
+          var src = 'direct', r = document.referrer;
+          if (r) {
+            var h = new URL(r).hostname;
+            src = /(^|\.)google\./.test(h) ? 'google' : /(^|\.)bing\.com$/.test(h) ? 'bing' : h === location.hostname ? 'direct' : 'other';
+          }
+          sessionStorage.setItem('ucsv_land', page);
+          sessionStorage.setItem('ucsv_src', src);
+        }
+      } catch (e) {}
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-track]');
+        if (!a) return;
+        var d = {};
+        if (a.getAttribute('data-vin')) d.vin = a.getAttribute('data-vin');
+        track(a.getAttribute('data-track'), d);
+      });
+    })();
+  </script>
+</body>
+</html>

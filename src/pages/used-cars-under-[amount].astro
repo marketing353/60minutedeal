@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Brief from '../components/Brief.astro';
+import InventoryGrid from '../components/InventoryGrid.astro';
+import PaymentTable from '../components/PaymentTable.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sources from '../components/Sources.astro';
+import { liveBudgets, stockUnder, title as vTitle, asOf } from '../lib/inventory';
+import { BUDGET_CONTENT } from '../data/budget-content';
+import { usd, num } from '../lib/format';
+import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../lib/schema';
+
+export function getStaticPaths() {
+  return liveBudgets().map((amount) => ({ params: { amount: String(amount) } }));
+}
+
+const amount = Number(Astro.params.amount);
+const c = BUDGET_CONTENT[amount];
+const list = stockUnder(amount).sort((a, b) => b.price - a.price);
+const path = `/used-cars-under-${amount}`;
+const label = usd(amount);
+const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+const bodies = Object.entries(list.reduce<Record<string, number>>((acc, v) => { const k = v.body || 'Other'; acc[k] = (acc[k] || 0) + 1; return acc; }, {}))
+  .sort((a, b) => b[1] - a[1]);
+const years = list.map((v) => v.year);
+const others = liveBudgets().filter((b) => b !== amount);
+const crumbs = [{ name: 'Home', path: '/' }, { name: `Used cars under ${label}`, path }];
+const fill = (x: string) => x.replace('{count}', String(list.length)).replace('{top}', list[0] ? usd(list[0].price) : '').replace('{topCar}', list[0] ? vTitle(list[0]) : '')
+  .replace('{pick1}', c.picks[0].model.replace(/ \(.*\)$/, '')).replace('{pick2}', c.picks[1].model.replace(/ \(.*\)$/, ''));
+const t = `Best Used Cars Under ${label} (2026): ${c.picks.length} Picks + What's in Stock in Simi Valley`;
+---
+<Base
+  title={t}
+  description={`${list.length} used cars at or under ${label} in stock in Simi Valley, plus ${c.picks.length} picks with the dependability and safety records behind them. Real dealer prices, payment examples and FAQ.`}
+  path={path}
+  hasBrief
+  schema={[breadcrumbSchema(crumbs), faqSchema(c.faq), vehicleListSchema(list, `Used cars under ${label} in stock`)]}
+>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{t}</h1>
+    <p class="mt-4 text-lg" data-zero-stock={list.length ? undefined : 'true'}>
+      {list.length ? fill(c.opening) : `Nothing at or under ${label} is on the lot today (there was within the last 30 days); send the brief and the used-car desk will tell you when something arrives.`}
+    </p>
+    <p class="mt-3 max-w-3xl text-muted">{c.angle}</p>
+
+    {list.length > 0 && (
+      <section class="mt-8" aria-labelledby="mix-h">
+        <h2 id="mix-h" class="text-2xl font-extrabold">{c.tableTitle}</h2>
+        <div class="tbl-wrap max-w-2xl">
+          <table class="tbl">
+            <tbody>
+              <tr><th scope="row">Vehicles at or under {label}</th><td>{list.length}</td></tr>
+              <tr><th scope="row">Model years</th><td>{Math.min(...years)} to {Math.max(...years)} (median {median(years)})</td></tr>
+              <tr><th scope="row">Median miles</th><td>{num(median(list.map((v) => v.miles)))}</td></tr>
+              <tr><th scope="row">Median price</th><td>{usd(median(list.map((v) => v.price)))}</td></tr>
+              {bodies.map(([b, n]) => <tr><th scope="row">{b}</th><td>{n}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-muted">Source: dealer inventory, {asOf()}.</p>
+      </section>
+    )}
+
+    <section class="mt-10" aria-labelledby="picks-h">
+      <h2 id="picks-h" class="text-2xl font-extrabold">{c.picks.length} picks under {label}, and why</h2>
+      <p class="mt-2 max-w-3xl">{c.picksIntro}</p>
+      <ol class="mt-4 space-y-4">
+        {c.picks.map((p, i) => (
+          <li class="card p-5">
+            <h3 class="text-lg font-bold">{i + 1}. {p.model}</h3>
+            <p class="mt-1" set:html={p.why} />
+            <p class="mt-2 text-sm"><strong>Check:</strong> <span set:html={p.check} /></p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-3 text-sm text-muted">{c.picksNote}</p>
+    </section>
+
+    <section id="stock" class="mt-12" aria-labelledby="stock-h">
+      <h2 id="stock-h" class="text-2xl font-extrabold">In stock under {label}</h2>
+      <p class="mt-1 text-muted">Highest price first, so the most car for your budget is at the top.</p>
+      <div class="mt-4"><InventoryGrid list={list} campaign={path.slice(1)} limit={24} /></div>
+    </section>
+
+    <section class="mt-12" aria-labelledby="pay-h">
+      <h2 id="pay-h" class="text-2xl font-extrabold">What {label} costs a month</h2>
+      <PaymentTable prices={[amount - 3000, amount - 1500, amount]} caption={`Example payments up to ${label}`} />
+      <p class="text-sm">Try your own numbers in the <a href="/car-payment-calculator">payment calculator</a>.</p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="tips-h">
+      <h2 id="tips-h" class="text-2xl font-extrabold">Buying at this price</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        {c.tips.map((tip) => <div class="card p-5"><h3 class="font-bold">{tip.h}</h3><p class="mt-1 text-sm leading-relaxed" set:html={tip.p} /></div>)}
+      </div>
+    </section>
+
+    <Faq items={c.faq} heading={`Used cars under ${label}: FAQ`} />
+
+    <div class="mt-12"><Brief heading={`Tell us what you want under ${label}`} budgetMode="total" budget={amount === 15000 ? 'Under $15,000' : amount === 20000 ? '$15,000–$20,000' : amount === 25000 ? '$20,000–$25,000' : '$25,000–$30,000'} /></div>
+
+    {others.length > 0 && (
+      <p class="mt-8">Other budgets: {others.map((b, i) => <>{i ? ' · ' : ''}<a href={`/used-cars-under-${b}`}>under {usd(b)}</a></>)}</p>
+    )}
+    <Sources items={c.sources} />
+  </article>
+</Base>

@@ -1,0 +1,28 @@
+---
+import type { Vehicle } from '../lib/inventory';
+import { photo, title, vdpLink } from '../lib/inventory';
+import { usd, miles } from '../lib/format';
+interface Props { v: Vehicle; campaign: string; eager?: boolean; lang?: 'en' | 'es' }
+const { v, campaign, eager = false, lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const img = photo(v, 480);
+const t = title(v);
+---
+<article class="card flex flex-col overflow-hidden" data-vehicle data-vin={v.vin}>
+  {img ? (
+    <img src={img} alt={`${t}, ${v.extColor || ''} exterior`.replace(/, $/, '')} width="480" height="360"
+      loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} class="aspect-[4/3] w-full bg-navy-50 object-cover" />
+  ) : <div class="aspect-[4/3] w-full bg-navy-50"></div>}
+  <div class="flex flex-1 flex-col p-4">
+    <h3 class="text-base font-bold leading-snug">{v.year} {v.make} {v.model} <span class="font-semibold text-muted">{v.trim}</span></h3>
+    {v.cpo && <p class="mt-1 inline-block self-start rounded bg-amber px-2 py-0.5 text-xs font-bold text-navy">{es ? 'Seminuevo certificado' : 'Certified Pre-Owned'}</p>}
+    <p class="mt-2 text-2xl font-extrabold text-navy" data-price>{usd(v.price)}</p>
+    <p class="text-sm text-muted">{miles(v.miles)} · {es ? 'Inventario #' : 'Stock #'} <span data-stock>{v.stock}</span></p>
+    <p class="text-xs text-muted">VIN <span data-vin-text>{v.vin}</span></p>
+    <div class="mt-auto grid grid-cols-2 gap-2 pt-4">
+      <a href="#brief" class="btn btn-amber text-sm" data-getprice data-vin={v.vin} data-stock={v.stock}
+        data-vehicle-title={t} data-vehicle-price={usd(v.price)}>{es ? 'Obtener mi precio' : 'Get my price'}</a>
+      <a href={vdpLink(v, campaign)} class="btn btn-ghost text-sm" data-track="vdp_click" data-vin={v.vin} rel="noopener">{es ? 'Ver detalles' : 'View details'}</a>
+    </div>
+  </div>
+</article>

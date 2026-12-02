@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Brief from '../components/Brief.astro';
+import DealerCard from '../components/DealerCard.astro';
+import Sources from '../components/Sources.astro';
+import { DEALER } from '../config/site';
+import { vehicles } from '../lib/inventory';
+import drive from '../data/drive-times.json';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Serving Ventura County', path: '/serving-ventura-county' }];
+const n = vehicles().length;
+const faq = [
+  { q: 'How far is the dealership from Thousand Oaks?', a: 'About 12.5 miles, roughly 19 minutes without traffic via the 23 and the 118.' },
+  { q: 'Is it worth the drive from Oxnard or Ventura?', a: 'It is 28 to 34 miles. Send the brief first so you only make the trip for cars that match your budget, and call ahead so the car is pulled up and ready.' },
+  { q: 'Do you deliver cars or offer at-home test drives?', a: `Not as a listed service. Ask on ${DEALER.salesPhone} if distance is a problem.` },
+  { q: 'Do you have used cars for Santa Clarita buyers?', a: `Yes; the same ${n} vehicles are available whichever city you live in, and the drive is about 39 minutes.` },
+  { q: 'Can I register a car bought in Simi Valley in another county?', a: 'Yes. Registration uses your own address, and the dealer files the DMV paperwork wherever you live in California.' },
+];
+---
+<Base title="Used Cars for Thousand Oaks, Moorpark, Ventura, Oxnard & Santa Clarita Buyers" description="Drive times from Thousand Oaks, Moorpark, Camarillo, Oxnard, Ventura, Santa Clarita and the west Valley to the used lot at Simi Valley Chrysler Dodge Jeep Ram, plus how to make one trip count." path="/serving-ventura-county" hasBrief schema={[breadcrumbSchema(crumbs), faqSchema(faq)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Used Cars for Thousand Oaks, Moorpark, Ventura, Oxnard &amp; Santa Clarita Buyers</h1>
+    <p class="mt-4 max-w-3xl text-lg">The used lot at {DEALER.street} in Simi Valley is 11 minutes from Moorpark, about 19 from Thousand Oaks and 40 to 46 from Oxnard and Ventura, so most of Ventura County and the west San Fernando Valley can see all {n} used vehicles in a half-day trip.</p>
+    <section class="mt-8" aria-labelledby="drive-h">
+      <h2 id="drive-h" class="text-2xl font-extrabold">Drive times to the dealership</h2>
+      <div class="tbl-wrap max-w-2xl">
+        <table class="tbl">
+          <thead><tr><th>City</th><th>County</th><th>Miles</th><th>Minutes (no traffic)</th></tr></thead>
+          <tbody>{drive.rows.map((r) => <tr><td>{r.city}</td><td>{r.county}</td><td>{r.miles}</td><td>{r.minutes}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="text-sm text-muted">Source: {drive.source}, computed {drive.computed}. Rush-hour traffic on the 101, 118 and 23 adds time.</p>
+    </section>
+    <div class="prose-site mt-8">
+      <h2>Make one trip count</h2>
+      <ol>
+        <li><strong>Send the brief from home.</strong> Say what you want and your budget; a salesperson replies with matching stock numbers and prices.</li>
+        <li><strong>Confirm the car is still there.</strong> Used stock changes daily. A quick call before you leave Oxnard saves a wasted drive.</li>
+        <li><strong>Bring the paperwork for a trade.</strong> Title or payoff details, registration and every key, so the appraisal is final the same visit.</li>
+        <li><strong>Pre-qualify first if you are financing.</strong> The dealer's finance application can be done online before you set off.</li>
+      </ol>
+      <h2>Why buyers from outside Simi Valley come here</h2>
+      <p>It is the area's Chrysler Dodge Jeep Ram store, so the used lot has more Wranglers, Grand Cherokees, Ram trucks and Pacificas than a typical used-car dealer, alongside trade-ins of every other make. Sales is open until 8pm Monday through Saturday, which suits a drive after work.</p>
+    </div>
+    <div class="mt-10 grid gap-8 lg:grid-cols-2">
+      <DealerCard />
+      <Brief heading="Send a brief before you drive over" />
+    </div>
+    <Faq items={faq} heading="Coming from another city" />
+    <Sources items={[{ label: 'OSRM routing engine (OpenStreetMap data)', url: 'https://project-osrm.org/' }]} />
+  </article>
+</Base>

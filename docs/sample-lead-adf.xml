@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?adf version="1.0"?>
+<adf>
+  <prospect status="new">
+    <id sequence="1" source="usedcarssimivalley.com">00000000-0000-4000-8000-000000000000</id>
+    <requestdate>2026-12-02T10:30:00-08:00</requestdate>
+    <vehicle interest="buy" status="used">
+      <year>2023</year>
+      <make>Jeep</make>
+      <model>Wrangler Sahara 4xe</model>
+      <vin>1C4HJXEN5PW000000</vin>
+      <stock>P0000</stock>
+      <price type="asking" currency="USD">23667</price>
+    </vehicle>
+    <vehicle interest="trade-in" status="used">
+      <year>2016</year>
+      <make>Honda</make>
+      <model>Civic LX</model>
+      <odometer status="unknown" units="mi">98500</odometer>
+      <condition>good</condition>
+    </vehicle>
+    <customer>
+      <contact primarycontact="1">
+        <name part="first">Test</name>
+        <name part="last">Buyer</name>
+        <email>test.buyer@example.com</email>
+        <phone type="cellphone" time="nopreference" preferredcontact="1">805-555-0100</phone>
+      </contact>
+      <timeframe><description>This week</description></timeframe>
+      <comments>Preferred contact: text
+Timing: This week
+Body type: SUV
+New or used: Used
+Asked for a price on: 2023 Jeep Wrangler Sahara 4xe (stock P0000), listed at $23,667
+Budget (monthly payment): $400–$500
+Down payment: $2,500–$5,000
+Has a trade-in (see trade-in vehicle)
+Consent to contact (call/text/email incl. automated): yes, at 2026-12-02T10:30:00-08:00</comments>
+    </customer>
+    <vendor>
+      <vendorname>Simi Valley Chrysler Dodge Jeep Ram</vendorname>
+    </vendor>
+    <provider>
+      <name part="full">usedcarssimivalley.com</name>
+      <service>60-second car brief</service>
+      <url>https://usedcarssimivalley.com</url>
+    </provider>
+  </prospect>
+</adf>

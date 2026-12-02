@@ -1,0 +1,95 @@
+---
+import Guide from '../../layouts/Guide.astro';
+const faq = [
+  { q: 'Who pays for the smog check when buying a used car in California?', a: 'The seller. California requires the seller to give the buyer a valid smog certification. When you buy from a dealer, the dealer must get it before the sale for a gas vehicle more than four model years old.' },
+  { q: 'How long is a California smog certificate good for?', a: '90 days from the inspection, according to the Bureau of Automotive Repair. It is sent to the DMV electronically.' },
+  { q: 'Do I need a smog check for a car that is three years old?', a: 'No smog inspection is needed on a change of ownership for gas vehicles four model years old or newer; an $8 smog transfer fee is paid instead. Diesels get no model-year exception.' },
+  { q: 'How many days do I have to transfer the title?', a: 'Ten days from the purchase. If you buy from a dealer, the dealer handles the paperwork and fees are due within 10 days; a penalty applies after 30.' },
+  { q: 'Can I return a used car in California?', a: 'Since October 1, 2026, the CARS Act gives buyers of used vehicles priced at $50,000 or less a three-day right to cancel, provided the car has not been driven more than 400 miles; a restocking fee of up to 1.5% of the price applies.' },
+  { q: 'What is the dealer document fee in California?', a: 'It is capped by law at $85 for dealers in the DMV\'s private industry partner programme ($70 otherwise), and it is not a government fee.' },
+  { q: 'Do I pay sales tax on a used car from a private seller?', a: 'You pay use tax when you register the car with the DMV, at the rate for the address where you register it.' },
+];
+const sources = [
+  { label: 'California DMV: registering a vehicle purchased from a dealer', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/new-registration/registering-a-vehicle-purchased-from-a-dealer/' },
+  { label: 'California DMV: registering a vehicle purchased from a private party', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/new-registration/registering-a-vehicle-purchased-from-a-private-party/' },
+  { label: 'California DMV: smog inspections', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/smog-inspections/' },
+  { label: 'Bureau of Automotive Repair: Smog Check', url: 'https://www.bar.ca.gov/smog-check' },
+  { label: 'California DMV: registration fees', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/registration-fees/' },
+  { label: 'California DMV: Notice of Transfer and Release of Liability', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/titles/title-transfers-and-changes/notice-of-transfer-and-release-of-liability-nrl/' },
+  { label: 'California DMV: CARS Act', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/new-registration/registering-a-vehicle-purchased-from-a-dealer/california-combating-auto-retail-scams-act/' },
+  { label: 'California DMV: Car Buyer\'s Bill of Rights (FFVR 35)', url: 'https://dmv.ca.gov/portal/car-buyers-bill-of-rights-ffvr-35/' },
+  { label: 'DMV: dealer document processing charge', url: 'https://www.dmv.ca.gov/portal/handbook/vehicle-industry-registration-procedures-manual-2/fees/dealers-document-preparation-and-electronic-filing-service-fee/' },
+  { label: 'California Vehicle Code 11713.1 (advertised prices)', url: 'https://california.public.law/codes/vehicle_code_section_11713.1' },
+  { label: 'CDTFA: tax guide for vehicles', url: 'https://cdtfa.ca.gov/industry/vehicles-vessels-aircraft/vehicles.htm' },
+  { label: 'FTC: Dealer\'s Guide to the Used Car Rule', url: 'https://www.ftc.gov/business-guidance/resources/dealers-guide-used-car-rule' },
+];
+---
+<Guide
+  slug="how-to-buy-a-used-car-in-california"
+  title="How to Buy a Used Car in California (2026): Smog, DMV, Fees & the 3-Day Rule"
+  h1="How to Buy a Used Car in California"
+  description="Step by step: smog certificates (who pays, 90-day rule), DMV transfer deadlines, the fees you will see, the dealer doc fee cap and the CARS Act 3-day cancellation right that started October 1, 2026."
+  answer="To buy a used car in California: make sure the seller provides a smog certificate less than 90 days old (unless the car is four model years old or newer), transfer the title within 10 days, and, if you buy from a dealer, know that since October 1, 2026 you can cancel within three days on a used car priced at $50,000 or less."
+  faq={faq} sources={sources}
+  related={[{ href: '/guides/used-car-checklist', label: 'Used car checklist' }, { href: '/car-payment-calculator', label: 'Payment calculator' }, { href: '/used-cars-under-20000', label: 'Used cars under $20,000' }]}
+>
+  <h2>The steps, in order</h2>
+  <ol>
+    <li><strong>Set the budget</strong> with tax and fees included (see the fee table below), and get a loan quote if you are financing.</li>
+    <li><strong>Check the car's history:</strong> run the VIN for open recalls at nhtsa.gov/recalls and ask for a vehicle history report.</li>
+    <li><strong>Read the FTC Buyers Guide</strong> on the window. It says whether the car is sold "As Is - No Dealer Warranty", with implied warranties only, or with a warranty, and it overrides the contract if they disagree.</li>
+    <li><strong>Get the smog certificate</strong> from the seller (rules below).</li>
+    <li><strong>Sign, then transfer within 10 days.</strong> A dealer files the DMV paperwork for you.</li>
+  </ol>
+
+  <h2>Smog check rules when you buy</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Vehicle</th><th>Smog check needed to transfer?</th><th>Who arranges it</th></tr></thead>
+      <tbody>
+        <tr><td>Gas, four model years old or newer</td><td>No; an $8 smog transfer fee is paid instead</td><td>n/a</td></tr>
+        <tr><td>Gas, older than four model years</td><td>Yes, certificate under 90 days old</td><td>Seller (a dealer must get it before selling)</td></tr>
+        <tr><td>Diesel</td><td>No model-year exception</td><td>Seller</td></tr>
+        <tr><td>Electric</td><td>Exempt</td><td>n/a</td></tr>
+        <tr><td>Gas, 1975 or older</td><td>Exempt</td><td>n/a</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Fees you will see</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Item</th><th>Amount</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Title transfer fee</td><td>$15</td><td>Vehicle Code 9255</td></tr>
+        <tr><td>Smog transfer fee</td><td>$8</td><td>Only for cars four model years old or newer</td></tr>
+        <tr><td>Dealer document processing charge</td><td>Up to $85</td><td>$70 cap for dealers outside the DMV partner programme; not a government fee</td></tr>
+        <tr><td>Sales or use tax</td><td>Your local rate</td><td>Dealer sales carry sales tax; private sales pay use tax at DMV registration</td></tr>
+        <tr><td>Registration and licence fees</td><td>Varies by vehicle</td><td>Paid at transfer</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A dealer's advertised price may exclude only taxes, registration fees, the California tire fee, emission testing (up to $50), smog certificate fees, finance charges and the document and electronic filing charges. Anything else, such as pre-installed accessories, belongs in the advertised price.</p>
+
+  <h2>Dealer or private seller?</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th></th><th>Dealer</th><th>Private seller</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Paperwork</th><td>Dealer files with the DMV</td><td>You transfer within 10 days; the seller files a release of liability within 5</td></tr>
+        <tr><th scope="row">3-day cancellation</th><td>Yes, used cars at $50,000 or less (CARS Act)</td><td>No</td></tr>
+        <tr><th scope="row">Buyers Guide</th><td>Required on every used car</td><td>Not required</td></tr>
+        <tr><th scope="row">Tax</th><td>Sales tax, collected by the dealer</td><td>Use tax, paid at the DMV</td></tr>
+        <tr><th scope="row">Financing and trade-in</th><td>Arranged in one place</td><td>Your own loan; sell your old car separately</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The CARS Act: what changed on October 1, 2026</h2>
+  <ul>
+    <li><strong>Three-day right to cancel</strong> used vehicles priced at $50,000 or less, weekends included, for any reason. It ends if the car has been driven more than 400 miles; the dealer may charge a restocking fee of up to 1.5% of the price (up to $200 on cars priced at $13,334 or less, so at most $600 at $50,000), plus $1 a mile over 250 miles, capped at $150.</li>
+    <li><strong>Total price first:</strong> the dealer's first written message about a specific vehicle or financing must show the total price.</li>
+    <li><strong>Add-ons in writing:</strong> optional products must be disclosed as optional before you sign.</li>
+  </ul>
+  <p>The older 2-day contract cancellation option for cars under $40,000 was repealed on the same date.</p>
+</Guide>

@@ -1,0 +1,25 @@
+---
+import Logo from './Logo.astro';
+import { DEALER, SITE } from '../config/site';
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+---
+<header class="border-b border-line bg-white">
+  <div class="wrap flex items-center justify-between gap-3 py-3">
+    <a href={es ? '/es' : '/'} class="flex items-center gap-2 font-extrabold text-navy no-underline">
+      <Logo size={34} /><span class="text-lg leading-tight">{SITE.brand}</span>
+    </a>
+    <nav aria-label={es ? 'Principal' : 'Main'} class="hidden items-center gap-5 text-sm font-semibold lg:flex">
+      <a href="/#models" class="no-underline hover:underline">{es ? 'Modelos' : 'Shop by model'}</a>
+      <a href="/#budget" class="no-underline hover:underline">{es ? 'Presupuesto' : 'Shop by budget'}</a>
+      <a href="/trade-in-value" class="no-underline hover:underline">{es ? 'Tasar mi auto' : 'Value my trade'}</a>
+      <a href="/car-payment-calculator" class="no-underline hover:underline">{es ? 'Pagos' : 'Payments'}</a>
+      <a href="/guides" class="no-underline hover:underline">{es ? 'Guías' : 'Guides'}</a>
+      <a href={es ? '/' : '/es'} lang={es ? 'en' : 'es'} class="no-underline hover:underline">{es ? 'English' : 'Español'}</a>
+    </nav>
+    <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click" class="btn btn-navy text-sm">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
+      <span class="hidden sm:inline">{es ? 'Llamar' : 'Call'}</span> {DEALER.salesPhone}
+    </a>
+  </div>
+</header>

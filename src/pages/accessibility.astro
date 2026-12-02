@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { DEALER } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Accessibility', path: '/accessibility' }];
+---
+<Base title="Accessibility Statement | usedcarssimivalley.com" description="Our accessibility target (WCAG 2.1 AA), what we have done to meet it, known limits, and how to get help or report a problem." path="/accessibility" schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap prose-site">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Accessibility statement</h1>
+    <p class="text-lg">We aim for this site to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA, and if anything gets in your way, the sales team will help by phone on {DEALER.salesPhone}.</p>
+    <h2>What we have done</h2>
+    <ul>
+      <li>Every form field has a visible label; choice buttons are real radio inputs that work with a keyboard and screen reader.</li>
+      <li>The brief announces which step you are on, and errors are announced and move focus to the field to fix.</li>
+      <li>Text and buttons meet AA colour-contrast ratios; focus is always visible.</li>
+      <li>Pages work at 200% zoom and on small screens without sideways scrolling.</li>
+      <li>Vehicle photos have descriptive alternative text; tables have header cells.</li>
+      <li>The forms still work with JavaScript turned off.</li>
+    </ul>
+    <h2>Known limits</h2>
+    <ul>
+      <li>Vehicle photos come from the dealership's inventory system; we describe the vehicle, not every detail of each photo.</li>
+      <li>"View details" pages are on the dealership's own website, which we do not control.</li>
+    </ul>
+    <h2>Report a problem</h2>
+    <p>Call {DEALER.salesPhone} and say which page and what happened. We aim to reply within two business days and to fix confirmed issues promptly.</p>
+  </article>
+</Base>

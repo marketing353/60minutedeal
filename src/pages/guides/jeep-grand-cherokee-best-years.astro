@@ -1,0 +1,82 @@
+---
+import Guide from '../../layouts/Guide.astro';
+const r = (id: string) => `https://www.nhtsa.gov/recalls?nhtsaId=${id}`;
+const fe = (id: string) => `https://www.fueleconomy.gov/feg/noframes/${id}.shtml`;
+const faq = [
+  { q: 'What is the best year for a used Jeep Grand Cherokee?', a: 'For safety ratings, a 2023 or 2024 two-row built after March 2023 (IIHS Top Safety Pick+). For value with a proven engine, a 2019–2021 WK2 with the 3.6 V6. Either way, the recall record of the specific VIN matters more than the year.' },
+  { q: 'Which Grand Cherokee years should I be careful with?', a: 'The 2014–2015 models (shifter rollaway recall 16V240), EcoDiesels from 2014–2020 (stall recall 23V411), 2022–2023 WLs (ball joint recall 24V132) and every 4xe from 2022 on (battery recall 25V741, park outside until repaired).' },
+  { q: 'Is the 2022 Grand Cherokee a good year?', a: 'It depends which 2022 you mean. The redesigned WL is covered by the ball joint recall 24V132 and, as a 4xe, the battery recall 25V741. The carry-over "Grand Cherokee WK" is the older V6-only design.' },
+  { q: 'Which Grand Cherokee years have a V8?', a: 'The 5.7 HEMI was offered on the WK2 through 2021, the two-row WL through 2023 and the three-row L through 2024. The 6.4 SRT ran 2012–2021 and the supercharged Trackhawk 2018–2021.' },
+  { q: 'Is the Grand Cherokee EcoDiesel worth finding?', a: 'It was sold 2014–2019 (no 2017 EPA listing) and is covered by stall recall 23V411. Ask for the recall record and the service history before buying one.' },
+  { q: 'How does the 2026 Grand Cherokee differ?', a: 'It adds the 2.0 Hurricane 4 turbo (324 hp) on most trims, keeps the 3.6 V6 on Laredo and Laredo X, and tows up to 6,200 lb. EPA rates the 2026 2.0 turbo 4WD at 22 mpg combined.' },
+];
+const sources = [
+  { label: 'IIHS Top Safety Pick 2023', url: 'https://www.iihs.org/ratings/top-safety-picks/2023' },
+  { label: 'IIHS Top Safety Pick 2024', url: 'https://www.iihs.org/ratings/top-safety-picks/2024' },
+  { label: 'NHTSA recall 16V240000 (monostable shifter)', url: r('16V240000') },
+  { label: 'NHTSA recall 14V154000 (brake booster)', url: r('14V154000') },
+  { label: 'NHTSA recall 23V411000 (EcoDiesel stall)', url: r('23V411000') },
+  { label: 'NHTSA recall 24V132000 (upper ball joint)', url: r('24V132000') },
+  { label: 'NHTSA recall 25V741000 (4xe battery)', url: r('25V741000') },
+  { label: 'NHTSA recall 24V838000 (ABS module, 2018–2019)', url: r('24V838000') },
+  { label: 'fueleconomy.gov: 2021 Grand Cherokee 4WD 3.6', url: fe('43167') },
+  { label: 'fueleconomy.gov: 2022 Grand Cherokee WK', url: fe('45042') },
+  { label: 'fueleconomy.gov: 2023 Grand Cherokee 5.7', url: fe('45586') },
+  { label: 'fueleconomy.gov: 2024 Grand Cherokee 4xe', url: fe('47277') },
+  { label: 'fueleconomy.gov: 2026 Grand Cherokee 2.0T', url: fe('50160') },
+  { label: 'fueleconomy.gov: 2019 Grand Cherokee EcoDiesel', url: fe('41435') },
+  { label: 'Jalopnik: 2026 Grand Cherokee Hurricane 4 turbo', url: 'https://jalopnik.com/2009415/2026-jeep-grand-cherokee-hurricane-turbo-four-engine-debut/' },
+  { label: 'KBB: 2026 Grand Cherokee trims', url: 'https://www.kbb.com/jeep/grand-cherokee/2026/specs' },
+  { label: 'Wikipedia: Jeep Grand Cherokee', url: 'https://en.wikipedia.org/wiki/Jeep_Grand_Cherokee' },
+];
+---
+<Guide
+  slug="jeep-grand-cherokee-best-years"
+  title="Jeep Grand Cherokee Best Years to Buy Used (2014–2026), and the Recalls to Check"
+  h1="Jeep Grand Cherokee Best Years to Buy Used"
+  description="Best used Grand Cherokee years: 2023–2024 IIHS Top Safety Pick+ builds, late WK2 V6 models, which years had the HEMI, EcoDiesel or 4xe, and the recalls by year."
+  answer="The best-rated used Grand Cherokees are <strong>2023 and 2024 two-row models built after March 2023</strong>, which earned IIHS Top Safety Pick+. For a lower price, the <strong>2019–2021 WK2 with the 3.6 V6</strong> is the end of a long-running design with a single, well-known engine. The years to check most carefully are 2014–2015, the 2022–2023 launch years of the WL, and any 4xe, because each has a significant recall attached."
+  faq={faq} sources={sources}
+  briefInterest="Jeep Grand Cherokee" briefHeading="Tell us which Grand Cherokee fits"
+  relatedModels={['jeep-grand-cherokee', 'jeep-cherokee', 'dodge-durango']}
+  related={[{ href: '/used-cars-under-25000', label: 'Used cars under $25,000' }, { href: '/certified-pre-owned', label: 'Certified pre-owned' }]}
+>
+  <h2>Grand Cherokee years compared</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Years</th><th>Design</th><th>Strengths</th><th>Watch for</th></tr></thead>
+      <tbody>
+        <tr><td>2014–2015</td><td>WK2</td><td>EcoDiesel arrives (2014)</td><td>Shifter rollaway recall 16V240; 2011–2014 brake booster recall 14V154</td></tr>
+        <tr><td>2016–2018</td><td>WK2</td><td>Trackhawk from 2018</td><td>2018 ABS module recall 24V838; EcoDiesel stall recall 23V411</td></tr>
+        <tr><td>2019–2021</td><td>WK2</td><td>Mature design; V6 rated 21 mpg combined (2021 4WD)</td><td>2019 ABS module 24V838; EcoDiesel stall 23V411</td></tr>
+        <tr><td>2022</td><td>WL, or carry-over "WK"</td><td>4xe launches in the WL</td><td>Ball joint 24V132; 4xe battery 25V741</td></tr>
+        <tr><td>2023–2024</td><td>WL</td><td>IIHS TSP+ for builds after March 2023; HEMI two-row ends with 2023</td><td>24V132 on 2023; 25V741 on 4xe</td></tr>
+        <tr><td>2025</td><td>WL</td><td>V6 or 4xe; no HEMI</td><td>25V741 on 4xe</td></tr>
+        <tr><td>2026</td><td>WL refresh</td><td>2.0 turbo, 324 hp; 22 mpg combined (EPA)</td><td>Run the VIN</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Engines by year</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Engine</th><th>Model years</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>3.6 Pentastar V6</td><td>2011 onward</td><td>The volume engine in every year</td></tr>
+        <tr><td>5.7 HEMI V8</td><td>WK2 to 2021; two-row WL to 2023; L to 2024</td><td>Gone from the 2025 line-up</td></tr>
+        <tr><td>3.0 EcoDiesel</td><td>2014–2019 (no 2017)</td><td>Stall recall 23V411</td></tr>
+        <tr><td>6.4 SRT / 6.2 Trackhawk</td><td>2012–2021 / 2018–2021</td><td>Performance models</td></tr>
+        <tr><td>2.0 turbo + battery (4xe)</td><td>2022 onward</td><td>26 electric miles (EPA, 2024); battery recall 25V741</td></tr>
+        <tr><td>2.0 Hurricane 4 turbo</td><td>2026</td><td>324 hp, 332 lb-ft</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How to judge one particular Grand Cherokee</h2>
+  <ul>
+    <li>Paste the VIN into nhtsa.gov/recalls; the results show only campaigns not yet repaired on that vehicle.</li>
+    <li>For a 4xe, ask for the <a href={r('25V741000')}>25V741</a> completion record, not only the older 24V720 one.</li>
+    <li>For a 2022–2023 WL, ask about the upper control arm work under <a href={r('24V132000')}>24V132</a>.</li>
+    <li>For a 2014–2015, confirm the shifter recall <a href={r('16V240000')}>16V240</a> shows as completed.</li>
+  </ul>
+</Guide>

@@ -1,0 +1,290 @@
+---
+// The 60-second car brief: 4 short steps, one POST to /api/lead.
+// Works without JavaScript (all steps show, plain form post, 303 to /thank-you).
+import { CONSENT, DEALER } from '../config/site';
+
+interface Props {
+  lang?: 'en' | 'es';
+  heading?: string;
+  intro?: string;
+  interest?: string;          // pre-filled "what do you want"
+  body?: string;              // pre-selected body type
+  budgetMode?: 'monthly' | 'total';
+  budget?: string;            // pre-selected budget option
+}
+const { lang = 'en', heading, intro, interest = '', body = '', budgetMode = 'monthly', budget = '' } = Astro.props;
+const es = lang === 'es';
+
+const T = es ? {
+  h: 'Su resumen de auto en 60 segundos', intro: 'Díganos qué busca y le enviamos precios reales del inventario. Gratis, sin revisión de crédito para enviar.',
+  step: 'Paso', of: 'de', next: 'Siguiente', back: 'Atrás', submit: 'Enviar mi resumen', sending: 'Enviando…',
+  s1: '¿Qué busca?', bodyL: 'Tipo de vehículo', bodies: [['SUV', 'SUV'], ['Truck', 'Camioneta pickup'], ['Car', 'Auto / sedán'], ['Minivan', 'Minivan'], ['Not sure', 'No estoy seguro']],
+  condL: '¿Nuevo o usado?', conds: [['Used', 'Usado'], ['New', 'Nuevo'], ['Either', 'Cualquiera']],
+  interestL: 'Marca o modelo (opcional)', interestP: 'p. ej., Jeep Wrangler, Ram 1500',
+  s2: 'Presupuesto', modeL: 'Prefiero hablar de', modes: [['monthly', 'Pago mensual'], ['total', 'Precio total']],
+  budgetL: 'Rango', downL: 'Pago inicial',
+  s3: '¿Tiene un auto para dar a cambio?', tradeL: 'Auto a cambio', yesNo: [['no', 'No'], ['yes', 'Sí']],
+  tYear: 'Año', tMake: 'Marca', tModel: 'Modelo', tMiles: 'Millas',
+  s4: 'Cuándo y cómo contactarle', timingL: '¿Cuándo quiere comprar?', timings: [['This week', 'Esta semana'], ['This month', 'Este mes'], ['Just looking', 'Solo estoy mirando']],
+  name: 'Nombre completo', phone: 'Teléfono', email: 'Correo electrónico', prefL: 'Contácteme por', prefs: [['call', 'Llamada'], ['text', 'Texto'], ['email', 'Correo']],
+  langL: 'Idioma', notice: 'Aviso de recopilación de California', noticeTail: ': qué recopilamos, por qué y quién lo recibe.',
+  promises: ['Gratis', 'Sin revisión de crédito para enviar', 'Solo le contactamos como usted elija'],
+  pricing: 'Precio solicitado para:', err: 'No se pudo enviar. Intente de nuevo o llame al',
+  prequal: '¿Quiere precalificar? Es un paso aparte en el sitio del concesionario:', prequalL: 'solicitud de financiamiento',
+} : {
+  h: 'Your 60-second car brief', intro: 'Tell us what you want and we send back real prices from stock. Free, and no credit check to submit.',
+  step: 'Step', of: 'of', next: 'Next', back: 'Back', submit: 'Send my brief', sending: 'Sending…',
+  s1: 'What do you want?', bodyL: 'Vehicle type', bodies: [['SUV', 'SUV'], ['Truck', 'Pickup truck'], ['Car', 'Car / sedan'], ['Minivan', 'Minivan'], ['Not sure', 'Not sure']],
+  condL: 'New or used?', conds: [['Used', 'Used'], ['New', 'New'], ['Either', 'Either']],
+  interestL: 'Make or model (optional)', interestP: 'e.g. Jeep Wrangler, Ram 1500',
+  s2: 'Budget', modeL: 'I think in', modes: [['monthly', 'Monthly payment'], ['total', 'Total price']],
+  budgetL: 'Range', downL: 'Down payment',
+  s3: 'Trading in a vehicle?', tradeL: 'Trade-in', yesNo: [['no', 'No'], ['yes', 'Yes']],
+  tYear: 'Year', tMake: 'Make', tModel: 'Model', tMiles: 'Miles',
+  s4: 'Timing and contact', timingL: 'When do you want to buy?', timings: [['This week', 'This week'], ['This month', 'This month'], ['Just looking', 'Just looking']],
+  name: 'Full name', phone: 'Phone', email: 'Email', prefL: 'Contact me by', prefs: [['call', 'Call'], ['text', 'Text'], ['email', 'Email']],
+  langL: 'Language', notice: 'California notice at collection', noticeTail: ': what we collect, why, and who receives it.',
+  promises: ['Free', 'No credit check to submit', 'We only contact you the way you choose'],
+  pricing: 'Price requested for:', err: 'We could not send that. Please try again or call',
+  prequal: 'Want to pre-qualify? That is a separate step on the dealer\'s site:', prequalL: 'finance application',
+};
+const MONTHLY = ['Under $300', '$300–$400', '$400–$500', '$500–$650', '$650+', 'Not sure'];
+const TOTAL = ['Under $15,000', '$15,000–$20,000', '$20,000–$25,000', '$25,000–$30,000', '$30,000–$40,000', '$40,000+', 'Not sure'];
+const DOWN = ['$0', 'Under $1,000', '$1,000–$2,500', '$2,500–$5,000', '$5,000+', 'Not sure'];
+const opts = budgetMode === 'total' ? TOTAL : MONTHLY;
+const uid = 'b';
+---
+<section id="brief" class="scroll-mt-4 rounded-2xl border-2 border-navy bg-white p-4 shadow-sm sm:p-6" data-shared aria-labelledby="brief-h">
+  <h2 id="brief-h" class="text-2xl font-extrabold">{heading || T.h}</h2>
+  <p class="mt-1 text-muted">{intro || T.intro}</p>
+  <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-navy">
+    {T.promises.map((p) => <li>✓ {p}</li>)}
+  </ul>
+
+  <form class="brief mt-4" method="post" action="/api/lead" data-lang={lang} data-monthly={JSON.stringify(MONTHLY)} data-total={JSON.stringify(TOTAL)} novalidate>
+    <input type="hidden" name="type" value="brief" />
+    <input type="hidden" name="lang" value={lang} />
+    <input type="hidden" name="vin" value="" />
+    <input type="hidden" name="stock" value="" />
+    <input type="hidden" name="vehicleTitle" value="" />
+    <input type="hidden" name="vehiclePrice" value="" />
+    <input type="hidden" name="page" value="" />
+    <input type="hidden" name="source" value="" />
+    <input type="hidden" name="elapsed" value="" />
+    <div class="absolute -left-[9999px]" aria-hidden="true">
+      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <p class="progress mb-3 hidden text-sm font-semibold text-muted" aria-live="polite"></p>
+    <div class="pricing mb-3 hidden rounded-lg bg-navy-50 p-3 text-sm"><strong>{T.pricing}</strong> <span></span></div>
+
+    <fieldset data-step="1" class="space-y-4">
+      <legend class="text-lg font-bold text-navy">1. {T.s1}</legend>
+      <div>
+        <p class="label" id={`${uid}-body`}>{T.bodyL}</p>
+        <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`${uid}-body`}>
+          {T.bodies.map(([v, l]) => <label class="chip"><input type="radio" name="body" value={v} checked={v === body} />{l}</label>)}
+        </div>
+      </div>
+      <div>
+        <p class="label" id={`${uid}-cond`}>{T.condL}</p>
+        <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`${uid}-cond`}>
+          {T.conds.map(([v, l]) => <label class="chip"><input type="radio" name="condition" value={v} checked={v === 'Used'} />{l}</label>)}
+        </div>
+      </div>
+      <div>
+        <label class="label" for={`${uid}-interest`}>{T.interestL}</label>
+        <input class="field" id={`${uid}-interest`} name="interest" value={interest} placeholder={T.interestP} autocomplete="off" maxlength="120" />
+      </div>
+    </fieldset>
+
+    <fieldset data-step="2" class="mt-6 space-y-4">
+      <legend class="text-lg font-bold text-navy">2. {T.s2}</legend>
+      <div>
+        <p class="label" id={`${uid}-mode`}>{T.modeL}</p>
+        <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`${uid}-mode`}>
+          {T.modes.map(([v, l]) => <label class="chip"><input type="radio" name="budgetMode" value={v} checked={v === budgetMode} />{l}</label>)}
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for={`${uid}-budget`}>{T.budgetL}</label>
+          <select class="field" id={`${uid}-budget`} name="budget">
+            {opts.map((o) => <option value={o} selected={o === budget}>{o}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="label" for={`${uid}-down`}>{T.downL}</label>
+          <select class="field" id={`${uid}-down`} name="down">
+            {DOWN.map((o) => <option value={o} selected={o === 'Not sure'}>{o}</option>)}
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset data-step="3" class="mt-6 space-y-4">
+      <legend class="text-lg font-bold text-navy">3. {T.s3}</legend>
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-label={T.tradeL}>
+        {T.yesNo.map(([v, l]) => <label class="chip"><input type="radio" name="hasTrade" value={v} checked={v === 'no'} />{l}</label>)}
+      </div>
+      <div class="trade grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div><label class="label" for={`${uid}-ty`}>{T.tYear}</label><input class="field" id={`${uid}-ty`} name="tradeYear" inputmode="numeric" maxlength="4" /></div>
+        <div><label class="label" for={`${uid}-tm`}>{T.tMake}</label><input class="field" id={`${uid}-tm`} name="tradeMake" maxlength="40" /></div>
+        <div><label class="label" for={`${uid}-tmo`}>{T.tModel}</label><input class="field" id={`${uid}-tmo`} name="tradeModel" maxlength="60" /></div>
+        <div><label class="label" for={`${uid}-tmi`}>{T.tMiles}</label><input class="field" id={`${uid}-tmi`} name="tradeMiles" inputmode="numeric" maxlength="9" /></div>
+      </div>
+    </fieldset>
+
+    <fieldset data-step="4" class="mt-6 space-y-4">
+      <legend class="text-lg font-bold text-navy">4. {T.s4}</legend>
+      <div>
+        <p class="label" id={`${uid}-timing`}>{T.timingL}</p>
+        <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`${uid}-timing`}>
+          {T.timings.map(([v, l]) => <label class="chip"><input type="radio" name="timing" value={v} checked={v === 'This month'} />{l}</label>)}
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div><label class="label" for={`${uid}-name`}>{T.name}</label><input class="field" id={`${uid}-name`} name="name" autocomplete="name" required maxlength="80" /></div>
+        <div><label class="label" for={`${uid}-phone`}>{T.phone}</label><input class="field" id={`${uid}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" /></div>
+        <div><label class="label" for={`${uid}-email`}>{T.email}</label><input class="field" id={`${uid}-email`} name="email" type="email" autocomplete="email" required maxlength="120" /></div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="label" id={`${uid}-pref`}>{T.prefL}</p>
+          <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`${uid}-pref`}>
+            {T.prefs.map(([v, l]) => <label class="chip"><input type="radio" name="contactPref" value={v} checked={v === 'call'} />{l}</label>)}
+          </div>
+        </div>
+        <div>
+          <p class="label" id={`${uid}-lang`}>{T.langL}</p>
+          <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={`${uid}-lang`}>
+            {['English', 'Español'].map((v) => <label class="chip"><input type="radio" name="language" value={v} checked={es ? v === 'Español' : v === 'English'} />{v}</label>)}
+          </div>
+        </div>
+      </div>
+      <label class="flex items-start gap-3 rounded-lg bg-navy-50 p-3 text-sm leading-snug">
+        <input type="checkbox" name="consent" value="yes" required class="mt-0.5 h-5 w-5 shrink-0 accent-navy" data-consent />
+        <span>{CONSENT[lang]}</span>
+      </label>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="btn btn-amber text-lg">{T.submit}</button>
+        <a class="text-sm" href={es ? '/privacy#notice-at-collection' : '/privacy#notice-at-collection'}>{T.notice}</a><span class="-ml-3 text-sm text-muted">{T.noticeTail}</span>
+      </div>
+      <p class="text-sm text-muted">{T.prequal} <a href={DEALER.preApprovalUrl} rel="noopener">{T.prequalL}</a>.</p>
+    </fieldset>
+
+    <p class="error mt-3 hidden rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-800" role="alert">{T.err} <a href={`tel:${DEALER.salesPhoneE164}`}>{DEALER.salesPhone}</a>.</p>
+    <div class="nav mt-5 hidden items-center gap-3">
+      <button type="button" class="back btn btn-ghost">{T.back}</button>
+      <button type="button" class="next btn btn-navy">{T.next}</button>
+    </div>
+    <template class="t-labels" data-step={T.step} data-of={T.of} data-sending={T.sending} data-submit={T.submit}></template>
+  </form>
+</section>
+
+<script>
+  type Track = (n: string, d?: Record<string, string | number>) => void;
+  const track: Track = (n, d) => (window as unknown as { ucsvTrack?: Track }).ucsvTrack?.(n, d);
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.brief')) {
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('fieldset[data-step]')];
+    const progress = form.querySelector<HTMLElement>('.progress')!;
+    const nav = form.querySelector<HTMLElement>('.nav')!;
+    const back = form.querySelector<HTMLButtonElement>('.back')!;
+    const next = form.querySelector<HTMLButtonElement>('.next')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const error = form.querySelector<HTMLElement>('.error')!;
+    const labels = form.querySelector<HTMLElement>('.t-labels')!.dataset;
+    const trade = form.querySelector<HTMLElement>('.trade')!;
+    const rendered = Date.now();
+    let current = 0;
+    let started = false;
+
+    const show = (i: number) => {
+      current = i;
+      steps.forEach((s, k) => { s.hidden = k !== i; s.classList.remove('mt-6'); });
+      progress.textContent = `${labels.step} ${i + 1} ${labels.of} ${steps.length}`;
+      back.hidden = i === 0;
+      next.hidden = i === steps.length - 1;
+      nav.classList.toggle('hidden', i === steps.length - 1 && i === 0);
+    };
+    progress.classList.remove('hidden');
+    nav.classList.remove('hidden'); nav.classList.add('flex');
+    show(0);
+
+    const syncTrade = () => {
+      const yes = (form.elements.namedItem('hasTrade') as RadioNodeList).value === 'yes';
+      trade.hidden = !yes;
+    };
+    syncTrade();
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'hasTrade') syncTrade();
+      if (t.name === 'budgetMode') {
+        const list: string[] = JSON.parse(form.dataset[t.value === 'total' ? 'total' : 'monthly'] || '[]');
+        const sel = form.elements.namedItem('budget') as HTMLSelectElement;
+        sel.innerHTML = '';
+        for (const o of list) sel.add(new Option(o, o));
+      }
+    });
+    const start = () => { if (!started) { started = true; track('brief_start'); } };
+    form.addEventListener('focusin', start);
+    form.addEventListener('click', start);
+
+    next.addEventListener('click', () => {
+      if (current < steps.length - 1) { show(current + 1); track('brief_step', { step: current + 1 }); steps[current].querySelector<HTMLElement>('input,select')?.focus(); }
+    });
+    back.addEventListener('click', () => { if (current > 0) show(current - 1); });
+
+    // "Get my price" on an inventory card pre-fills this brief.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>('[data-getprice]');
+      if (!a || !form.isConnected) return;
+      const d = a.dataset;
+      for (const k of ['vin', 'stock', 'vehicleTitle', 'vehiclePrice'] as const) {
+        (form.elements.namedItem(k) as HTMLInputElement).value = d[k] || '';
+      }
+      (form.elements.namedItem('interest') as HTMLInputElement).value = d.vehicleTitle || '';
+      const box = form.querySelector<HTMLElement>('.pricing')!;
+      box.querySelector('span')!.textContent = `${d.vehicleTitle} · stock ${d.stock} · ${d.vehiclePrice}`;
+      box.classList.remove('hidden');
+      start();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.classList.add('hidden');
+      const fd = new FormData(form);
+      const data: Record<string, unknown> = Object.fromEntries(fd.entries());
+      data.consent = fd.get('consent') === 'yes';
+      data.elapsed = Date.now() - rendered;
+      try { data.page = sessionStorage.getItem('ucsv_land') || location.pathname; data.source = sessionStorage.getItem('ucsv_src') || 'direct'; } catch { data.page = location.pathname; }
+      // Client-side check of the fields on the last step.
+      const bad: string[] = [];
+      for (const n of ['name', 'phone', 'email']) {
+        const el = form.elements.namedItem(n) as HTMLInputElement;
+        const ok = n === 'phone' ? el.value.replace(/\D/g, '').length >= 10 : n === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value) : el.value.trim().length >= 2;
+        el.setAttribute('aria-invalid', String(!ok));
+        if (!ok) bad.push(n);
+      }
+      const consent = form.querySelector<HTMLInputElement>('[data-consent]')!;
+      if (!consent.checked) bad.push('consent');
+      if (bad.length) {
+        show(steps.length - 1);
+        (bad[0] === 'consent' ? consent : (form.elements.namedItem(bad[0]) as HTMLElement)).focus();
+        return;
+      }
+      submit.disabled = true; submit.textContent = labels.sending || '…';
+      try {
+        const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(out.error || String(r.status));
+        track('lead_submit', { type: 'brief', vin: String(data.vin || '') });
+        location.href = out.next || (form.dataset.lang === 'es' ? '/es/thank-you' : '/thank-you');
+      } catch {
+        error.classList.remove('hidden');
+        submit.disabled = false; submit.textContent = labels.submit || 'Send';
+      }
+    });
+  }
+</script>

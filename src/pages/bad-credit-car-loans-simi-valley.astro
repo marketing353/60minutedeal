@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sources from '../components/Sources.astro';
+import Brief from '../components/Brief.astro';
+import { DEALER } from '../config/site';
+import { monthlyPayment, usd } from '../lib/format';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Bad credit car loans', path: '/bad-credit-car-loans-simi-valley' }];
+const L = 18000;
+const tiers = [['Prime', 8.81], ['Near prime', 13.93], ['Subprime', 19.10], ['Deep subprime', 21.62]] as const;
+const faq = [
+  { q: 'Can I get a car loan with bad credit in Simi Valley?', a: `Often, yes. ${DEALER.name} says on its finance page that it works with local and national lenders and has programs to help buyers rebuild credit, including people turned down before. Approval and rate depend on the lender's review of your application; nobody can promise approval in advance.` },
+  { q: 'Is approval guaranteed?', a: 'No, and be wary of anyone who says it is. Lenders decide based on your credit, income and the vehicle.' },
+  { q: 'Will sending the brief hurt my credit?', a: 'No. The brief asks nothing about your credit and triggers no credit check. Only the separate finance application does, with your consent.' },
+  { q: 'Should I shop for a loan before I go to the dealer?', a: 'The CFPB suggests getting a quote from a bank or credit union first, even with poor credit, so you can compare. Credit inquiries for an auto loan within about 14 to 45 days generally count as one.' },
+  { q: 'What is yo-yo financing?', a: 'When a dealer lets you take the car home, then says the financing fell through and offers worse terms. The CFPB advises making sure financing is final before you drive away.' },
+  { q: 'Does a bigger down payment help with bad credit?', a: 'It lowers the amount borrowed and the total cost, and a lender takes less risk, which can help. Bring proof of income and residence as well.' },
+];
+---
+<Base title="Bad Credit Car Loans in Simi Valley: What the Dealer Actually Offers" description="What Simi Valley Chrysler Dodge Jeep Ram's finance department offers buyers with damaged credit, what rates look like by credit tier, and how to protect yourself. No guaranteed-approval claims." path="/bad-credit-car-loans-simi-valley" hasBrief schema={[breadcrumbSchema(crumbs), faqSchema(faq)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Bad Credit Car Loans in Simi Valley</h1>
+    <p class="mt-4 max-w-3xl text-lg">If your credit is damaged, {DEALER.name}'s finance department will submit your application to its local and national lenders and, by its own description, has programs aimed at rebuilding credit; it does not, and no one can, guarantee approval.</p>
+    <div class="prose-site mt-6">
+      <h2>What the dealer offers (in its own words)</h2>
+      <p>From the dealership's <a href={DEALER.financePageUrl} rel="noopener">finance page</a>, read on December 2, 2026:</p>
+      <ul>
+        <li>"Due to our special arrangements with local and national lenders, we can help you get the new or used vehicle you deserve."</li>
+        <li>"Have you been turned down before? We can help. We have programs to help you get into a car and rebuild your credit."</li>
+        <li>"Competitive rates direct from the manufacturer and local California banks."</li>
+        <li>A free online credit application, after which "the finance team will put together a loan package".</li>
+      </ul>
+      <p>That is the whole offer. There is no "buy here, pay here" in-house loan mentioned and no approval promise.</p>
+
+      <h2>What credit does to the payment</h2>
+      <p>Same {usd(L)} loan over 60 months at the average used-car APR for each credit tier (Experian, Q2 2026):</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Tier</th><th>Avg APR</th><th>Monthly</th><th>Interest over 60 mo</th></tr></thead>
+          <tbody>{tiers.map(([t, r]) => { const p = monthlyPayment(L, r, 60); return <tr><td>{t}</td><td>{r}%</td><td>{usd(p)}</td><td>{usd(p * 60 - L)}</td></tr>; })}</tbody>
+        </table>
+      </div>
+      <p>Averages only; your rate is set by the lender. The difference between subprime and prime here is the reason a few months of on-time payments, or a co-signer, can be worth waiting for.</p>
+
+      <h2>Before you sign: four protections</h2>
+      <ol>
+        <li><strong>Get an outside quote.</strong> A bank or credit union quote gives you something to compare against the dealer's offer. The dealer may add to the lender's "buy rate", and that rate is negotiable.</li>
+        <li><strong>Make sure financing is final.</strong> Avoid driving home on a deal that is "pending approval" so you are not caught by yo-yo financing.</li>
+        <li><strong>Read the add-ons.</strong> Under California's CARS Act (from October 1, 2026), add-ons must be disclosed in writing as optional before you sign.</li>
+        <li><strong>Know the cancellation right.</strong> For used cars priced at $50,000 or less, the CARS Act gives three days to cancel, with conditions.</li>
+      </ol>
+      <h2>Next steps</h2>
+      <p>Pick a car and a payment first, then apply once. Use the <a href="/car-payment-calculator">payment calculator</a>, send the brief below, and when you are ready, complete the dealer's <a href={DEALER.preApprovalUrl} rel="noopener">finance application</a>.</p>
+    </div>
+    <Faq items={faq} heading="Bad credit car loan questions" />
+    <div class="mt-12"><Brief heading="Send a brief: no credit check to submit" budgetMode="monthly" /></div>
+    <Sources items={[
+      { label: `${DEALER.name}: finance department page`, url: DEALER.financePageUrl },
+      { label: 'Experian: used car loan rates by credit tier, Q2 2026', url: 'https://www.experian.com/blogs/ask-experian/used-car-loan-rates/' },
+      { label: 'CFPB: Take control of your auto loan (guide, PDF)', url: 'https://files.consumerfinance.gov/f/documents/cfpb_auto_loan_guide.pdf' },
+      { label: 'CFPB: can the dealer raise the rate after I drive home? (yo-yo financing)', url: 'https://www.consumerfinance.gov/ask-cfpb/can-the-dealer-increase-the-interest-rate-after-i-drive-the-vehicle-home-en-831/' },
+      { label: 'California DMV: CARS Act', url: 'https://www.dmv.ca.gov/portal/vehicle-registration/new-registration/registering-a-vehicle-purchased-from-a-dealer/california-combating-auto-retail-scams-act/' },
+    ]} />
+  </article>
+</Base>

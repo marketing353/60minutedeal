@@ -1,0 +1,14 @@
+---
+import { DEALER } from '../config/site';
+const { lang = 'en', hasBrief = false } = Astro.props;
+const es = lang === 'es';
+const briefHref = hasBrief ? '#brief' : (es ? '/es#brief' : '/#brief');
+---
+<div class="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-white shadow-[0_-4px_14px_rgba(15,42,68,.12)] md:hidden"
+  style={`grid-template-columns: repeat(${DEALER.smsNumberE164 ? 3 : 2}, minmax(0,1fr))`}>
+  <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click" class="flex min-h-[56px] items-center justify-center font-bold text-navy no-underline">{es ? 'Llamar' : 'Call'}</a>
+  {DEALER.smsNumberE164 && (
+    <a href={`sms:${DEALER.smsNumberE164}`} data-track="text_click" class="flex min-h-[56px] items-center justify-center border-l border-line font-bold text-navy no-underline">{es ? 'Texto' : 'Text'}</a>
+  )}
+  <a href={briefHref} class="flex min-h-[56px] items-center justify-center bg-amber font-bold text-navy no-underline">{es ? 'Obtener mi precio' : 'Get my price'}</a>
+</div>

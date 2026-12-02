@@ -1,0 +1,18 @@
+---
+import type { Vehicle } from '../lib/inventory';
+import VehicleCard from './VehicleCard.astro';
+import PriceDisclaimer from './PriceDisclaimer.astro';
+import { DEALER } from '../config/site';
+import { withUtm } from '../lib/inventory';
+interface Props { list: Vehicle[]; campaign: string; limit?: number; moreHref?: string; moreLabel?: string; eagerFirst?: boolean; lang?: 'en' | 'es' }
+const { list, campaign, limit = 24, moreHref = DEALER.searchUsedUrl, moreLabel = 'Browse all used inventory on the dealer site', eagerFirst = false, lang = 'en' } = Astro.props;
+const shown = list.slice(0, limit);
+---
+<div data-inventory>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {shown.map((v, i) => <VehicleCard v={v} campaign={campaign} eager={eagerFirst && i === 0} lang={lang} />)}
+  </div>
+  {list.length > shown.length && <p class="mt-3 text-sm text-muted">{lang === 'es' ? `Mostrando ${shown.length} de ${list.length}.` : `Showing ${shown.length} of ${list.length}.`}</p>}
+  <p class="mt-3"><a href={withUtm(moreHref, campaign)} rel="noopener" data-track="vdp_click">{moreLabel}</a></p>
+  <PriceDisclaimer lang={lang} />
+</div>

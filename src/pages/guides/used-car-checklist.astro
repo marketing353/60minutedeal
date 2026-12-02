@@ -1,0 +1,70 @@
+---
+import Guide from '../../layouts/Guide.astro';
+const faq = [
+  { q: 'What should I check first on a used car?', a: 'The paperwork, before the paint: the VIN on the dash, door jamb and title should match, the title should be clean, and the VIN should show no open recalls at nhtsa.gov/recalls.' },
+  { q: 'How long should a used-car test drive be?', a: 'Long enough to cover a cold start, stop-and-go traffic and a freeway merge, which is usually 20 to 30 minutes. In Simi Valley the 118 on-ramps at Tapo Canyon or Erringer work well.' },
+  { q: 'Is a pre-purchase inspection worth it at a dealership?', a: 'Yes. The FTC advises a mechanical inspection even when a car has been certified and inspected by the dealer. Ask the dealer before you go whether you can take the car to your mechanic.' },
+  { q: 'What does "As Is - No Dealer Warranty" mean?', a: 'The dealer is not promising to fix anything after the sale. That box on the FTC Buyers Guide overrides the sales contract if the two disagree.' },
+  { q: 'How do I check whether a used car was stolen or salvaged?', a: 'NICB\'s free VINCheck shows vehicles reported stolen and not recovered, or reported as salvage, by participating insurers. Also read the title for brands such as salvage, rebuilt or lemon.' },
+  { q: 'What paperwork should I leave the dealership with?', a: 'The signed contract, the Buyers Guide, a copy of the smog certificate if one was needed, and the temporary registration. For a certified car in California, a completed inspection report.' },
+];
+const sources = [
+  { label: 'NHTSA recall lookup by VIN', url: 'https://www.nhtsa.gov/recalls' },
+  { label: 'NICB VINCheck', url: 'https://www.nicb.org/vincheck' },
+  { label: 'FTC: buying a used car from a dealer', url: 'https://consumer.ftc.gov/articles/buying-used-car-dealer' },
+  { label: 'FTC: Dealer\'s Guide to the Used Car Rule', url: 'https://www.ftc.gov/business-guidance/resources/dealers-guide-used-car-rule' },
+  { label: 'California Vehicle Code 11713.18 (certified used vehicles)', url: 'https://california.public.law/codes/vehicle_code_section_11713.18' },
+  { label: 'Bureau of Automotive Repair: Smog Check', url: 'https://www.bar.ca.gov/smog-check' },
+];
+---
+<Guide
+  slug="used-car-checklist"
+  title="Used Car Checklist: Paperwork, Walk-Around & Test Drive (Printable)"
+  h1="Used Car Checklist: What to Check Before You Buy"
+  description="A three-part used-car checklist: paperwork and VIN checks at home, a ten-minute walk-around on the lot, and a test-drive route, plus what to take home after you sign."
+  answer="Check a used car in three passes: the paperwork and VIN at home (title, recalls, history), a ten-minute walk-around on the lot (tyres, leaks, warning lights, every key), then a 20-to-30-minute test drive that includes a cold start and a freeway merge."
+  faq={faq} sources={sources}
+  related={[{ href: '/guides/how-to-buy-a-used-car-in-california', label: 'How to buy a used car in California' }, { href: '/used-cars-under-15000', label: 'Used cars under $15,000' }, { href: '/trade-in-value', label: 'Value my trade' }]}
+>
+  <h2>1. At home, before you go</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Check</th><th>Where</th><th>Red flag</th></tr></thead>
+      <tbody>
+        <tr><td>Open safety recalls</td><td>nhtsa.gov/recalls (VIN)</td><td>An unrepaired recall, especially fire or airbag</td></tr>
+        <tr><td>Stolen or salvage report</td><td>NICB VINCheck</td><td>Any record</td></tr>
+        <tr><td>Accident and ownership history</td><td>A vehicle history report from the dealer</td><td>Frame damage, airbag deployment, many owners in a short time</td></tr>
+        <tr><td>Price vs similar cars</td><td>The dealer listing and two or three comparable ads</td><td>Far below market with no explanation</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. On the lot: the ten-minute walk-around</h2>
+  <ul>
+    <li><strong>VIN matches</strong> on the dashboard, the driver's door jamb and the paperwork.</li>
+    <li><strong>Tyres:</strong> same brand all round (vital on AWD and 4x4), even wear, no cracks; check the date code on the sidewall.</li>
+    <li><strong>Panels and paint:</strong> uneven gaps or a slightly different shade on one panel suggest repair.</li>
+    <li><strong>Under the car:</strong> fresh drips, heavy rust on the frame, or a scraped skid plate on a 4x4.</li>
+    <li><strong>Under the hood:</strong> oil level and colour, coolant level, no milky residue under the oil cap.</li>
+    <li><strong>Inside:</strong> every warning light comes on at key-on and goes out after start; A/C blows cold (you will need it in a Simi Valley August).</li>
+    <li><strong>Keys:</strong> count them. A replacement smart key is a real cost.</li>
+    <li><strong>Buyers Guide:</strong> read the warranty box on the window sticker.</li>
+  </ul>
+
+  <h2>3. The test drive</h2>
+  <ol>
+    <li><strong>Cold start</strong> if you can: listen for rattles in the first 30 seconds.</li>
+    <li><strong>Parking lot:</strong> full-lock turns both ways (clicks suggest CV joints), reverse camera and sensors.</li>
+    <li><strong>Surface streets:</strong> smooth shifts, no clunk from a stop, brakes straight with no pulsing.</li>
+    <li><strong>Freeway merge:</strong> full-throttle acceleration, then a steady 65 mph: vibration, wander or wind noise.</li>
+    <li><strong>4x4 or AWD:</strong> ask to engage 4WD on a gravel lot; the light should come on and go off cleanly.</li>
+  </ol>
+
+  <h2>4. Before you sign</h2>
+  <ul>
+    <li>Smog certificate under 90 days old, if the car is more than four model years old.</li>
+    <li>Total price in writing, with every add-on marked optional.</li>
+    <li>Financing final, not "pending approval".</li>
+    <li>For a car sold as certified in California, a completed inspection report.</li>
+  </ul>
+</Guide>

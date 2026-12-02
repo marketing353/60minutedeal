@@ -1,0 +1,45 @@
+---
+import { DEALER, OPERATOR } from '../config/site';
+import { to12h } from '../lib/format';
+import { GUIDES, HELP, TRUST, modelLinks, budgetLinks } from '../data/nav';
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
+const cols = [
+  { h: 'Shop by model', links: modelLinks() },
+  { h: 'Shop by budget', links: budgetLinks() },
+  { h: 'Buying help', links: [...HELP, { href: '/guides', title: 'All guides' }] },
+  { h: 'Guides', links: GUIDES.map((g) => ({ href: `/guides/${g.slug}`, title: g.title })) },
+  { h: 'About', links: [...TRUST, { href: es ? '/' : '/es', title: es ? 'English' : 'Español' }] },
+];
+---
+<footer class="mt-16 bg-navy text-white" data-shared>
+  <div class="wrap grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="lg:col-span-1">
+      <p class="font-bold">{DEALER.name}</p>
+      <p class="mt-1 text-sm text-white/85">{DEALER.street}<br />{DEALER.city}, {DEALER.region} {DEALER.postal}</p>
+      <p class="mt-2 text-sm"><a class="text-amber" href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click">{es ? 'Ventas' : 'Sales'}: {DEALER.salesPhone}</a></p>
+      <ul class="mt-2 text-sm text-white/85">
+        {DEALER.salesHours.map((h) => <li>{es ? h.daysEs : h.days}: {to12h(h.opens)}–{to12h(h.closes)}</li>)}
+      </ul>
+      <p class="mt-2 text-sm"><a class="text-amber" href={DEALER.mapUrl} rel="noopener">{es ? 'Cómo llegar' : 'Get directions'}</a></p>
+    </div>
+    {cols.map((c) => (
+      <nav aria-label={c.h}>
+        <p class="font-bold">{c.h}</p>
+        <ul class="mt-2 space-y-1.5 text-sm">
+          {c.links.map((l) => <li><a class="text-white/90 no-underline hover:underline" href={l.href}>{l.title}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="border-t border-white/15">
+    <div class="wrap space-y-2 py-5 text-xs text-white/75">
+      <p>{es ? OPERATOR.statementEs : OPERATOR.statement}{DEALER.dmvLicense ? ` DMV dealer licence ${DEALER.dmvLicense}.` : ''}</p>
+      <p>Chrysler, Dodge, Jeep and Ram are registered trademarks of FCA US LLC. Other makes and model names belong to their owners and are used only to describe vehicles for sale.</p>
+      <p>
+        <a class="text-white/85" href="/privacy#notice-at-collection">{es ? 'Aviso de recopilación (California)' : 'California notice at collection'}</a> ·
+        <a class="text-white/85" href="/privacy#your-rights">{es ? 'Sus derechos de privacidad' : 'Your privacy rights'}</a>
+      </p>
+    </div>
+  </div>
+</footer>

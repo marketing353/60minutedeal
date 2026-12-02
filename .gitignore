@@ -8,3 +8,7 @@
 Thumbs.db
 node_modules/
 *.log
+.cache/
+.astro/
+dist/
+public/stock-history.json

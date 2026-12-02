@@ -1,0 +1,11 @@
+---
+interface Props { items: { label: string; url: string }[]; checked?: string }
+const { items, checked = 'December 2, 2026' } = Astro.props;
+---
+<section class="mt-10 border-t border-line pt-4" aria-label="Sources">
+  <h2 class="text-base font-bold">Sources</h2>
+  <ol class="sources mt-2 list-decimal space-y-1 pl-5">
+    {items.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a></li>)}
+  </ol>
+  <p class="sources mt-2">Checked {checked}.</p>
+</section>

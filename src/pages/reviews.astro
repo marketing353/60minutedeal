@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { DEALER, RATING } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Reviews', path: '/reviews' }];
+---
+<Base title={`${DEALER.name} Reviews: Where to Read Them`} description={`Links to the public review pages for ${DEALER.name} on Google, DealerRater, Yelp and Facebook, and why this site doesn't copy star ratings onto its own pages.`} path="/reviews" schema={[breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap prose-site">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{DEALER.name} Reviews</h1>
+    {RATING ? (
+      <p class="text-lg">{DEALER.name} has a {RATING.rating}-out-of-5 rating from {RATING.count} reviews on <a href={RATING.url}>{RATING.source}</a>, as of {RATING.asOf}.</p>
+    ) : (
+      <p class="text-lg">The honest place to judge {DEALER.name} is on the independent sites where customers post reviews themselves, so this page sends you there instead of quoting a hand-picked few.</p>
+    )}
+    <h2>Read the reviews</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Site</th><th>What you'll find</th></tr></thead>
+        <tbody>
+          {DEALER.reviewProfiles.map((p) => (
+            <tr><td><a href={p.url} rel="noopener">{p.name}</a></td><td>{
+              p.name === 'Google' ? 'Star ratings and written reviews on the dealership\'s Maps listing.' :
+              p.name === 'DealerRater' ? 'Reviews by department and often by salesperson name.' :
+              p.name === 'Yelp' ? 'Reviews filtered by Yelp\'s own recommendation software.' : 'Recommendations and comments from the dealership\'s page.'
+            }</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h2>Why there are no star counts on this site</h2>
+    <p>Ratings change daily, and a number copied onto a page goes stale. We will show a rating only with its source, the review count and the date it was read. Until then, the links above go straight to the live numbers.</p>
+    <h2>Bought a car through this site?</h2>
+    <p>Leave a review on whichever of those sites you use; it helps the next buyer more than anything we could write. If something went wrong, call sales on <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click">{DEALER.salesPhone}</a> and ask for the used-car manager.</p>
+  </article>
+</Base>

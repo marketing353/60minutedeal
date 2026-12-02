@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sources from '../components/Sources.astro';
+import Brief from '../components/Brief.astro';
+import { DEALER, PAYMENT_ASSUMPTIONS as A } from '../config/site';
+import { monthlyPayment, usd } from '../lib/format';
+import { breadcrumbSchema, faqSchema, calculatorSchema } from '../lib/schema';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Car payment calculator', path: '/car-payment-calculator' }];
+const d = { price: 25000, down: 2500, trade: 0, apr: A.apr, term: 72 };
+const financed = d.price - d.down - d.trade;
+const pay = monthlyPayment(financed, d.apr, d.term);
+const tiers = [
+  ['Super prime (781–850)', 6.29], ['Prime (661–780)', 8.81], ['Near prime (601–660)', 13.93], ['Subprime (501–600)', 19.10], ['Deep subprime (300–500)', 21.62],
+] as const;
+const faq = [
+  { q: 'How is a car payment calculated?', a: 'Monthly payment = L × r ÷ (1 − (1 + r)<sup>−n</sup>), where L is the amount financed, r is the APR divided by 12, and n is the number of months. The calculator shows each step with your numbers.' },
+  { q: 'What APR should I use for a used car?', a: 'Experian put the average used-car APR at 11.19% in Q2 2026, ranging from 6.29% for super-prime borrowers to 21.62% for deep subprime. Use the row that matches your credit, or your pre-approval rate if you have one.' },
+  { q: 'Does the payment include tax and fees?', a: 'No. Add sales tax, registration and the dealer document fee to the price field if you plan to finance them; the dealer\'s worksheet will show the exact amounts.' },
+  { q: 'Is 72 months too long for a used car loan?', a: 'It lowers the payment but costs more interest. The CFPB notes that some experts recommend five years or less, and the term table shows the extra interest for each step.' },
+  { q: 'How does a trade-in change the payment?', a: 'Its value is subtracted from the price before financing. If you still owe more than it is worth, that negative equity is added instead.' },
+  { q: 'Will using this calculator affect my credit?', a: 'No. Nothing you type here is saved or sent anywhere. Only a finance application with your consent leads to a credit check.' },
+];
+---
+<Base title="Car Payment Calculator (Used Cars): See the Math, Not Just a Number" description="Work out a used-car payment from price, down payment, trade-in, APR and term, with every step of the calculation shown and a table by term. Rates from Experian's Q2 2026 data." path="/car-payment-calculator" hasBrief schema={[breadcrumbSchema(crumbs), faqSchema(faq), calculatorSchema('Used car payment calculator', '/car-payment-calculator')]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Car Payment Calculator for Used Cars</h1>
+    <p class="mt-4 max-w-3xl text-lg">A {usd(d.price)} used car with {usd(d.down)} down at {d.apr}% APR for {d.term} months costs about <strong>{usd(pay)} a month</strong> before tax and fees; change any number below and the payment, the working and the term table update.</p>
+
+    <section class="calc mt-8 grid gap-8 lg:grid-cols-2" aria-label="Calculator">
+      <div class="card space-y-4 p-5">
+        {[
+          ['price', 'Vehicle price ($)', d.price, '500'],
+          ['down', 'Down payment ($)', d.down, '100'],
+          ['trade', 'Trade-in value, after any payoff ($)', d.trade, '100'],
+          ['apr', 'APR (%)', d.apr, '0.01'],
+        ].map(([id, label, val, step]) => (
+          <div><label class="label" for={`c-${id}`}>{label}</label><input class="field" id={`c-${id}`} data-k={id} type="number" inputmode="decimal" min="0" step={step} value={val} /></div>
+        ))}
+        <div>
+          <label class="label" for="c-term">Term (months)</label>
+          <select class="field" id="c-term" data-k="term">{[36, 48, 60, 72, 84].map((t) => <option value={t} selected={t === d.term}>{t}</option>)}</select>
+        </div>
+      </div>
+      <div>
+        <div class="rounded-2xl bg-navy p-6 text-white">
+          <p class="text-sm uppercase tracking-wide text-white/80">Estimated monthly payment</p>
+          <p class="mt-1 text-5xl font-extrabold text-amber" data-out="pay" aria-live="polite">{usd(pay)}</p>
+          <p class="mt-2 text-sm text-white/85">With approved credit, before tax, title, registration and dealer fees. An estimate, not an offer.</p>
+        </div>
+        <h2 class="mt-6 text-xl font-bold">The working</h2>
+        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm" data-out="work">
+          <li>Amount financed L = {usd(d.price)} − {usd(d.down)} − {usd(d.trade)} = <strong>{usd(financed)}</strong></li>
+          <li>Monthly rate r = {d.apr}% ÷ 12 = <strong>{(d.apr / 12).toFixed(4)}%</strong></li>
+          <li>Payment = L × r ÷ (1 − (1 + r)<sup>−{d.term}</sup>) = <strong>{usd(pay)}</strong></li>
+          <li>Total of payments = {usd(pay)} × {d.term} = <strong>{usd(pay * d.term)}</strong>; interest = <strong>{usd(pay * d.term - financed)}</strong></li>
+        </ol>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a class="btn btn-amber" href={DEALER.preApprovalUrl} rel="noopener">Get pre-qualified</a>
+          <a class="btn btn-ghost" href="#brief">Get real prices</a>
+        </div>
+        <p class="mt-2 text-xs text-muted">Pre-qualification is the dealer's secure finance application and is separate from this site.</p>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="terms-h">
+      <h2 id="terms-h" class="text-2xl font-extrabold">Same car, different terms</h2>
+      <div class="tbl-wrap max-w-3xl">
+        <table class="tbl" data-out="terms">
+          <thead><tr><th>Term</th><th>Monthly</th><th>Total interest</th><th>Total paid</th></tr></thead>
+          <tbody>
+            {[36, 48, 60, 72, 84].map((t) => { const p = monthlyPayment(financed, d.apr, t); return <tr><td>{t} months</td><td>{usd(p)}</td><td>{usd(p * t - financed)}</td><td>{usd(p * t)}</td></tr>; })}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-muted">Assumptions: the numbers in the calculator above; interest compounds monthly; no fees are financed.</p>
+    </section>
+
+    <section class="mt-10" aria-labelledby="apr-h">
+      <h2 id="apr-h" class="text-2xl font-extrabold">Which APR to type in</h2>
+      <p class="mt-2 max-w-3xl">Average used-car rates by credit tier, Q2 2026 (Experian). Your own rate depends on your credit, the car and the lender.</p>
+      <div class="tbl-wrap max-w-xl">
+        <table class="tbl">
+          <thead><tr><th>Credit tier (score)</th><th>Average used APR</th><th>Payment on {usd(financed)}, 72 mo</th></tr></thead>
+          <tbody>{tiers.map(([tier, r]) => <tr><td>{tier}</td><td>{r}%</td><td>{usd(monthlyPayment(financed, r, 72))}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="text-sm">Credit not perfect? Read <a href="/bad-credit-car-loans-simi-valley">what the dealer offers for bad credit</a>. Unsure how much to put down? See the <a href="/guides/how-much-down-payment-for-a-used-car">down payment guide</a>.</p>
+    </section>
+
+    <Faq items={faq} heading="Car payment questions" />
+    <div class="mt-12"><Brief heading="Found a payment that works? Get real prices to match" /></div>
+    <Sources items={[
+      { label: 'Experian: used car loan rates by credit score, Q2 2026', url: 'https://www.experian.com/blogs/ask-experian/used-car-loan-rates/' },
+      { label: 'CFPB: comparing auto loan offers', url: 'https://www.consumerfinance.gov/ask-cfpb/how-do-i-compare-auto-loan-offers-what-should-i-look-at-besides-the-monthly-payment-en-753/' },
+      { label: 'CFPB: auto loan key terms (APR, negative equity)', url: 'https://www.consumerfinance.gov/consumer-tools/auto-loans/answers/key-terms/' },
+    ]} />
+  </article>
+</Base>
+
+<script>
+  const root = document.querySelector('.calc');
+  if (root) {
+    const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+    const get = (k: string) => Number((root.querySelector(`[data-k="${k}"]`) as HTMLInputElement).value) || 0;
+    const pmt = (L: number, apr: number, n: number) => { if (L <= 0) return 0; const r = apr / 1200; return r ? (L * r) / (1 - Math.pow(1 + r, -n)) : L / n; };
+    const update = () => {
+      const price = get('price'), down = get('down'), trade = get('trade'), apr = get('apr'), term = get('term');
+      const L = Math.max(0, price - down - trade);
+      const p = pmt(L, apr, term);
+      document.querySelector('[data-out="pay"]')!.textContent = fmt(p);
+      document.querySelector('[data-out="work"]')!.innerHTML =
+        `<li>Amount financed L = ${fmt(price)} − ${fmt(down)} − ${fmt(trade)} = <strong>${fmt(L)}</strong></li>` +
+        `<li>Monthly rate r = ${apr}% ÷ 12 = <strong>${(apr / 12).toFixed(4)}%</strong></li>` +
+        `<li>Payment = L × r ÷ (1 − (1 + r)<sup>−${term}</sup>) = <strong>${fmt(p)}</strong></li>` +
+        `<li>Total of payments = ${fmt(p)} × ${term} = <strong>${fmt(p * term)}</strong>; interest = <strong>${fmt(p * term - L)}</strong></li>`;
+      document.querySelector('[data-out="terms"] tbody')!.innerHTML = [36, 48, 60, 72, 84].map((t) => {
+        const q = pmt(L, apr, t); return `<tr><td>${t} months</td><td>${fmt(q)}</td><td>${fmt(q * t - L)}</td><td>${fmt(q * t)}</td></tr>`;
+      }).join('');
+    };
+    root.addEventListener('input', update);
+  }
+</script>

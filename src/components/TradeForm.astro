@@ -1,0 +1,76 @@
+---
+import { CONSENT, DEALER } from '../config/site';
+---
+<section id="brief" class="scroll-mt-4 rounded-2xl border-2 border-navy bg-white p-4 sm:p-6" data-shared aria-labelledby="trade-form-h">
+  <h2 id="trade-form-h" class="text-2xl font-extrabold">Value my trade</h2>
+  <p class="mt-1 text-muted">The used-car manager appraises it and replies. No credit check, and you are not committing to anything.</p>
+  <form class="trade-form mt-4 space-y-4" method="post" action="/api/lead" novalidate>
+    <input type="hidden" name="type" value="trade" />
+    <input type="hidden" name="lang" value="en" />
+    <input type="hidden" name="hasTrade" value="yes" />
+    <input type="hidden" name="page" value="" /><input type="hidden" name="source" value="" /><input type="hidden" name="elapsed" value="" />
+    <div class="absolute -left-[9999px]" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div><label class="label" for="tf-year">Year</label><input class="field" id="tf-year" name="tradeYear" inputmode="numeric" maxlength="4" required /></div>
+      <div><label class="label" for="tf-make">Make</label><input class="field" id="tf-make" name="tradeMake" maxlength="40" required /></div>
+      <div><label class="label" for="tf-model">Model</label><input class="field" id="tf-model" name="tradeModel" maxlength="60" required /></div>
+      <div><label class="label" for="tf-miles">Miles</label><input class="field" id="tf-miles" name="tradeMiles" inputmode="numeric" maxlength="9" required /></div>
+    </div>
+    <div>
+      <p class="label" id="tf-cond">Condition</p>
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="tf-cond">
+        {['Excellent', 'Good', 'Fair', 'Poor'].map((c) => <label class="chip"><input type="radio" name="tradeCondition" value={c} checked={c === 'Good'} />{c}</label>)}
+      </div>
+    </div>
+    <div><label class="label" for="tf-comments">Anything we should know? (optional)</label><textarea class="field" id="tf-comments" name="comments" rows="2" maxlength="1000" placeholder="Accidents, warning lights, a loan still owed, the car you'd like next…"></textarea></div>
+    <div class="grid gap-3 sm:grid-cols-3">
+      <div><label class="label" for="tf-name">Full name</label><input class="field" id="tf-name" name="name" autocomplete="name" required maxlength="80" /></div>
+      <div><label class="label" for="tf-phone">Phone</label><input class="field" id="tf-phone" name="phone" type="tel" autocomplete="tel" required maxlength="20" /></div>
+      <div><label class="label" for="tf-email">Email</label><input class="field" id="tf-email" name="email" type="email" autocomplete="email" required maxlength="120" /></div>
+    </div>
+    <div>
+      <p class="label" id="tf-pref">Contact me by</p>
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="tf-pref">
+        {[['call', 'Call'], ['text', 'Text'], ['email', 'Email']].map(([v, l]) => <label class="chip"><input type="radio" name="contactPref" value={v} checked={v === 'call'} />{l}</label>)}
+      </div>
+    </div>
+    <label class="flex items-start gap-3 rounded-lg bg-navy-50 p-3 text-sm leading-snug">
+      <input type="checkbox" name="consent" value="yes" required class="mt-0.5 h-5 w-5 shrink-0 accent-navy" data-consent />
+      <span>{CONSENT.en}</span>
+    </label>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="submit" class="btn btn-amber text-lg">Send for appraisal</button>
+      <a class="text-sm" href="/privacy#notice-at-collection">California notice at collection</a>
+    </div>
+    <p class="error hidden rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-800" role="alert">We could not send that. Please check the fields or call <a href={`tel:${DEALER.salesPhoneE164}`}>{DEALER.salesPhone}</a>.</p>
+  </form>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('form.trade-form');
+  if (form) {
+    const rendered = Date.now();
+    let started = false;
+    const track = (n: string, d?: Record<string, string>) => (window as unknown as { ucsvTrack?: (n: string, d?: Record<string, string>) => void }).ucsvTrack?.(n, d);
+    form.addEventListener('focusin', () => { if (!started) { started = true; track('brief_start', { type: 'trade' }); } });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = form.querySelector<HTMLElement>('.error')!;
+      err.classList.add('hidden');
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const fd = new FormData(form);
+      const data: Record<string, unknown> = Object.fromEntries(fd.entries());
+      data.consent = fd.get('consent') === 'yes';
+      data.elapsed = Date.now() - rendered;
+      try { data.page = sessionStorage.getItem('ucsv_land') || location.pathname; data.source = sessionStorage.getItem('ucsv_src') || 'direct'; } catch { data.page = location.pathname; }
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(out.error);
+        track('lead_submit', { type: 'trade' });
+        location.href = out.next || '/thank-you';
+      } catch { err.classList.remove('hidden'); btn.disabled = false; }
+    });
+  }
+</script>

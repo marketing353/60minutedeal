@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Sources from '../components/Sources.astro';
+import Brief from '../components/Brief.astro';
+import InventoryGrid from '../components/InventoryGrid.astro';
+import { DEALER } from '../config/site';
+import { cpoStock, asOf, withUtm } from '../lib/inventory';
+import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../lib/schema';
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Certified pre-owned', path: '/certified-pre-owned' }];
+const list = cpoStock();
+const faq = [
+  { q: 'What does certified pre-owned mean for Jeep, Ram, Dodge and Chrysler?', a: 'Under the Stellantis program (CPOV), a vehicle that qualifies (five model years or newer, under 75,000 miles, no frame damage, clean title) passes a 125-point inspection, is reconditioned with Mopar parts and gets a 7-year/100,000-mile powertrain limited warranty plus 3-month/3,000-mile comprehensive coverage.' },
+  { q: 'When does the 7-year/100,000-mile powertrain warranty start?', a: 'From the date the vehicle was first sold new, not the date you buy it; check how much is left on the car you are looking at.' },
+  { q: 'Is there a deductible?', a: 'Yes, $100 per covered repair visit, according to the program site.' },
+  { q: 'Do certified Jeeps have open recalls?', a: 'Stellantis requires dealers to complete all safety recalls before a certified vehicle is listed or sold. You can confirm any VIN at nhtsa.gov/recalls.' },
+  { q: 'What are CPO Gold and CPO Go?', a: 'Lower tiers for vehicles that do not meet the full CPOV standard: CPO Gold carries a 12-month/12,000-mile limited warranty and CPO Go a 3-month/3,000-mile one.' },
+  { q: 'Can a dealer call a car "certified" if it is sold as-is?', a: 'Not in California. Vehicle Code 11713.18 bars calling a used car certified if it is sold as-is, has a branded title or frame damage, or the buyer does not get a completed inspection report.' },
+];
+---
+<Base title="Certified Pre-Owned Jeep, Ram, Dodge & Chrysler in Simi Valley" description="What Stellantis certified pre-owned covers (125-point inspection, 7-year/100,000-mile powertrain warranty), who qualifies, the three CPO tiers, and certified vehicles in stock in Simi Valley." path="/certified-pre-owned" hasBrief schema={[breadcrumbSchema(crumbs), faqSchema(faq), ...(list.length ? [vehicleListSchema(list, 'Certified pre-owned in stock')] : [])]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Certified Pre-Owned Jeep, Ram, Dodge &amp; Chrysler in Simi Valley</h1>
+    <p class="mt-4 max-w-3xl text-lg">A certified pre-owned (CPOV) Jeep, Ram, Dodge or Chrysler is five model years old or newer with under 75,000 miles, has passed Stellantis's 125-point inspection, and carries a 7-year/100,000-mile powertrain warranty counted from its original sale date; {list.length ? `${list.length} certified ${list.length === 1 ? 'vehicle is' : 'vehicles are'} in stock in Simi Valley right now.` : `none is in stock in Simi Valley as of ${asOf()}, but the used-car desk can tell you when one arrives.`}</p>
+    <div class="prose-site mt-6">
+      <h2>The three tiers, side by side</h2>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Tier</th><th>Coverage</th><th>Who it's for</th></tr></thead>
+          <tbody>
+            <tr><td>CPOV</td><td>7-year/100,000-mile powertrain + 3-month/3,000-mile comprehensive</td><td>Five model years or newer, under 75,000 miles, clean title, no frame damage</td></tr>
+            <tr><td>CPO Gold</td><td>12-month/12,000-mile limited warranty</td><td>Older or higher-mileage vehicles that miss the CPOV limits</td></tr>
+            <tr><td>CPO Go</td><td>3-month/3,000-mile limited warranty</td><td>Entry tier</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2>What else comes with CPOV</h2>
+      <ul>
+        <li>125-point inspection and reconditioning with Mopar parts</li>
+        <li>All open safety recalls completed before sale</li>
+        <li>24-hour roadside assistance (up to $100 per occurrence) and a rental allowance during covered repairs</li>
+        <li>A CARFAX vehicle history report</li>
+        <li>$100 deductible per covered repair visit</li>
+      </ul>
+      <h2>Is certified worth paying more for?</h2>
+      <p>It is worth most on vehicles with expensive powertrains (4x4 systems, the 4xe plug-in hybrids, HEMI V8s) and when the original sale date is recent, because the powertrain coverage is counted from that date. On an older, lower-priced car, compare the CPO price with a similar non-certified car plus an independent inspection; the FTC advises an inspection even on certified cars.</p>
+    </div>
+    <section class="mt-10" aria-labelledby="cpo-stock-h">
+      <h2 id="cpo-stock-h" class="text-2xl font-extrabold">Certified vehicles in stock</h2>
+      {list.length ? <div class="mt-4"><InventoryGrid list={list} campaign="certified-pre-owned" /></div> : (
+        <p class="mt-2">No certified vehicles on the lot as of {asOf()}. Send a brief saying you want certified, or <a href={withUtm(DEALER.searchUsedUrl, 'certified-pre-owned')} rel="noopener" data-track="vdp_click">browse live inventory</a> on the dealer site.</p>
+      )}
+    </section>
+    <Faq items={faq} heading="Certified pre-owned questions" />
+    <div class="mt-12"><Brief heading="Want a certified one? Tell us what you're after" interest="Certified pre-owned" /></div>
+    <Sources items={[
+      { label: 'Stellantis Certified Pre-Owned (fcacertified.com)', url: 'https://www.fcacertified.com/' },
+      { label: 'Jeep: certified pre-owned tiers', url: 'https://www.jeep.com/certified-pre-owned.html' },
+      { label: 'Ram: certified pre-owned', url: 'https://www.ramtrucks.com/certified-pre-owned.html' },
+      { label: 'California Vehicle Code 11713.18 (certified used vehicles)', url: 'https://california.public.law/codes/vehicle_code_section_11713.18' },
+      { label: 'FTC: buying a used car from a dealer', url: 'https://consumer.ftc.gov/articles/buying-used-car-dealer' },
+    ]} />
+  </article>
+</Base>

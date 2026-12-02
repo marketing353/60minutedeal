@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import Brief from '../../components/Brief.astro';
+import InventoryGrid from '../../components/InventoryGrid.astro';
+import Faq from '../../components/Faq.astro';
+import DealerCard from '../../components/DealerCard.astro';
+import { DEALER } from '../../config/site';
+import { vehicles, liveBudgets, stockUnder, priceRange, asOf } from '../../lib/inventory';
+import { usd } from '../../lib/format';
+import { dealerSchema, faqSchema } from '../../lib/schema';
+
+const all = vehicles();
+const range = priceRange(all)!;
+const familia = all.filter((v) => /SUV|Van/.test(v.body)).sort((a, b) => a.price - b.price).slice(0, 6);
+const faq = [
+  { q: '¿Me pueden atender en español?', a: 'Sí. Elija "Español" en el resumen y el equipo de ventas le contactará en español por llamada, texto o correo, como usted prefiera.' },
+  { q: '¿Enviar el resumen revisa mi crédito?', a: 'No. El resumen no pide número de Seguro Social ni fecha de nacimiento y no hace ninguna consulta de crédito. La precalificación es una solicitud aparte en el sitio del concesionario.' },
+  { q: '¿Los precios son reales?', a: `Sí. Son los precios anunciados por el concesionario en su propio sitio web, leídos el ${asOf()} y actualizados cada día. Los impuestos, la registración y los cargos del aviso legal son adicionales.` },
+  { q: '¿Puedo comprar sin número de Seguro Social?', a: 'Puede pagar de contado sin problema. Para financiamiento, cada banco tiene sus propios requisitos; pregunte al departamento de finanzas qué documentos aceptan sus prestamistas.' },
+  { q: '¿Aceptan mi auto actual como parte de pago?', a: 'Sí, de cualquier marca. Agréguelo en el paso 3 del resumen y el gerente de autos usados le enviará una tasación.' },
+  { q: '¿Puedo devolver un auto usado en California?', a: 'Desde el 1 de octubre de 2026, la ley CARS de California da tres días para cancelar la compra de un auto usado de $50,000 o menos, con condiciones (por ejemplo, menos de 400 millas y un cargo de reposición).' },
+];
+---
+<Base
+  title="Autos usados en Simi Valley: precios reales, en español | Used Cars Simi Valley"
+  description={`${all.length} autos, camionetas y SUV usados en Simi Valley desde ${usd(range.min)}. Díganos qué busca y reciba precios reales en español. Gratis y sin revisión de crédito.`}
+  path="/es"
+  lang="es"
+  alternates={{ en: '/', es: '/es' }}
+  hasBrief
+  schema={[dealerSchema(), faqSchema(faq)]}
+>
+  <section class="bg-navy text-white">
+    <div class="wrap grid gap-8 py-8 lg:grid-cols-[1fr_1.1fr] lg:py-12">
+      <div>
+        <h1 class="text-3xl font-extrabold text-white sm:text-4xl">Autos usados en Simi Valley: díganos qué busca y reciba precios reales</h1>
+        <p class="mt-4 text-lg text-white/90">
+          Somos el departamento de autos usados de {DEALER.name}: conteste cuatro preguntas y le enviamos, en español,
+          precios reales de los {all.length} vehículos usados que hay hoy en el lote. Es gratis y no se revisa su crédito para enviar.
+        </p>
+        <ul class="mt-5 grid gap-2 text-white/90 sm:grid-cols-2">
+          <li>✓ {all.length} vehículos usados, de {usd(range.min)} a {usd(range.max)}</li>
+          <li>✓ Precios actualizados cada día</li>
+          <li>✓ Aceptamos autos de cualquier marca</li>
+          <li>✓ Atención en español</li>
+        </ul>
+        <div class="mt-6"><a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click" class="btn btn-amber">Llamar a ventas {DEALER.salesPhone}</a></div>
+      </div>
+      <div class="text-ink"><Brief lang="es" /></div>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="mt-12" aria-labelledby="fam-h">
+      <h2 id="fam-h" class="text-2xl font-extrabold">SUV y minivans para la familia, en el lote hoy</h2>
+      <p class="mt-1 text-muted">Las seis opciones de menor precio con espacio para la familia, al {asOf()}. Toque <strong>Obtener mi precio</strong> para pedir el precio.</p>
+      <div class="mt-4"><InventoryGrid list={familia} campaign="es" lang="es" moreLabel="Ver todo el inventario usado en el sitio del concesionario" /></div>
+    </section>
+    <section class="mt-12" aria-labelledby="pres-h">
+      <h2 id="pres-h" class="text-2xl font-extrabold">Por presupuesto</h2>
+      <div class="tbl-wrap max-w-xl">
+        <table class="tbl">
+          <thead><tr><th>Precio</th><th>Vehículos en el lote</th><th>Ver (en inglés)</th></tr></thead>
+          <tbody>{liveBudgets().map((b) => <tr><td>Hasta {usd(b)}</td><td>{stockUnder(b).length}</td><td><a href={`/used-cars-under-${b}`} hreflang="en">Lista</a></td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="prose-site mt-12">
+      <h2>Cómo funciona</h2>
+      <ol>
+        <li><strong>Envíe el resumen:</strong> tipo de vehículo, presupuesto, auto a cambio y cuándo quiere comprar.</li>
+        <li><strong>Reciba precios:</strong> un vendedor compara su resumen con el inventario y le responde como usted eligió.</li>
+        <li><strong>Pruébelo en la calle 1st:</strong> visite el lote en {DEALER.street}, abierto hasta las 8 de la noche de lunes a sábado.</li>
+      </ol>
+      <h2>Antes de firmar en California</h2>
+      <ul>
+        <li>La Guía del Comprador de la FTC en la ventana dice si el auto se vende "tal como está" o con garantía; si la venta es en español, debe estar en español.</li>
+        <li>El precio anunciado no incluye impuestos, registración, el cargo por documentos del concesionario, el cargo de registro electrónico ni la prueba de emisiones.</li>
+        <li>Verifique llamadas a revisión (recalls) con el VIN en nhtsa.gov/recalls.</li>
+      </ul>
+    </section>
+    <Faq items={faq} heading="Preguntas frecuentes" />
+    <div class="mt-12"><DealerCard lang="es" /></div>
+  </div>
+</Base>
