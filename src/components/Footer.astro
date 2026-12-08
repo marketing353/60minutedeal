@@ -1,13 +1,13 @@
 ---
 import { DEALER, OPERATOR } from '../config/site';
 import { to12h } from '../lib/format';
-import { GUIDES, HELP, TRUST, modelLinks, budgetLinks } from '../data/nav';
+import { GUIDES, HELP, TRUST, modelLinks, budgetLinks, typeLinks, townLinks } from '../data/nav';
 const { lang = 'en' } = Astro.props;
 const es = lang === 'es';
 const cols = [
-  { h: 'Shop by model', links: modelLinks() },
-  { h: 'Shop by budget', links: budgetLinks() },
-  { h: 'Buying help', links: [...HELP, { href: '/guides', title: 'All guides' }] },
+  { h: 'Shop by make & type', links: typeLinks() },
+  { h: 'Shop by model', links: [...modelLinks(), ...budgetLinks()] },
+  { h: 'Buying help', links: [...HELP, ...townLinks(), { href: '/guides', title: 'All guides' }] },
   { h: 'Guides', links: GUIDES.map((g) => ({ href: `/guides/${g.slug}`, title: g.title })) },
   { h: 'About', links: [...TRUST, { href: es ? '/' : '/es', title: es ? 'English' : 'Español' }] },
 ];

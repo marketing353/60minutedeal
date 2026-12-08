@@ -1,0 +1,103 @@
+---
+// Model-year page: /used/{model}/{year}. Built only while >= 3 cars of that model
+// and year are in stock (brief §4). Its unique content is data: the year's NHTSA
+// recalls and complaint counts, and where the year sits in the model's history.
+import Base from '../../../layouts/Base.astro';
+import Brief from '../../../components/Brief.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import InventoryGrid from '../../../components/InventoryGrid.astro';
+import Sources from '../../../components/Sources.astro';
+import { liveModels, stockFor, priceRange, inventory, recallsFor, fmtDate } from '../../../lib/inventory';
+import { MODEL_CONTENT } from '../../../data/model-content';
+import { INDEX_FLOOR } from '../../../data/catalog.mjs';
+import { usd, num } from '../../../lib/format';
+import { breadcrumbSchema, vehicleListSchema } from '../../../lib/schema';
+
+export function getStaticPaths() {
+  const out = [];
+  for (const m of liveModels()) {
+    const by: Record<number, ReturnType<typeof stockFor>> = {};
+    for (const v of stockFor(m)) (by[v.year] ||= []).push(v);
+    for (const [year, list] of Object.entries(by)) if (list.length >= INDEX_FLOOR.year) out.push({ params: { model: m.slug, year }, props: { m, year: Number(year), list } });
+  }
+  return out;
+}
+const { m, year, list } = Astro.props;
+const c = MODEL_CONTENT[m.slug];
+const sorted = [...list].sort((a, b) => a.price - b.price);
+const n = sorted.length;
+const range = priceRange(sorted)!;
+const path = `/used/${m.slug}/${year}`;
+const crumbs = [{ name: 'Home', path: '/' }, { name: `Used ${m.label}`, path: `/used/${m.slug}` }, { name: String(year), path }];
+const t = `Used ${year} ${c.titleName} for Sale in Simi Valley: ${n} in Stock`;
+const spans = (y: string) => { const a = y.match(/(\d{4})\D*(\d{4}|present)?/); if (!a) return false; const lo = +a[1]; const hi = a[2] === 'present' ? 9999 : a[2] ? +a[2] : lo; return year >= lo && year <= hi; };
+const gens = c.generations.filter((g) => spans(g.years));
+const recalls = recallsFor(sorted[0]);
+const complaints = inventory().complaints?.[sorted[0].recallKey];
+const trims = Object.entries(sorted.reduce<Record<string, number>>((a, v) => { const k = v.trim || 'base'; a[k] = (a[k] || 0) + 1; return a; }, {}));
+const medMiles = [...sorted].map((v) => v.miles).sort((a, b) => a - b)[Math.floor(n / 2)];
+const cap = (s: string) => s.toLowerCase().replace(/(^|[\s:,/])(\w)/g, (_, p, ch) => p + ch.toUpperCase());
+---
+<Base title={`${t} from ${usd(range.min)}`} description={`${n} used ${year} ${m.label} in Simi Valley, ${usd(range.min)}–${usd(range.max)}. The ${year} model's NHTSA recalls and complaint record, and how it differs from other years.`}
+  path={path} hasBrief schema={[breadcrumbSchema(crumbs), vehicleListSchema(sorted, `Used ${year} ${m.label} in stock`)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{t}</h1>
+    <p class="mt-4 max-w-3xl text-lg">{n} used {year} {c.shortName}s are on the lot ({trims.map(([k, x]) => `${x} ${k}`).join(', ')}), priced {usd(range.min)} to {usd(range.max)} with a median of {num(medMiles)} miles.</p>
+    <p class="mt-2 max-w-3xl text-muted" data-shared>Below: each one, then what NHTSA's records say about the model year.</p>
+
+    <section id="stock" class="mt-8" aria-labelledby="stock-h">
+      <h2 id="stock-h" class="text-2xl font-extrabold" data-shared>The {year} {c.shortName}s in stock</h2>
+      <div class="mt-4"><InventoryGrid list={sorted} eagerFirst /></div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="cmp2-h">
+      <h2 id="cmp2-h" class="text-2xl font-extrabold" data-shared>Side by side</h2>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead data-shared><tr><th scope="col">Trim</th><th scope="col">Miles</th><th scope="col">Price</th><th scope="col">Color</th><th scope="col">Fuel</th></tr></thead>
+        <tbody>{sorted.map((v) => <tr><td><a href={`/cars/${v.slug}`}>{v.trim || 'Base'} (stock {v.stock})</a></td><td>{num(v.miles)}</td><td>{usd(v.price)}</td><td>{v.extColor}</td><td>{v.decoded?.ElectrificationLevel?.replace(/ \(.*\)/, '') || v.fuel}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    {gens.length > 0 && (
+      <section class="prose-site mt-12" aria-labelledby="gen-h">
+        <h2 id="gen-h" data-shared>Where {year} sits in the {c.shortName}'s history</h2>
+        {gens.map((g) => <p data-shared><strong>{g.name} ({g.years}).</strong> <span set:html={g.notes} /></p>)}
+        <p data-shared>The full generation table, trims and the recalls that span several years are on the <a href={`/used/${m.slug}`}>used {m.label} page</a>.</p>
+      </section>
+    )}
+
+    {recalls && (
+      <section class="mt-10" aria-labelledby="rec-h">
+        <h2 id="rec-h" class="text-2xl font-extrabold" data-shared>{year} {c.shortName} recalls (NHTSA)</h2>
+        {recalls.items.length ? (
+          <>
+            <p class="mt-2 max-w-3xl" data-shared>{recalls.items.length} campaign{recalls.items.length === 1 ? '' : 's'} for the {year} model year as of {fmtDate(recalls.checked)}. Many apply to one engine or trim only; each car's own page has the VIN to check at nhtsa.gov/recalls.</p>
+            <div class="tbl-wrap" data-shared><table class="tbl">
+              <thead><tr><th scope="col">Campaign</th><th scope="col">Date</th><th scope="col">What it covers</th></tr></thead>
+              <tbody>{recalls.items.map((r) => <tr><td>{r.id}</td><td class="whitespace-nowrap">{r.date}</td><td>{r.summary}</td></tr>)}</tbody>
+            </table></div>
+          </>
+        ) : <p class="mt-2">NHTSA's lookup for "{recalls.queried}" returned no campaigns on {fmtDate(recalls.checked)}.</p>}
+      </section>
+    )}
+
+    {complaints && complaints.total > 0 && (
+      <section class="mt-10" aria-labelledby="cmp-h">
+        <h2 id="cmp-h" class="text-2xl font-extrabold" data-shared>What {year} owners complain about</h2>
+        <p class="mt-2 max-w-3xl" data-shared>Owners have filed {num(complaints.total)} complaints with NHTSA about the {year} {c.shortName} (as of {fmtDate(complaints.checked)}). A complaint is an owner's report, not a confirmed defect; the count shows where to look on a test drive.</p>
+        <div class="tbl-wrap max-w-xl"><table class="tbl">
+          <thead data-shared><tr><th scope="col">Component named</th><th scope="col">Complaints</th></tr></thead>
+          <tbody>{complaints.top.map(([k, x]) => <tr><td>{cap(k)}</td><td>{x}</td></tr>)}</tbody>
+        </table></div>
+      </section>
+    )}
+
+    <div class="mt-12"><Brief heading={`Check availability on a ${year} ${c.shortName}`} interest={`${year} ${m.label}`} body={c.body} /></div>
+    <Sources checked={fmtDate(inventory().fetchedAt.slice(0, 10))} items={[
+      { label: `NHTSA recalls, ${year} ${m.label}`, url: 'https://www.nhtsa.gov/recalls' },
+      { label: 'NHTSA complaints API (api.nhtsa.gov)', url: 'https://api.nhtsa.gov' },
+      ...c.sources.slice(0, 3),
+    ]} />
+  </article>
+</Base>

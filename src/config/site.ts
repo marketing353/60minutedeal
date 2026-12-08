@@ -87,3 +87,17 @@ export const PAYMENT_ASSUMPTIONS = {
   terms: [36, 48, 60, 72],
   defaultTerm: 72,
 };
+
+// CARS Act 3-day right to cancel (used cars priced at $50,000 or less), from the
+// DMV's CARS Act page and OLIN 2026-10. Shown on every qualifying vehicle page.
+// The exact wording needs the dealer's compliance sign-off: docs/owner-inputs.md §4.
+export const RETURN_RIGHT = {
+  maxPrice: 50000,
+  badge: '3-day right to cancel',
+  short: 'California\'s CARS Act gives you three days to cancel the purchase of this used car, for any reason. Conditions apply, including a mileage limit (about 400 miles) and a restocking fee of $200 to $600. Ask for the written cancellation terms before you sign.',
+  sourceUrl: 'https://www.dmv.ca.gov/portal/?p=340247',
+};
+
+// The person who checks the buying-guide content on model pages and guides
+// (brief §5.2). Shown only when filled in; nothing is invented.
+export const REVIEWER: null | { name: string; role: string; yearsAtStore: number } = null;

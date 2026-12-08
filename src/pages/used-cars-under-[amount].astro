@@ -6,7 +6,7 @@ import PaymentTable from '../components/PaymentTable.astro';
 import Faq from '../components/Faq.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Sources from '../components/Sources.astro';
-import { liveBudgets, stockUnder, title as vTitle, asOf } from '../lib/inventory';
+import { liveBudgets, stockUnder, title as vTitle, asOf, isIndexable } from '../lib/inventory';
 import { BUDGET_CONTENT } from '../data/budget-content';
 import { usd, num } from '../lib/format';
 import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../lib/schema';
@@ -35,6 +35,7 @@ const t = `Best Used Cars Under ${label} (2026): ${c.picks.length} Picks + What'
   description={`${list.length} used cars at or under ${label} in stock in Simi Valley, plus ${c.picks.length} picks with the dependability and safety records behind them. Real dealer prices, payment examples and FAQ.`}
   path={path}
   hasBrief
+  noindex={!isIndexable(list.length, 'budget')}
   schema={[breadcrumbSchema(crumbs), faqSchema(c.faq), vehicleListSchema(list, `Used cars under ${label} in stock`)]}
 >
   <Breadcrumbs items={crumbs} />

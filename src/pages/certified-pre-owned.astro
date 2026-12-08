@@ -6,7 +6,7 @@ import Sources from '../components/Sources.astro';
 import Brief from '../components/Brief.astro';
 import InventoryGrid from '../components/InventoryGrid.astro';
 import { DEALER } from '../config/site';
-import { cpoStock, asOf, withUtm } from '../lib/inventory';
+import { cpoStock, asOf } from '../lib/inventory';
 import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../lib/schema';
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Certified pre-owned', path: '/certified-pre-owned' }];
 const list = cpoStock();
@@ -50,7 +50,7 @@ const faq = [
     <section class="mt-10" aria-labelledby="cpo-stock-h">
       <h2 id="cpo-stock-h" class="text-2xl font-extrabold">Certified vehicles in stock</h2>
       {list.length ? <div class="mt-4"><InventoryGrid list={list} campaign="certified-pre-owned" /></div> : (
-        <p class="mt-2">No certified vehicles on the lot as of {asOf()}. Send a brief saying you want certified, or <a href={withUtm(DEALER.searchUsedUrl, 'certified-pre-owned')} rel="noopener" data-track="vdp_click">browse live inventory</a> on the dealer site.</p>
+        <p class="mt-2">No certified vehicles on the lot as of {asOf()}. Send a brief saying you want certified, or browse <a href="/">all used cars in stock</a>.</p>
       )}
     </section>
     <Faq items={faq} heading="Certified pre-owned questions" />

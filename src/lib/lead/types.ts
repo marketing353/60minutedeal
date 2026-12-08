@@ -8,7 +8,7 @@ export interface Lead {
   // what they want
   body: string;
   condition: string;
-  interest: string;         // free text make/model, or the vehicle title from "Get my price"
+  interest: string;         // free text make/model, or the vehicle title from "Check availability"
   vin: string;
   stock: string;
   vehicleTitle: string;

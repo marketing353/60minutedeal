@@ -1,8 +1,10 @@
-import { liveModels, liveBudgets } from '../lib/inventory';
+import { liveModels, liveBudgets, MAKES, BODIES, stockForMake, stockForBody } from '../lib/inventory';
+import { TOWNS } from './towns';
 import { usd } from '../lib/format';
 
 export const GUIDES = [
   { slug: 'how-to-buy-a-used-car-in-california', title: 'How to buy a used car in California' },
+  { slug: 'california-cars-act-used-car-buyers', title: 'The CARS Act for used-car buyers' },
   { slug: 'used-car-checklist', title: 'Used car checklist' },
   { slug: 'used-jeep-wrangler-years-to-avoid', title: 'Used Jeep Wrangler years to avoid' },
   { slug: 'ram-1500-best-years', title: 'Ram 1500 best years' },
@@ -17,6 +19,12 @@ export const HELP = [
   { href: '/bad-credit-car-loans-simi-valley', title: 'Bad credit car loans' },
   { href: '/certified-pre-owned', title: 'Certified pre-owned' },
   { href: '/serving-ventura-county', title: 'Serving Ventura County' },
+];
+
+export const townLinks = () => TOWNS.map((t) => ({ href: `/near/${t.slug}`, title: `Near ${t.name}` }));
+export const typeLinks = () => [
+  ...MAKES.filter((m) => stockForMake(m.slug).length).map((m) => ({ href: `/used/${m.slug}`, title: m.slug === 'other' ? 'Other makes' : `Used ${m.label}` })),
+  ...BODIES.filter((b) => stockForBody(b.slug).length).map((b) => ({ href: `/${b.slug}`, title: b.label })),
 ];
 
 export const TRUST = [

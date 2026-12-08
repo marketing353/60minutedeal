@@ -2,7 +2,7 @@
 
 Every fact the site states about the dealership comes from `src/config/site.ts`. This file records where each value came from and what is still open. Rule: nothing is invented. A missing value is `null`, and anything rendered through `todo()` prints `TODO:`, which fails the build (`scripts/check-build.mjs`).
 
-Status as of 2026-12-02.
+Status as of 2026-12-08 (sections 0–6 written 2026-12-02; section 7 added with the vehicle pages).
 
 ## 0. Authorisation (resolved)
 
@@ -65,3 +65,21 @@ Status as of 2026-12-02.
 
 - **Ad tags.** The old site loaded the Meta Pixel, Google Ads tags and the Meta Conversions API. The new site has none, only Vercel Web Analytics. If paid campaigns point here, their conversion tracking stops when this merges. Say if you want them back; that also changes /privacy (CPRA "sharing" and an opt-out link).
 - **Vercel Web Analytics custom events** (`brief_start`, `lead_submit` and the others) need a Vercel plan that includes custom events (Pro or above).
+
+## 7. Vehicle pages, towns and the CARS Act (added 2026-12-08)
+
+The site now has its own vehicle pages (`/cars/{year-make-model-trim-last8ofVIN}`), make and body-type hubs, year pages and town pages. These need owner or compliance input:
+
+| Item | Where | Status | What we need |
+|---|---|---|---|
+| **3-day right to cancel wording** | Badge on cars ≤ $50,000, the box on each vehicle page (`RETURN_RIGHT` in `site.ts`), the CARS Act guide, the how-to-buy guide | Uses the DMV's wording: about 400 miles, restocking fee "$200 to $600". The 1.5% figure appears only as "coverage of the law describes it as…" | **Compliance to approve.** The earlier "1.5% plus $1/mile over 250, capped at $150" text was removed because we could not verify it in the statute. |
+| **Accessories $2,995** | Section 4.3 above | Still open | Still blocks a clean CARS Act sign-off. Vehicle pages show the dealer's advertised price and its own "what's in it" sentence, nothing more. |
+| **Named reviewer** | `REVIEWER` in `site.ts` (currently `null`) | No author box is shown | Name, role, and years at the store of the person who checks model pages and guides. Never invented. |
+| **"Why this car" notes** | `src/data/car-notes.json`, format in `docs/car-notes.md` | Empty; vehicle pages show only facts | A sales manager writes 2–4 sentences per car; each note needs `approvedBy`. |
+| **Town reviews** | `reviews: []` in `src/data/towns.ts` | None shown | Real reviews from buyers in Thousand Oaks, Moorpark, Camarillo or Porter Ranch, each with source, date, and permission. |
+| **Text button** | `DEALER.sms` | Off | An SMS-capable number (same as section 1). |
+| **Recall status per VIN** | Vehicle pages | We list NHTSA recalls **for the model and year** and say they may already be fixed on this car. NHTSA's per-VIN lookup has no public API. | If the dealer can export open-recall status from the OEM system (Stellantis dealer portal), we can show "open / completed" per car. |
+| **Sync frequency** | `vercel.json` cron, daily at 13:07 UTC | The brief asks for every 15–60 minutes | A car is taken off sale the first build it is missing, and marked sold after two missed builds. On a daily rebuild, that means a sold car can show for up to a day. Hourly needs a plan with more builds; say if you want it. |
+| **Alert address** | Env `ALERT_TO` (falls back to `LEAD_COPY_TO`) | — | Gets an email when more than 30% of cars vanish at once (the sync then treats the feed as broken and marks nothing sold), or when a car's advertised price doesn't match its price breakdown (that car is withheld). |
+
+Not built in this pass: the Spanish mirror of the new pages (only `/es` exists), a separate smog guide (covered in the how-to-buy guide), and 410 responses for long-gone vehicle pages (they 301 to the model or make page instead).

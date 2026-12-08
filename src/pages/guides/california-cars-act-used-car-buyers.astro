@@ -1,0 +1,82 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import InventoryGrid from '../../components/InventoryGrid.astro';
+import { vehicles } from '../../lib/inventory';
+import { RETURN_RIGHT } from '../../config/site';
+import { usd } from '../../lib/format';
+
+// Restocking fee: the DMV gives the range ($200 to $600); news coverage of SB 766
+// (and the brief) put it at 1.5% of the price within that range. Compliance to confirm.
+const fee = (p: number) => Math.min(600, Math.max(200, Math.round(p * 0.015)));
+const examples = [12000, 20000, 30000, 40000, 50000];
+const eligible = vehicles().filter((v) => v.price <= RETURN_RIGHT.maxPrice);
+const picks = [...eligible].sort((a, b) => (b.inventoryDate || '').localeCompare(a.inventoryDate || '')).slice(0, 6);
+
+const faq = [
+  { q: 'Can I return a used car in California if I change my mind?', a: 'Since October 1, 2026, yes, if you bought it from a dealer for $50,000 or less: you have three days to cancel for any reason (the DMV says weekends count), as long as the car has not been driven more than 400 miles since you signed. The dealer can charge a restocking fee.' },
+  { q: 'Does the 3-day right apply to private-party sales?', a: 'No. The CARS Act covers licensed dealers selling or leasing light-duty vehicles. A private seller has no cancellation duty.' },
+  { q: 'What does "total price" mean in a car ad?', a: 'The price you pay before taxes and government fees. Under the CARS Act and Vehicle Code 11713.1, the dealer\'s doc fee and anything the dealer has added to the car belong inside it.' },
+  { q: 'Can a dealer still sell me an extended warranty or GAP?', a: 'Yes, but it must be disclosed in writing as optional, it must give you a real benefit, and you can say no without the price of the car changing.' },
+  { q: 'What happened to the 2-day contract cancellation option?', a: 'It was repealed when the CARS Act took effect on October 1, 2026. The new 3-day right is automatic and free to the buyer, apart from the restocking fee if you use it.' },
+];
+const sources = [
+  { label: 'California DMV: California Combating Auto Retail Scams (CARS) Act', url: 'https://www.dmv.ca.gov/portal/?p=340247' },
+  { label: 'California DMV: Occupational Licensing Industry News 2026-10, Implementation of CARS Act (SB 766)', url: 'https://www.dmv.ca.gov/portal/file/26olin10-pdf/' },
+  { label: 'California Civil Code 1784.43 (cancellation right)', url: 'https://california.public.law/codes/civil_code_section_1784.43' },
+  { label: 'California Vehicle Code 11713.1 (advertised prices)', url: 'https://california.public.law/codes/vehicle_code_section_11713.1' },
+  { label: 'California DMV: Car Buyer\'s Bill of Rights (FFVR 35)', url: 'https://dmv.ca.gov/portal/car-buyers-bill-of-rights-ffvr-35/' },
+];
+---
+<Guide
+  slug="california-cars-act-used-car-buyers"
+  title="California CARS Act for Used-Car Buyers (2026): Total Price, Add-Ons & the 3-Day Return"
+  h1="Buying a Used Car in California After the CARS Act"
+  description="What changed on October 1, 2026: the total price must be in every ad and first reply, add-ons must be optional, and used cars up to $50,000 come with a 3-day right to cancel. With a restocking-fee table and a checklist."
+  answer="Since October 1, 2026, California's CARS Act makes dealers show the total price (everything but taxes and government fees) in ads and in their first written reply, label every add-on as optional, and give buyers of used cars priced at $50,000 or less three days to cancel, for a restocking fee the DMV puts at $200 to $600."
+  faq={faq} sources={sources} updated="2026-12-08"
+  related={[{ href: '/guides/how-to-buy-a-used-car-in-california', label: 'How to buy a used car in California (smog, DMV, fees)' }, { href: '/used-cars-under-30000', label: 'Used cars under $30,000' }]}
+>
+  <h2>Who the law covers</h2>
+  <p>Licensed California dealers who sell or lease light-duty vehicles (under 10,000 lb) to consumers, new and used. Wholesale, auction and fleet deals (five or more vehicles) are exempt, and so are private-party sales between individuals.</p>
+
+  <h2>1. The total price, up front</h2>
+  <p>Any ad that names a specific car or a financing offer must show the vehicle's total price clearly. The same goes for the dealer's <em>first written communication</em> with you about that car or about financing: the first email, text, quote or credit application. Only taxes and government fees (registration, the California tire fee, smog certificate fees) may sit outside that figure. The document fee and any accessories the dealer has already fitted belong inside it.</p>
+  <p><strong>What to do:</strong> when you ask a dealer about a car by text or email, check that the first reply states a total price. If a later quote is higher for anything other than tax and government fees, ask which line item changed and why.</p>
+
+  <h2>2. Add-ons must be optional, and worth something</h2>
+  <p>Service contracts, GAP, theft protection, paint and fabric coatings and the like must be disclosed in writing, in at least 12-point type, as optional, and you can refuse them without the car's price changing. Products that give no real benefit are banned outright: the DMV's examples are oil-change plans sold on electric cars, nitrogen tire fills with no benefit and service contracts that are void because of earlier flood or crash damage.</p>
+  <p><strong>What to do:</strong> ask for the price of the car without any add-ons, in writing, before you discuss products.</p>
+
+  <h2>3. Three days to cancel a used car up to $50,000</h2>
+  <p>This replaced the old paid 2-day option. On a used car priced at $50,000 or less you can cancel within three days of signing, for any reason; the DMV's guidance says weekends count. The conditions, from the DMV and Civil Code 1784.43:</p>
+  <ul>
+    <li>The right is lost if the car has been driven more than 400 miles since you signed, and you return it in the condition you got it.</li>
+    <li>The dealer may charge a restocking fee, which the DMV puts at $200 to $600. Coverage of the law describes it as 1.5% of the price within that range; the dealer's written cancellation notice must explain how it is worked out.</li>
+    <li>The dealer refunds what you paid and returns your trade-in; if you paid by check, the refund can wait until two business days after the payment clears.</li>
+  </ul>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Restocking fee if it is 1.5% of the price within the DMV's $200–$600 range. The cancellation notice you sign is what counts.</caption>
+      <thead><tr><th scope="col">Price of the car</th><th scope="col">Restocking fee</th></tr></thead>
+      <tbody>{examples.map((p) => <tr><td>{usd(p)}</td><td>{usd(fee(p))}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p><strong>What to do:</strong> before you sign, ask for the written cancellation notice, note the odometer reading at delivery, and keep the car clean and unmodified until you are sure.</p>
+
+  <h2>4. Records</h2>
+  <p>Dealers must keep their ads, first communications, price disclosures, add-on consents and cancellation documents for two years. If something you were shown in writing later differs, that record is what a complaint to the DMV relies on, so keep your own screenshots of the listing and the first reply.</p>
+
+  <h2>Checklist for your visit</h2>
+  <ol>
+    <li>Screenshot the car's listing with its price, stock number and VIN.</li>
+    <li>Check the first written reply shows the total price.</li>
+    <li>Ask for the out-the-door figure: total price plus tax and government fees, nothing else.</li>
+    <li>Say no to any add-on you don't want; the car's price must not move.</li>
+    <li>If the car is $50,000 or less, get the 3-day cancellation notice and note the miles.</li>
+    <li>Run the VIN at nhtsa.gov/recalls and ask for the recall printout.</li>
+  </ol>
+
+  <h2>How this site handles it</h2>
+  <p>Every price on usedcarssimivalley.com is the dealer's advertised price for that VIN, and it already includes the doc fee, the electronic registration fee and the smog check. It is checked against the dealer's own listing on every update, and a car whose figures don't reconcile is taken off the site until a person fixes it. {eligible.length} of the {vehicles().length} cars in stock today are priced at $50,000 or less and carry the 3-day right; here are the newest.</p>
+  <div class="not-prose mt-4"><InventoryGrid list={picks} limit={6} /></div>
+</Guide>

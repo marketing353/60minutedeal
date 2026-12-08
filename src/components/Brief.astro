@@ -11,12 +11,13 @@ interface Props {
   body?: string;              // pre-selected body type
   budgetMode?: 'monthly' | 'total';
   budget?: string;            // pre-selected budget option
+  vehicle?: { vin: string; stock: string; title: string; price: string }; // vehicle page: the lead carries this VIN
 }
-const { lang = 'en', heading, intro, interest = '', body = '', budgetMode = 'monthly', budget = '' } = Astro.props;
+const { lang = 'en', heading, intro, interest = '', body = '', budgetMode = 'monthly', budget = '', vehicle } = Astro.props;
 const es = lang === 'es';
 
 const T = es ? {
-  h: 'Su resumen de auto en 60 segundos', intro: 'Díganos qué busca y le enviamos precios reales del inventario. Gratis, sin revisión de crédito para enviar.',
+  h: 'Su resumen de auto en 60 segundos', intro: 'Díganos qué busca y un vendedor le envía los autos del inventario que coinciden, con una cotización total. Gratis, sin revisión de crédito para enviar.',
   step: 'Paso', of: 'de', next: 'Siguiente', back: 'Atrás', submit: 'Enviar mi resumen', sending: 'Enviando…',
   s1: '¿Qué busca?', bodyL: 'Tipo de vehículo', bodies: [['SUV', 'SUV'], ['Truck', 'Camioneta pickup'], ['Car', 'Auto / sedán'], ['Minivan', 'Minivan'], ['Not sure', 'No estoy seguro']],
   condL: '¿Nuevo o usado?', conds: [['Used', 'Usado'], ['New', 'Nuevo'], ['Either', 'Cualquiera']],
@@ -29,10 +30,10 @@ const T = es ? {
   name: 'Nombre completo', phone: 'Teléfono', email: 'Correo electrónico', prefL: 'Contácteme por', prefs: [['call', 'Llamada'], ['text', 'Texto'], ['email', 'Correo']],
   langL: 'Idioma', notice: 'Aviso de recopilación de California', noticeTail: ': qué recopilamos, por qué y quién lo recibe.',
   promises: ['Gratis', 'Sin revisión de crédito para enviar', 'Solo le contactamos como usted elija'],
-  pricing: 'Precio solicitado para:', err: 'No se pudo enviar. Intente de nuevo o llame al',
+  pricing: 'Disponibilidad solicitada para:', err: 'No se pudo enviar. Intente de nuevo o llame al',
   prequal: '¿Quiere precalificar? Es un paso aparte en el sitio del concesionario:', prequalL: 'solicitud de financiamiento',
 } : {
-  h: 'Your 60-second car brief', intro: 'Tell us what you want and we send back real prices from stock. Free, and no credit check to submit.',
+  h: 'Your 60-second car brief', intro: 'Tell us what you want and a salesperson sends back the matching cars in stock, with an out-the-door quote. Free, and no credit check to submit.',
   step: 'Step', of: 'of', next: 'Next', back: 'Back', submit: 'Send my brief', sending: 'Sending…',
   s1: 'What do you want?', bodyL: 'Vehicle type', bodies: [['SUV', 'SUV'], ['Truck', 'Pickup truck'], ['Car', 'Car / sedan'], ['Minivan', 'Minivan'], ['Not sure', 'Not sure']],
   condL: 'New or used?', conds: [['Used', 'Used'], ['New', 'New'], ['Either', 'Either']],
@@ -45,7 +46,7 @@ const T = es ? {
   name: 'Full name', phone: 'Phone', email: 'Email', prefL: 'Contact me by', prefs: [['call', 'Call'], ['text', 'Text'], ['email', 'Email']],
   langL: 'Language', notice: 'California notice at collection', noticeTail: ': what we collect, why, and who receives it.',
   promises: ['Free', 'No credit check to submit', 'We only contact you the way you choose'],
-  pricing: 'Price requested for:', err: 'We could not send that. Please try again or call',
+  pricing: 'Checking availability on:', err: 'We could not send that. Please try again or call',
   prequal: 'Want to pre-qualify? That is a separate step on the dealer\'s site:', prequalL: 'finance application',
 };
 const MONTHLY = ['Under $300', '$300–$400', '$400–$500', '$500–$650', '$650+', 'Not sure'];
@@ -64,10 +65,10 @@ const uid = 'b';
   <form class="brief mt-4" method="post" action="/api/lead" data-lang={lang} data-monthly={JSON.stringify(MONTHLY)} data-total={JSON.stringify(TOTAL)} novalidate>
     <input type="hidden" name="type" value="brief" />
     <input type="hidden" name="lang" value={lang} />
-    <input type="hidden" name="vin" value="" />
-    <input type="hidden" name="stock" value="" />
-    <input type="hidden" name="vehicleTitle" value="" />
-    <input type="hidden" name="vehiclePrice" value="" />
+    <input type="hidden" name="vin" value={vehicle?.vin || ''} />
+    <input type="hidden" name="stock" value={vehicle?.stock || ''} />
+    <input type="hidden" name="vehicleTitle" value={vehicle?.title || ''} />
+    <input type="hidden" name="vehiclePrice" value={vehicle?.price || ''} />
     <input type="hidden" name="page" value="" />
     <input type="hidden" name="source" value="" />
     <input type="hidden" name="elapsed" value="" />
@@ -76,7 +77,7 @@ const uid = 'b';
     </div>
 
     <p class="progress mb-3 hidden text-sm font-semibold text-muted" aria-live="polite"></p>
-    <div class="pricing mb-3 hidden rounded-lg bg-navy-50 p-3 text-sm"><strong>{T.pricing}</strong> <span></span></div>
+    <div class:list={['pricing mb-3 rounded-lg bg-navy-50 p-3 text-sm', { hidden: !vehicle }]}><strong>{T.pricing}</strong> <span>{vehicle ? `${vehicle.title} · stock ${vehicle.stock} · ${vehicle.price}` : ''}</span></div>
 
     <fieldset data-step="1" class="space-y-4">
       <legend class="text-lg font-bold text-navy">1. {T.s1}</legend>
@@ -94,7 +95,7 @@ const uid = 'b';
       </div>
       <div>
         <label class="label" for={`${uid}-interest`}>{T.interestL}</label>
-        <input class="field" id={`${uid}-interest`} name="interest" value={interest} placeholder={T.interestP} autocomplete="off" maxlength="120" />
+        <input class="field" id={`${uid}-interest`} name="interest" value={interest || vehicle?.title || ''} placeholder={T.interestP} autocomplete="off" maxlength="120" />
       </div>
     </fieldset>
 
@@ -236,7 +237,7 @@ const uid = 'b';
     });
     back.addEventListener('click', () => { if (current > 0) show(current - 1); });
 
-    // "Get my price" on an inventory card pre-fills this brief.
+    // "Check availability" on an inventory card pre-fills this brief.
     document.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-getprice]');
       if (!a || !form.isConnected) return;
@@ -244,7 +245,7 @@ const uid = 'b';
       for (const k of ['vin', 'stock', 'vehicleTitle', 'vehiclePrice'] as const) {
         (form.elements.namedItem(k) as HTMLInputElement).value = d[k] || '';
       }
-      (form.elements.namedItem('interest') as HTMLInputElement).value = d.vehicleTitle || '';
+      (form.elements.namedItem('interest') as HTMLInputElement).value = d.interest || d.vehicleTitle || '';
       const box = form.querySelector<HTMLElement>('.pricing')!;
       box.querySelector('span')!.textContent = `${d.vehicleTitle} · stock ${d.stock} · ${d.vehiclePrice}`;
       box.classList.remove('hidden');

@@ -152,6 +152,9 @@ for (let i = 0; i < indexable.length; i++) {
   for (let j = i + 1; j < indexable.length; j++) {
     const a = indexable[i], b = indexable[j];
     if (!a.sh.size || !b.sh.size) continue;
+    // Vehicle pages share one template by design; what makes each unique is the
+    // car's own data. They are still compared with every other kind of page.
+    if (a.url.startsWith('/cars/') && b.url.startsWith('/cars/')) continue;
     let common = 0;
     const [small, big] = a.sh.size < b.sh.size ? [a.sh, b.sh] : [b.sh, a.sh];
     for (const s of small) if (big.has(s)) common++;
@@ -182,14 +185,31 @@ const alt = (p) => {
   const links = p.root.querySelectorAll('link[rel="alternate"][hreflang]');
   return links.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.getAttribute('hreflang')}" href="${l.getAttribute('href')}"/>`).join('\n');
 };
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+// Vehicle pages get their own sitemap, with lastmod = the car's last price or
+// status change (from vehicle-history.json), so a new or sold car is picked up fast.
+let vhist = { vehicles: {} };
+try { vhist = JSON.parse(await readFile(path.join(OUT, 'vehicle-history.json'), 'utf8')); } catch { /* fixture build */ }
+const vdpLastmod = new Map(Object.values(vhist.vehicles || {}).map((e) => [`/cars/${e.slug}`, e.changed || e.last]));
+const urlset = (list, lm) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${indexable.sort((a, b) => (depth.get(a.url) ?? 9) - (depth.get(b.url) ?? 9) || a.url.localeCompare(b.url)).map((p) => {
+${list.map((p) => {
   const a = alt(p);
-  return `  <url>\n    <loc>${SITE}${p.url === '/' ? '/' : p.url}</loc>\n    <lastmod>${manifest.pages[p.url].lastmod}</lastmod>${a ? '\n' + a : ''}\n  </url>`;
+  return `  <url>\n    <loc>${SITE}${p.url === '/' ? '/' : p.url}</loc>\n    <lastmod>${lm(p)}</lastmod>${a ? '\n' + a : ''}\n  </url>`;
 }).join('\n')}
 </urlset>
 `;
+const byDepth = (a, b) => (depth.get(a.url) ?? 9) - (depth.get(b.url) ?? 9) || a.url.localeCompare(b.url);
+const sitemap = urlset(indexable.filter((p) => !p.url.startsWith('/cars/')).sort(byDepth), (p) => manifest.pages[p.url].lastmod);
+const sitemapVdp = urlset(indexable.filter((p) => p.url.startsWith('/cars/')).sort(byDepth), (p) => vdpLastmod.get(p.url) || manifest.pages[p.url].lastmod);
+// IndexNow: changed pages, plus vehicle pages that started redirecting in the last 3 days.
+try {
+  const inv = JSON.parse(await readFile('.cache/inventory.json', 'utf8'));
+  for (const e of inv.expired || []) {
+    const gone = vhist.vehicles?.[e.snap?.vin]?.goneOn;
+    const days = gone ? (Date.now() - new Date(gone + 'T12:00:00Z').getTime()) / 864e5 : 99;
+    if (days >= 30 && days <= 33) changed.push(`${SITE}/cars/${e.slug}`);
+  }
+} catch { /* no inventory cache */ }
 const key = [...staticFiles].map((f) => f.slice(1)).find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.replace('.txt', '');
 if (!key) err('indexnow', 'no IndexNow key file in /public');
 
@@ -200,7 +220,8 @@ if (errors.length) {
 }
 
 await writeFile(path.join(OUT, 'sitemap.xml'), sitemap);
-await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+await writeFile(path.join(OUT, 'sitemap-vdp.xml'), sitemapVdp);
+await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /search\nDisallow: /thank-you\nDisallow: /es/thank-you\nDisallow: /*?*sort=\nDisallow: /*?*color=\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-vdp.xml\n`);
 await writeFile(path.join(OUT, 'build-manifest.json'), JSON.stringify(manifest));
 await writeFile(path.join(OUT, 'indexnow.json'), JSON.stringify({ key, urls: changed }));
 

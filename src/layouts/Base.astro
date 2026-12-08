@@ -15,8 +15,10 @@ interface Props {
   alternates?: { en: string; es: string };
   schema?: object[];
   hasBrief?: boolean;
+  preloadImage?: string;
+  ogImage?: string;
 }
-const { title, description, path, lang = 'en', noindex = false, alternates, schema = [], hasBrief = false } = Astro.props;
+const { title, description, path, lang = 'en', noindex = false, alternates, schema = [], hasBrief = false, preloadImage, ogImage } = Astro.props;
 const canonical = abs(path);
 ---
 <!doctype html>
@@ -48,9 +50,9 @@ const canonical = abs(path);
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={`${SITE.url}/android-chrome-512x512.png`} />
+  <meta property="og:image" content={ogImage ? abs(ogImage) : `${SITE.url}/android-chrome-512x512.png`} />
   <meta property="og:locale" content={lang === 'es' ? 'es_US' : 'en_US'} />
-  <link rel="preconnect" href="https://www.simivalleychryslerdodgejeepram.com" crossorigin />
+  {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
   {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   <script is:inline>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

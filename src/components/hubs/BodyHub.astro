@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Brief from '../Brief.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import InventoryGrid from '../InventoryGrid.astro';
+import Faq from '../Faq.astro';
+import Sources from '../Sources.astro';
+import { BODIES, stockForBody, priceRange, isIndexable } from '../../lib/inventory';
+import { BODY_CONTENT } from '../../data/body-content';
+import { usd, num } from '../../lib/format';
+import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../../lib/schema';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const b = BODIES.find((x) => x.slug === slug)!;
+const c = BODY_CONTENT[slug];
+const list = stockForBody(slug).sort((x, y) => x.price - y.price);
+const n = list.length;
+const range = priceRange(list);
+const path = `/${slug}`;
+const crumbs = [{ name: 'Home', path: '/' }, { name: b.label, path }];
+const t = n ? `${c.h1}: ${n} in Stock` : c.h1;
+const makes = Object.entries(list.reduce<Record<string, number>>((a, v) => { a[v.make] = (a[v.make] || 0) + 1; return a; }, {})).sort((x, y) => y[1] - x[1]);
+const under30 = list.filter((v) => v.price <= 30000).length;
+const avgMiles = n ? list.reduce((s, v) => s + v.miles, 0) / n : 0;
+---
+<Base title={`${t}${range ? ` from ${usd(range.min)}` : ''}`}
+  description={n ? `${n} used ${b.short} at Simi Valley Chrysler Dodge Jeep Ram, ${usd(range!.min)} to ${usd(range!.max)}, each with photos, VIN, NHTSA recalls and the advertised total price.` : `No used ${b.short} in stock right now in Simi Valley. Get notified when one arrives.`}
+  path={path} hasBrief noindex={!isIndexable(n, 'body')}
+  schema={[breadcrumbSchema(crumbs), faqSchema(c.faq), ...(n ? [vehicleListSchema(list, `${b.label} in stock`)] : [])]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{t}</h1>
+    <p class="mt-4 max-w-3xl text-lg" data-zero-stock={n ? undefined : 'true'}>
+      {n ? `${c.intro} Today there ${n === 1 ? 'is one' : `are ${n}`}, priced ${range!.min === range!.max ? usd(range!.min) : `${usd(range!.min)} to ${usd(range!.max)}`}${under30 && under30 < n ? `, ${under30} of them at or under $30,000` : ''}, with ${num(avgMiles)} miles on average.` : `None on the lot right now. ${c.intro}`}
+    </p>
+    {makes.length > 1 && <p class="mt-2 text-muted">By make: {makes.map(([m, k]) => `${m} ${k}`).join(' · ')}</p>}
+
+    {n > 0 && (
+      <section id="stock" class="mt-8" aria-labelledby="stock-h">
+        <h2 id="stock-h" class="text-2xl font-extrabold">In stock, lowest price first</h2>
+        <div class="mt-4"><InventoryGrid list={list} eagerFirst limit={60} /></div>
+      </section>
+    )}
+
+    <section class="prose-site mt-12">
+      {c.sections.map((s) => <><h2>{s.h}</h2><Fragment set:html={s.html} /></>)}
+    </section>
+    <Faq items={c.faq} heading="Questions buyers ask" />
+    <div class="mt-12"><Brief heading={`Check availability on used ${b.short}`} /></div>
+    <p class="mt-6">Other body types: {BODIES.filter((x) => x.slug !== slug).map((x, i) => <>{i ? ' · ' : ''}<a href={`/${x.slug}`}>{x.short}</a></>)}</p>
+    <Sources items={c.sources} checked="December 8, 2026" />
+  </article>
+</Base>
