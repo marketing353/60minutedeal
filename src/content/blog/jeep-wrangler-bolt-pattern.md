@@ -23,6 +23,8 @@ faqs:
 sources:
   - label: "Jeep: 2024 Wrangler owner's manual, wheel and tire torque specifications (PDF)"
     url: "https://vehicleinfo.mopar.com/assets/publications/en-us/Jeep/2024/Wrangler/100876_24_JL_OM_EN_USC_E3_DIGITAL.pdf"
+  - label: "Jeep: 2026 Wrangler owner's manual, wheel and tire torque specifications (PDF)"
+    url: "https://vehicleinfo.mopar.com/assets/publications/en-us-ca/2026/Jeep/Wrangler/102316_26_JL_OM_EN_USC_DIGITAL_E1.pdf"
   - label: "Jeep: 2023 Gladiator owner's manual, wheel and tire torque specifications (PDF)"
     url: "https://vehicleinfo.mopar.com/assets/publications/en-us/Jeep/2023/Gladiator/P139576_23_JT_OM_EN_USC_DIGITAL.pdf"
   - label: "Jeep: 2013 Wrangler owner's manual, lug nut tightness (PDF)"

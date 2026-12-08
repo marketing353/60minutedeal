@@ -30,7 +30,7 @@ const tax = TAX_RATES.find((t) => t.slug === area.slug);
 
 const faq = [
   area.faq,
-  ...(tax ? [{ q: `What sales tax does a ${area.town} buyer pay on a used car?`, a: `California charges tax on a vehicle at the rate for the address where it is registered. A car registered in ${tax.label} is taxed at ${tax.rate}% (CDTFA, as of ${tax.asOf}), whichever dealer you buy from. See our <a href="/blog/ventura-county-car-sales-tax">Ventura County car sales tax chart</a>.` }] : []),
+  ...(tax ? [{ q: `What is the car sales tax in ${area.town}?`, a: `${tax.rate}% if you register it in ${tax.label} (CDTFA, ${tax.asOf}). The <a href="/blog/ventura-county-car-sales-tax">tax chart</a> explains why.` }] : []),
   ...(home ? [{ q: 'What are the used-car sales hours in Simi Valley?', a: DEALER.salesHours.map((h) => `${h.days} ${to12h(h.opens)}–${to12h(h.closes)}`).join('; ') + '.' }] : []),
 ];
 
