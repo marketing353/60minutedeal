@@ -71,7 +71,12 @@ export const OPERATOR = {
 
 // Real public rating numbers. Only filled from a source the dealer can show,
 // with the date it was read. Until then /reviews links to the profiles only.
-export const RATING: null | { source: string; url: string; rating: number; count: number; asOf: string } = null;
+export const RATING: null | { source: string; url: string; rating: number; count: number; asOf: string } = {
+  // Read from the dealer's Google Business Profile, supplied by the owner on 2026-12-08.
+  // Shown as text only: Google's review-snippet rules forbid marking up ratings
+  // collected on another site as AggregateRating, so it is never put in schema.
+  source: 'Google', url: 'https://maps.app.goo.gl/Foi8A6Sw2brGcebx6', rating: 4.3, count: 1096, asOf: 'December 8, 2026',
+};
 
 // Consent wording (owner's draft; final approval from the dealer's compliance
 // contact is tracked in docs/owner-inputs.md).

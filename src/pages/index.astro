@@ -9,7 +9,10 @@ import { vehicles, liveModels, liveBudgets, stockFor, stockUnder, priceRange, as
 import { usd } from '../lib/format';
 import { dealerSchema, faqSchema } from '../lib/schema';
 import { GUIDES } from '../data/nav';
+import { AREAS } from '../data/areas';
+import { getCollection } from 'astro:content';
 
+const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const all = vehicles();
 const range = priceRange(all)!;
 const cdjr = ['Jeep', 'Ram', 'Dodge', 'Chrysler'];
@@ -24,7 +27,7 @@ const faq = [
   { q: 'Does submitting the brief check my credit?', a: 'No. The brief asks for no Social Security number or date of birth, and nothing about it touches your credit. If you want to pre-qualify, that is a separate application on the dealer\'s finance page.' },
   { q: 'Are the prices on this site the real prices?', a: `Yes. Every price is the dealer's advertised internet price, read from its own vehicle pages on ${asOf()} and refreshed every day. Tax, title, registration and the other items in the disclaimer under each grid are extra.` },
   { q: 'Do you only sell Jeep, Ram, Dodge and Chrysler?', a: `No. The dealer is a Chrysler Dodge Jeep Ram store, but its used lot carries trade-ins of every make: today that includes ${[...new Set(all.map((v) => v.make))].filter((m) => !cdjr.includes(m)).slice(0, 6).join(', ')} and more.` },
-  { q: 'Can I buy if I live in Thousand Oaks, Moorpark or Ventura?', a: 'Yes. Most buyers come from across Ventura County and the west San Fernando Valley; the <a href="/serving-ventura-county">Ventura County page</a> has drive times from each city.' },
+  { q: 'Can I buy if I live in Thousand Oaks, Moorpark or Ventura?', a: 'Yes. Most buyers come from across Ventura County and the west San Fernando Valley; the <a href="/areas">areas we serve</a> page has drive times from each town.' },
   { q: 'Will you take my car in trade?', a: 'Yes, any make. Add it in step 3 of the brief, or use <a href="/trade-in-value">Value my trade</a> and the used-car manager will appraise it and reply.' },
 ];
 ---
@@ -120,11 +123,26 @@ const faq = [
     <section class="mt-12" aria-labelledby="rev-h">
       <h2 id="rev-h" class="text-2xl font-extrabold">Reviews</h2>
       {RATING ? (
-        <p class="mt-2">{RATING.rating} out of 5 from {RATING.count} reviews on <a href={RATING.url}>{RATING.source}</a> (as of {RATING.asOf}).</p>
+        <p class="mt-2">{RATING.rating} out of 5 from {RATING.count.toLocaleString('en-US')} reviews on <a href={RATING.url} rel="noopener">{RATING.source}</a> (as of {RATING.asOf}). Read them on <a href={RATING.url} rel="noopener">Google</a> or see every profile on the <a href="/reviews">reviews page</a>.</p>
       ) : (
         <p class="mt-2">Read what buyers say about {DEALER.name} where the reviews are posted, not a hand-picked quote here:
           {DEALER.reviewProfiles.map((p, i) => <>{i ? ', ' : ' '}<a href={p.url} rel="noopener">{p.name}</a></>)}. More on the <a href="/reviews">reviews page</a>.</p>
       )}
+    </section>
+
+    <section class="mt-12" aria-labelledby="blog-h">
+      <h2 id="blog-h" class="text-2xl font-extrabold">From the blog</h2>
+      <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+        {posts.slice(0, 6).map((p) => <li><a href={`/blog/${p.id}`}>{p.data.title}</a></li>)}
+      </ul>
+      <p class="mt-2"><a href="/blog">All articles</a></p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="areas-h">
+      <h2 id="areas-h" class="text-2xl font-extrabold">Areas we serve</h2>
+      <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+        {AREAS.map((a) => <li><a href={`/areas/${a.slug}`}>{a.slug === 'simi-valley' ? 'Simi Valley' : `Used cars near ${a.town}`}</a></li>)}
+      </ul>
     </section>
 
     <section class="mt-12" aria-labelledby="guides-h">

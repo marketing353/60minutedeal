@@ -16,7 +16,8 @@ export const HELP = [
   { href: '/car-payment-calculator', title: 'Car payment calculator' },
   { href: '/bad-credit-car-loans-simi-valley', title: 'Bad credit car loans' },
   { href: '/certified-pre-owned', title: 'Certified pre-owned' },
-  { href: '/serving-ventura-county', title: 'Serving Ventura County' },
+  { href: '/areas', title: 'Areas we serve' },
+  { href: '/blog', title: 'Blog' },
 ];
 
 export const TRUST = [

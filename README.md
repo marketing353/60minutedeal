@@ -23,6 +23,9 @@ Vercel Cron: /api/cron/rebuild (daily deploy hook) · /api/cron/indexnow · /api
 | `src/data/catalog.mjs` | The 12 models (in demand order) and the 4 budget bands. A page is built only if the feed has stock now or had it in the last 30 days. |
 | `src/data/model-content.ts`, `budget-content.ts` | Hand-written, sourced copy per model (all 12, so a page appears as soon as stock does) and per price band. Facts and sources are in `docs/research/`. |
 | `src/pages/` | Routes. `used/[model].astro` and `used-cars-under-[amount].astro` are generated from the feed. |
+| `src/content/blog/*.md` | Blog posts, in the same format as moesbarbershop.ca's blog (the part of that site that earns ~95% of its Google impressions): one high-volume question per post, a bold **Quick answer**, a chart, FAQ frontmatter (FAQPage schema), `sources` and `models`. Rendered by `src/pages/blog/[...slug].astro` with BlogPosting + Breadcrumb + FAQ schema and "Keep reading" links by shared tags. Hub: `/blog`; feed: `/rss.xml`. |
+| `src/data/areas.ts` | One page per town (`/areas/[slug]`), copied from moesbarbershop.ca's `/areas/[town]`. Each town needs its own intro and FAQ: the build gate fails pages that share >20% of text. Hub: `/areas` (old `/serving-ventura-county` 301s there). |
+| `src/pages/llms.txt.ts` | `/llms.txt` summary for AI assistants, generated from the owner inputs, areas, live models and posts. `robots.txt` (written by the build gate) names and allows the main search and AI crawlers. |
 | `src/pages/api/lead.ts` | Lead endpoint: validation, honeypot, timing check, rate limit, ADF build, delivery with retry and an alert email. |
 | `src/lib/lead/` | `validate`, `adf`, `deliver`, `log` (optional 30-day encrypted log), `ratelimit`. Unit-tested in `tests/`. |
 | `scripts/check-build.mjs` | Build gate (below). |

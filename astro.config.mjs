@@ -16,6 +16,8 @@ export default defineConfig({
     // URLs from the previous site, so old links and ads keep landing somewhere useful.
     '/ram-jeep-dodge-chrysler': '/',
     '/gracias': '/es/thank-you',
+    // Replaced by one page per town under /areas (the moesbarbershop.ca structure).
+    '/serving-ventura-county': '/areas',
   },
   vite: { plugins: [tailwindcss()] },
 });

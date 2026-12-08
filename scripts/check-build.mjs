@@ -200,7 +200,16 @@ if (errors.length) {
 }
 
 await writeFile(path.join(OUT, 'sitemap.xml'), sitemap);
-await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// Same policy as moesbarbershop.ca: every search and AI/LLM crawler is named and allowed,
+// so the site can be cited in AI answers as well as ranked. /api/ stays closed.
+const BOTS = ['Googlebot', 'Bingbot', 'Applebot', 'Applebot-Extended', 'Google-Extended', 'GPTBot', 'OAI-SearchBot',
+  'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User',
+  'Amazonbot', 'CCBot', 'Meta-ExternalAgent', 'DuckAssistBot', 'Bytespider'];
+await writeFile(path.join(OUT, 'robots.txt'),
+  `# ${SITE}: search engines and AI / LLM crawlers welcome. Summary for LLMs: /llms.txt\n\n` +
+  `User-agent: *\nAllow: /\nDisallow: /api/\n\n` +
+  BOTS.map((b) => `User-agent: ${b}\nAllow: /\nDisallow: /api/\n`).join('\n') +
+  `\nSitemap: ${SITE}/sitemap.xml\n`);
 await writeFile(path.join(OUT, 'build-manifest.json'), JSON.stringify(manifest));
 await writeFile(path.join(OUT, 'indexnow.json'), JSON.stringify({ key, urls: changed }));
 
