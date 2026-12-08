@@ -1,0 +1,247 @@
+---
+// Vehicle detail page (brief §5.1): one per car, on this domain, live while in
+// stock. When the car leaves the feed the page says so at once (no offer,
+// noindex), stays up 30 days, then 301s (astro.config.mjs reads data.expired).
+import Base from '../../layouts/Base.astro';
+import Brief from '../../components/Brief.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import InventoryGrid from '../../components/InventoryGrid.astro';
+import PaymentTable from '../../components/PaymentTable.astro';
+import PriceDisclaimer from '../../components/PriceDisclaimer.astro';
+import DealerCard from '../../components/DealerCard.astro';
+import Sources from '../../components/Sources.astro';
+import type { Vehicle, OffSaleVehicle } from '../../lib/inventory';
+import { vehicles, inventory, title as vTitle, vdpPath, recallsFor, similar, liveModels, modelFor, makeFor, fmtDate, fetchedAtLocal } from '../../lib/inventory';
+import { DEALER, RETURN_RIGHT, PAYMENT_ASSUMPTIONS as A } from '../../config/site';
+import { usd, miles as fmtMiles, num, monthlyPayment } from '../../lib/format';
+import { breadcrumbSchema, carSchema, dealerSchema } from '../../lib/schema';
+import notes from '../../data/car-notes.json';
+import drive from '../../data/drive-times.json';
+
+export function getStaticPaths() {
+  const live = vehicles().map((v) => ({ params: { slug: v.slug }, props: { v, onSale: true } }));
+  const liveVins = new Set(vehicles().map((v) => v.vin));
+  const gone = (inventory().offSale || []).filter((v) => !liveVins.has(v.vin))
+    .map((v) => ({ params: { slug: v.slug }, props: { v, onSale: false } }));
+  return [...live, ...gone];
+}
+
+const { v, onSale } = Astro.props as { v: Vehicle | OffSaleVehicle; onSale: boolean };
+const car = v as Vehicle;
+const t = vTitle(car);
+const path = vdpPath(v);
+const make = makeFor(v)!;
+const model = modelFor(v);
+const modelLive = model && liveModels().some((m) => m.slug === model.slug) ? model : null;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: `Used ${make.label === 'Other makes' ? 'cars, other makes' : make.label}`, path: `/used/${make.slug}` },
+  ...(modelLive ? [{ name: `Used ${modelLive.label}`, path: `/used/${modelLive.slug}` }] : []),
+  { name: `${v.year} ${v.model}${v.trim ? ' ' + v.trim : ''}`, path },
+];
+const d = v.decoded || {};
+const recalls = recallsFor(v);
+const note = (notes as Record<string, { note: string; approvedBy: string; approvedOn: string }>)[v.vin];
+const approvedNote = onSale && note?.note && note?.approvedBy ? note : null;
+const returnable = onSale && v.price <= RETURN_RIGHT.maxPrice;
+const images = onSale ? car.images || [] : [];
+const financed = v.price * (1 - A.downPct / 100);
+const estPayment = monthlyPayment(financed, A.apr, A.defaultTerm);
+const sims = similar(v, 6);
+const towns = ['Moorpark', 'Thousand Oaks', 'Chatsworth', 'Porter Ranch', 'Camarillo'];
+const driveRows = drive.rows.filter((r) => towns.includes(r.city));
+const mpg = v.fuel && 'mpgCity' in v && car.mpgCity && car.mpgHwy ? `${car.mpgCity} city / ${car.mpgHwy} highway (dealer listing)` : '';
+const facts: [string, string][] = ([
+  ['Year', String(v.year)], ['Make', v.make], ['Model', v.model], ['Trim', v.trim],
+  ['Body', v.bodyStyle || v.body], ['Drivetrain', d.DriveType || v.drivetrain], ['Engine', v.engine],
+  ['Transmission', v.transmission], ['Fuel', d.ElectrificationLevel || v.fuel], ['Fuel economy', mpg],
+  ['Exterior color', v.extColor], ['Interior color', v.intColor], ['Odometer', fmtMiles(v.miles)],
+  ['Stock #', v.stock], ['VIN', v.vin],
+] as [string, string][]).filter(([, x]) => x);
+const decodedFacts: [string, string][] = ([
+  ['Manufacturer', d.Manufacturer], ['Series', d.Series], ['Body class', d.BodyClass],
+  ['Engine', [d.EngineCylinders && `${d.EngineCylinders} cylinders`, d.DisplacementL && `${Number(d.DisplacementL).toFixed(1)} L`, d.EngineConfiguration, d.Turbo === 'Yes' && 'turbo', d.EngineHP && `${d.EngineHP} hp`].filter(Boolean).join(', ')],
+  ['Electrification', d.ElectrificationLevel], ['Battery', d.BatteryKWh && `${d.BatteryKWh} kWh`],
+  ['Doors', d.Doors], ['Seats', d.Seats], ['Gross vehicle weight rating', d.GVWR],
+  ['Assembled in', [d.PlantCity, d.PlantState, d.PlantCountry].filter(Boolean).map((x) => x!.replace(/\b\w+/g, (w) => w.charAt(0) + w.slice(1).toLowerCase())).join(', ')],
+] as [string, string | undefined][]).filter(([, x]) => x) as [string, string][];
+const prices = (v.prices || []) as [string, number][];
+const titleTag = onSale
+  ? `Used ${t} – ${num(v.miles)} mi – ${usd(v.price)} | Simi Valley, CA`
+  : `${v.status === 'sold' ? 'Sold' : 'No longer available'}: ${t} | Simi Valley, CA`;
+const description = onSale
+  ? `${t} with ${num(v.miles)} miles, ${usd(v.price)} at ${DEALER.name}. Stock ${v.stock}, VIN ${v.vin}. Photos, VIN-decoded specs, NHTSA recalls, payments and the 3-day right to cancel.`
+  : `This ${t} (stock ${v.stock}) is no longer for sale at ${DEALER.name}. See similar used cars in stock in Simi Valley.`;
+const vehicleForBrief = onSale ? { vin: v.vin, stock: v.stock, title: t, price: usd(v.price) } : undefined;
+const nhtsaLink = (id: string) => `https://www.nhtsa.gov/recalls?nhtsaId=${encodeURIComponent(id)}`;
+---
+<Base title={titleTag} description={description} path={path} hasBrief noindex={!onSale}
+  preloadImage={images[0]?.w960} ogImage={images[0]?.w960}
+  schema={[dealerSchema(), carSchema(v, onSale), breadcrumbSchema(crumbs)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap" data-vdp data-vin={v.vin}>
+    {!onSale && (
+      <p class="mt-4 rounded-lg bg-red-50 p-4 font-bold text-red-900" role="status">
+        {v.status === 'sold' ? 'Sold.' : 'No longer available.'} This car left the dealer's inventory on {fmtDate((v as OffSaleVehicle).goneOn)}. The cars below are similar and in stock today.
+      </p>
+    )}
+    <div class="mt-4 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h1 class="text-3xl font-extrabold sm:text-4xl">{t}</h1>
+        <p class="mt-1 text-muted">{fmtMiles(v.miles)} · Stock {v.stock} · VIN {v.vin}</p>
+        {images.length > 0 && (
+          <div class="mt-4">
+            <div class="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-xl" tabindex="0" aria-label={`Photos of the ${t}, scroll sideways for more`} role="region">
+              {images.map((im, i) => (
+                <img src={im.w960} srcset={`${im.w480} 480w, ${im.w960} 960w`} sizes="(min-width: 1024px) 640px, 100vw"
+                  width="960" height="720" class="aspect-[4/3] w-full shrink-0 snap-start rounded-xl bg-navy-50 object-cover"
+                  alt={`${t}, ${v.extColor || ''} photo ${i + 1} of ${images.length}`.replace(' ,', ',')}
+                  loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding={i === 0 ? 'sync' : 'async'} />
+              ))}
+            </div>
+            <p class="mt-1 text-xs text-muted">{images.length} photo{images.length === 1 ? '' : 's'} from the dealer's listing. Scroll sideways for more.</p>
+          </div>
+        )}
+      </div>
+
+      {onSale ? (
+        <aside class="card h-fit p-5 lg:sticky lg:top-4" data-vehicle data-vin={v.vin} aria-label="Price and next steps">
+          <p class="text-sm font-semibold text-muted">Advertised price</p>
+          <p class="text-4xl font-extrabold text-navy" data-price>{usd(v.price)}</p>
+          <p class="mt-1 text-sm">Stock <span data-stock>{v.stock}</span> · VIN <span data-vin-text class="break-all">{v.vin}</span></p>
+          <p class="mt-3 text-sm leading-snug"><strong>What's in it:</strong> {inventory().priceDisclaimer}</p>
+          <p class="mt-3 text-sm">About <strong>{usd(estPayment)}/mo</strong>: {A.defaultTerm} months at {A.apr}% APR with {A.downPct}% down ({usd(v.price * A.downPct / 100)}), with approved credit, before tax and government fees. <a href="#payments">See the math</a>.</p>
+          {returnable && (
+            <div class="mt-4 rounded-lg border-2 border-navy p-3 text-sm" data-return-right>
+              <p class="font-extrabold text-navy">✓ {RETURN_RIGHT.badge}</p>
+              <p class="mt-1">{RETURN_RIGHT.short} <a href={RETURN_RIGHT.sourceUrl} rel="noopener">California DMV</a>.</p>
+            </div>
+          )}
+          <div class="mt-4 grid gap-2">
+            <a href={`tel:${DEALER.salesPhoneE164}`} class="btn btn-amber" data-track="call_click" data-vin={v.vin}>Call {DEALER.salesPhone}</a>
+            {DEALER.smsNumberE164 && <a href={`sms:${DEALER.smsNumberE164}?&body=${encodeURIComponent(`Is stock ${v.stock} (${t}) still available?`)}`} class="btn btn-ghost" data-track="text_click" data-vin={v.vin}>Text us about this car</a>}
+            <a href="#brief" class="btn btn-navy" data-getprice data-vin={v.vin} data-stock={v.stock} data-vehicle-title={t} data-vehicle-price={usd(v.price)}>Check availability</a>
+            <a href="#brief" class="btn btn-ghost" data-getprice data-interest={`Test drive: ${t}`} data-vin={v.vin} data-stock={v.stock} data-vehicle-title={t} data-vehicle-price={usd(v.price)}>Book a test drive</a>
+            <a href={DEALER.mapUrl} class="text-center text-sm" rel="noopener" data-track="directions_click" data-vin={v.vin}>Directions to {DEALER.street}</a>
+          </div>
+        </aside>
+      ) : (
+        <aside class="card h-fit p-5" aria-label="Find one like it">
+          <p class="font-bold text-navy">Want one like it?</p>
+          <p class="mt-2 text-sm">Send the brief below and the used-car desk will tell you when a similar {v.model} arrives.</p>
+          <a href="#brief" class="btn btn-navy mt-3 w-full">Find me one like it</a>
+        </aside>
+      )}
+    </div>
+
+    {approvedNote && (
+      <section class="mt-10 max-w-3xl" aria-labelledby="why-h">
+        <h2 id="why-h" class="text-2xl font-extrabold">Why this car</h2>
+        <p class="mt-2 text-lg">{approvedNote.note}</p>
+        <p class="mt-1 text-sm text-muted">{approvedNote.approvedBy}, {fmtDate(approvedNote.approvedOn)}</p>
+      </section>
+    )}
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-2">
+      <section aria-labelledby="facts-h">
+        <h2 id="facts-h" class="text-2xl font-extrabold">Vehicle facts</h2>
+        <div class="tbl-wrap"><table class="tbl"><tbody>{facts.map(([k, x]) => <tr><th scope="row">{k}</th><td>{x}</td></tr>)}</tbody></table></div>
+        {onSale && car.highlights && car.highlights.length > 0 && (
+          <>
+            <h3 class="mt-4 text-lg font-bold">Features on the dealer's listing</h3>
+            <ul class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">{car.highlights.map((h) => <li>✓ {h}</li>)}</ul>
+          </>
+        )}
+      </section>
+      <section aria-labelledby="vin-h">
+        <h2 id="vin-h" class="text-2xl font-extrabold">Decoded from the VIN</h2>
+        {decodedFacts.length ? (
+          <>
+            <div class="tbl-wrap"><table class="tbl"><tbody>{decodedFacts.map(([k, x]) => <tr><th scope="row">{k}</th><td>{x}</td></tr>)}</tbody></table></div>
+            <p class="text-sm text-muted">From NHTSA's vPIC decoder for VIN {v.vin}. It describes how the car left the factory, not later changes.</p>
+          </>
+        ) : <p class="mt-2">NHTSA's decoder did not return details for this VIN during the last update.</p>}
+        {onSale && car.carfax && (car.carfax.oneOwner || car.carfax.clean || car.carfax.url) && (
+          <>
+            <h3 class="mt-4 text-lg font-bold">Vehicle history</h3>
+            <p class="mt-1">
+              {[car.carfax.oneOwner && 'CARFAX One-Owner', car.carfax.clean && 'Clean CARFAX'].filter(Boolean).length > 0
+                ? <>The dealer's listing describes this car as {[car.carfax.oneOwner && 'CARFAX One-Owner', car.carfax.clean && 'Clean CARFAX'].filter(Boolean).join(' and ')}. </>
+                : null}
+              {car.carfax.url && <a href={car.carfax.url} rel="noopener nofollow">Read the free CARFAX report</a>}
+            </p>
+          </>
+        )}
+      </section>
+    </div>
+
+    <section class="mt-10" aria-labelledby="recall-h">
+      <h2 id="recall-h" class="text-2xl font-extrabold">Recalls: {v.year} {v.make} {v.model}</h2>
+      {recalls && recalls.items.length > 0 && (
+        <>
+          <p class="mt-2 max-w-3xl">NHTSA lists {recalls.items.length} recall campaign{recalls.items.length === 1 ? '' : 's'} for the {recalls.queried.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())} (checked {fmtDate(recalls.checked)}). Each covers some or all cars of that model year; the list does not say whether this VIN is included or already repaired.</p>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th scope="col">Campaign</th><th scope="col">Date</th><th scope="col">What it covers</th></tr></thead>
+              <tbody>{recalls.items.slice(0, 12).map((r) => <tr><td><a href={nhtsaLink(r.id)} rel="noopener">{r.id}</a></td><td class="whitespace-nowrap">{r.date}</td><td><strong>{r.component.toLowerCase()}</strong>: {r.summary}{r.parkIt ? ' NHTSA advises parking affected vehicles until repaired.' : ''}</td></tr>)}</tbody>
+            </table>
+          </div>
+          {recalls.items.length > 12 && <p class="text-sm text-muted">Showing the 12 most recent of {recalls.items.length}.</p>}
+        </>
+      )}
+      {recalls && recalls.items.length === 0 && (
+        <p class="mt-2 max-w-3xl">NHTSA's model-year lookup for "{recalls.queried}" returned no recall campaigns on {fmtDate(recalls.checked)}. That lookup goes by model name, not by VIN, so it is not proof that this car has no open recall.</p>
+      )}
+      {!recalls && <p class="mt-2 max-w-3xl">We could not reach NHTSA's recall database during the last update, so no recall list is shown.</p>}
+      <p class="mt-2 max-w-3xl font-semibold">Open-recall status for this exact car: enter VIN {v.vin} at <a href="https://www.nhtsa.gov/recalls" rel="noopener">nhtsa.gov/recalls</a>, or ask us for the dealer's recall printout before you sign.</p>
+    </section>
+
+    {onSale && (
+      <section id="payments" class="mt-10 scroll-mt-4" aria-labelledby="pay-h">
+        <h2 id="pay-h" class="text-2xl font-extrabold">Payment examples at {usd(v.price)}</h2>
+        <PaymentTable prices={[v.price]} caption={`Example payments on stock ${v.stock}`} />
+        <p class="text-sm">Change the numbers in the <a href="/car-payment-calculator">payment calculator</a>, or see <a href="/bad-credit-car-loans-simi-valley">what the dealer offers if your credit isn't perfect</a>.</p>
+      </section>
+    )}
+
+    {prices.length > 1 && (
+      <section class="mt-10" aria-labelledby="ph-h">
+        <h2 id="ph-h" class="text-xl font-extrabold">Price history on this site</h2>
+        <ul class="mt-2 text-sm">{prices.map(([dt, p]) => <li>{fmtDate(dt)}: {usd(p)}</li>)}</ul>
+      </section>
+    )}
+
+    {modelLive && (
+      <p class="mt-10 max-w-3xl text-lg">Comparing years and trims? The <a href={`/used/${modelLive.slug}`}>used {modelLive.label} guide</a> covers each generation, the trims worth paying for and the recalls to check, next to every {modelLive.name} in stock.</p>
+    )}
+
+    {sims.length > 0 && (
+      <section class="mt-10" aria-labelledby="sim-h">
+        <h2 id="sim-h" class="text-2xl font-extrabold">Similar cars in stock</h2>
+        <div class="mt-4"><InventoryGrid list={sims} limit={6} /></div>
+      </section>
+    )}
+    {!sims.length && onSale && <PriceDisclaimer />}
+
+    <div class="mt-12 grid gap-8 lg:grid-cols-2">
+      <div>
+        <DealerCard heading="See it on 1st Street" />
+        <div class="tbl-wrap mt-4">
+          <table class="tbl">
+            <caption class="mb-2 text-left text-sm text-muted">Drive time to the dealership, no traffic (OSRM / OpenStreetMap)</caption>
+            <thead><tr><th scope="col">From</th><th scope="col">Miles</th><th scope="col">Minutes</th></tr></thead>
+            <tbody>{driveRows.map((r) => <tr><td>{r.city}</td><td>{r.miles}</td><td>{r.minutes}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+      <Brief heading={onSale ? `Check availability: ${v.year} ${v.model}` : `Find me a car like this ${v.model}`} vehicle={vehicleForBrief} interest={onSale ? '' : `${v.make} ${v.model}`} />
+    </div>
+
+    <Sources checked={fmtDate(inventory().fetchedAt.slice(0, 10))} items={[
+      { label: `Dealer listing for stock ${v.stock}, read ${fmtDate(inventory().fetchedAt.slice(0, 10))}`, url: DEALER.searchUsedUrl },
+      { label: 'NHTSA vPIC VIN decoder', url: 'https://vpic.nhtsa.dot.gov/decoder/' },
+      { label: 'NHTSA recalls by vehicle', url: 'https://www.nhtsa.gov/recalls' },
+      { label: 'California DMV: CARS Act (3-day right to cancel, total-price rule)', url: RETURN_RIGHT.sourceUrl },
+    ]} />
+  </article>
+</Base>

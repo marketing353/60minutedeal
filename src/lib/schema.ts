@@ -1,6 +1,7 @@
 import { DEALER, SITE, OPERATOR } from '../config/site';
 import type { Vehicle } from './inventory';
-import { title } from './inventory';
+import { title, vdpPath } from './inventory';
+import type { OffSaleVehicle } from './inventory';
 
 export const abs = (p: string) => (p === '/' ? SITE.url + '/' : SITE.url + p);
 
@@ -41,27 +42,17 @@ export function faqSchema(items: { q: string; a: string }[]) {
   };
 }
 
-export function vehicleListSchema(list: Vehicle[], name: string) {
+export function vehicleListSchema(all: Vehicle[], name: string, max = 30) {
+  // Compact on purpose: each car's full Car + Offer markup is on its own page.
+  const list = all.slice(0, max);
   return {
     '@context': 'https://schema.org', '@type': 'ItemList', name, numberOfItems: list.length,
     itemListElement: list.map((v, i) => ({
-      '@type': 'ListItem', position: i + 1,
+      '@type': 'ListItem', position: i + 1, url: abs(vdpPath(v)),
       item: {
-        '@type': 'Car',
-        name: title(v),
-        vehicleIdentificationNumber: v.vin,
-        sku: v.stock,
-        brand: { '@type': 'Brand', name: v.make },
-        model: v.model,
-        vehicleModelDate: String(v.year),
-        itemCondition: 'https://schema.org/UsedCondition',
+        '@type': 'Car', name: title(v), url: abs(vdpPath(v)), vehicleIdentificationNumber: v.vin,
         mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.miles, unitCode: 'SMI' },
-        ...(v.photos[0] ? { image: v.photos[0] } : {}),
-        ...(v.extColor ? { color: v.extColor } : {}),
-        offers: {
-          '@type': 'Offer', price: v.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock',
-          url: v.vdpUrl, seller: DEALER.authorized ? { '@id': `${SITE.url}/#dealer` } : undefined,
-        },
+        offers: { '@type': 'Offer', price: v.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
       },
     })),
   };
@@ -72,5 +63,43 @@ export function calculatorSchema(name: string, path: string) {
     '@context': 'https://schema.org', '@type': 'WebApplication', name, url: abs(path),
     applicationCategory: 'FinanceApplication', operatingSystem: 'Any', isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  };
+}
+
+const fuelSchema = (f: string) => f || undefined;
+
+/** Vehicle page: Car + Offer (in stock), or Car with no Offer once it is off sale. */
+export function carSchema(v: Vehicle | OffSaleVehicle, onSale: boolean) {
+  const d = v.decoded || {};
+  const images = 'images' in v ? v.images.map((im) => SITE.url + im.w960) : [];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Car',
+    '@id': abs(vdpPath(v)) + '#car',
+    name: title(v as Vehicle),
+    url: abs(vdpPath(v)),
+    vehicleIdentificationNumber: v.vin,
+    sku: v.stock,
+    brand: { '@type': 'Brand', name: v.make },
+    manufacturer: d.Manufacturer ? { '@type': 'Organization', name: d.Manufacturer } : undefined,
+    model: v.model,
+    vehicleConfiguration: v.trim || undefined,
+    vehicleModelDate: String(v.year),
+    bodyType: v.bodyStyle || v.body || undefined,
+    color: v.extColor || undefined,
+    vehicleInteriorColor: v.intColor || undefined,
+    driveWheelConfiguration: d.DriveType || v.drivetrain || undefined,
+    vehicleTransmission: v.transmission || undefined,
+    fuelType: fuelSchema(v.fuel),
+    vehicleEngine: v.engine ? { '@type': 'EngineSpecification', name: v.engine } : undefined,
+    numberOfDoors: d.Doors ? Number(d.Doors) : undefined,
+    itemCondition: 'https://schema.org/UsedCondition',
+    mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.miles, unitCode: 'SMI' },
+    image: images.length ? images : undefined,
+    offers: onSale ? {
+      '@type': 'Offer', price: v.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/UsedCondition', url: abs(vdpPath(v)),
+      seller: DEALER.authorized ? { '@id': `${SITE.url}/#dealer` } : undefined,
+    } : undefined,
   };
 }

@@ -1,0 +1,90 @@
+---
+import Base from '../../layouts/Base.astro';
+import Brief from '../../components/Brief.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import InventoryGrid from '../../components/InventoryGrid.astro';
+import DealerCard from '../../components/DealerCard.astro';
+import Faq from '../../components/Faq.astro';
+import Sources from '../../components/Sources.astro';
+import { TOWNS, type Town } from '../../data/towns';
+import { vehicles } from '../../lib/inventory';
+import { DEALER } from '../../config/site';
+import { breadcrumbSchema, faqSchema, dealerSchema } from '../../lib/schema';
+import drive from '../../data/drive-times.json';
+
+export function getStaticPaths() {
+  return TOWNS.map((t) => ({ params: { town: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: Town };
+const route = (drive.routes as Record<string, { miles: number; minutes: number; steps: string[] }>)[t.name];
+const all = vehicles();
+const n = all.length;
+const fill = (s: string) => s.replaceAll('{n}', String(n)).replaceAll('{min}', String(route.minutes)).replaceAll('{miles}', String(route.miles));
+const path = `/near/${t.slug}`;
+const crumbs = [{ name: 'Home', path: '/' }, { name: `Near ${t.name}`, path }];
+// Up to 3 cars per pick group, no car twice.
+const used = new Set<string>();
+const groups = t.picks.map((p) => {
+  const list = all.filter((v) => p.match(v) && !used.has(v.vin)).sort(p.sort || ((a, b) => (b.inventoryDate || '').localeCompare(a.inventoryDate || ''))).slice(0, 3);
+  list.forEach((v) => used.add(v.vin));
+  return { ...p, list, total: all.filter(p.match).length };
+}).filter((g) => g.list.length);
+const others = TOWNS.filter((x) => x.slug !== t.slug);
+---
+<Base title={fill(t.title)} description={fill(t.description)} path={path} hasBrief
+  schema={[dealerSchema(), breadcrumbSchema(crumbs), faqSchema(t.faq)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">{t.h1}</h1>
+    <p class="mt-4 max-w-3xl text-lg">{fill(t.intro)}</p>
+
+    <section class="mt-8 max-w-3xl" aria-labelledby="route-h">
+      <h2 id="route-h" class="text-2xl font-extrabold">Getting here from {t.name}</h2>
+      <p class="mt-2"><strong>{route.miles} miles, about {route.minutes} minutes</strong> without traffic, to {DEALER.street}:</p>
+      <ol class="mt-2 list-decimal space-y-1 pl-5">{route.steps.map((s) => <li>{s}</li>)}</ol>
+      <p class="mt-3">{t.routeNote}</p>
+      <p class="mt-2 text-sm"><a href={DEALER.mapUrl} rel="noopener" data-track="directions_click">Open directions in Google Maps</a></p>
+    </section>
+
+    <section class="prose-site mt-8">
+      {t.needs.map((x) => <><h2>{x.h}</h2><Fragment set:html={x.html} /></>)}
+    </section>
+
+    {groups.length > 0 && (
+      <section class="mt-10" aria-labelledby="picks-h">
+        <h2 id="picks-h" class="text-2xl font-extrabold">Picked from today's stock for {t.name}</h2>
+        {groups.map((g) => (
+          <div class="mt-6">
+            <h3 class="text-lg font-bold">{g.h} <span class="font-normal text-muted">({g.total} in stock{g.total > g.list.length ? `, ${g.list.length} shown` : ''}). {g.why}</span></h3>
+            <div class="mt-3"><InventoryGrid list={g.list} /></div>
+          </div>
+        ))}
+        <p class="mt-4">Everything else: <a href="/">all {n} used cars in stock</a>.</p>
+      </section>
+    )}
+
+    <section class="mt-10 max-w-3xl" aria-labelledby="paper-h">
+      <h2 id="paper-h" class="text-2xl font-extrabold">Paperwork if you live in {t.name}</h2>
+      <p class="mt-2">{t.paperwork}</p>
+    </section>
+
+    {t.reviews.length > 0 && (
+      <section class="mt-10" aria-labelledby="rev-h">
+        <h2 id="rev-h" class="text-2xl font-extrabold">From buyers in {t.name}</h2>
+        {t.reviews.map((r) => <blockquote class="card mt-3 p-4"><p>"{r.text}"</p><footer class="mt-2 text-sm text-muted">{r.author}, <a href={r.url} rel="noopener">{r.source}</a>, {r.date}</footer></blockquote>)}
+      </section>
+    )}
+
+    <Faq items={t.faq} heading={`Buying from ${t.name}`} />
+    <div class="mt-12 grid gap-8 lg:grid-cols-2">
+      <DealerCard />
+      <Brief heading={`Check availability before you drive over from ${t.name}`} />
+    </div>
+    <p class="mt-8" data-shared>Also serving: {others.map((o, i) => <>{i ? ' · ' : ''}<a href={`/near/${o.slug}`}>{o.name}</a></>)} · <a href="/serving-ventura-county">all of Ventura County</a></p>
+    <Sources checked="December 8, 2026" items={[
+      { label: 'Route and drive time: OSRM on OpenStreetMap data, free-flow (no traffic)', url: 'https://project-osrm.org/' },
+      { label: 'CDTFA Publication 34, Motor Vehicle Dealers: district tax depends on where the vehicle is registered', url: 'https://www.cdtfa.ca.gov/formspubs/pub34.pdf' },
+      { label: 'CDTFA: find a sales and use tax rate by address', url: 'https://maps.cdtfa.ca.gov/' },
+    ]} />
+  </article>
+</Base>

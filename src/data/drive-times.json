@@ -2,13 +2,102 @@
   "source": "OSRM routing on OpenStreetMap data (router.project-osrm.org), free-flow drive time with no traffic, from each city centre to 2350 1st Street, Simi Valley",
   "computed": "2026-12-02",
   "rows": [
-    { "city": "Moorpark", "county": "Ventura", "miles": 7.8, "minutes": 11 },
-    { "city": "Thousand Oaks", "county": "Ventura", "miles": 12.5, "minutes": 19 },
-    { "city": "Chatsworth", "county": "Los Angeles", "miles": 12.5, "minutes": 17 },
-    { "city": "Agoura Hills", "county": "Los Angeles", "miles": 16.9, "minutes": 25 },
-    { "city": "Camarillo", "county": "Ventura", "miles": 18.3, "minutes": 27 },
-    { "city": "Oxnard", "county": "Ventura", "miles": 27.7, "minutes": 40 },
-    { "city": "Santa Clarita", "county": "Los Angeles", "miles": 29.6, "minutes": 39 },
-    { "city": "Ventura", "county": "Ventura", "miles": 33.6, "minutes": 46 }
-  ]
+    {
+      "city": "Moorpark",
+      "county": "Ventura",
+      "miles": 7.8,
+      "minutes": 11
+    },
+    {
+      "city": "Thousand Oaks",
+      "county": "Ventura",
+      "miles": 12.5,
+      "minutes": 19
+    },
+    {
+      "city": "Chatsworth",
+      "county": "Los Angeles",
+      "miles": 12.5,
+      "minutes": 17
+    },
+    {
+      "city": "Porter Ranch",
+      "county": "Los Angeles",
+      "miles": 15.2,
+      "minutes": 23
+    },
+    {
+      "city": "Agoura Hills",
+      "county": "Los Angeles",
+      "miles": 16.9,
+      "minutes": 25
+    },
+    {
+      "city": "Camarillo",
+      "county": "Ventura",
+      "miles": 18.3,
+      "minutes": 27
+    },
+    {
+      "city": "Oxnard",
+      "county": "Ventura",
+      "miles": 27.7,
+      "minutes": 40
+    },
+    {
+      "city": "Santa Clarita",
+      "county": "Los Angeles",
+      "miles": 29.6,
+      "minutes": 39
+    },
+    {
+      "city": "Ventura",
+      "county": "Ventura",
+      "miles": 33.6,
+      "minutes": 46
+    }
+  ],
+  "routes": {
+    "computed": "2026-12-08",
+    "source": "OSRM route steps (router.project-osrm.org, OpenStreetMap data), from each city centre to 2350 1st Street; free-flow, no traffic",
+    "Thousand Oaks": {
+      "miles": 12.0,
+      "minutes": 18,
+      "steps": [
+        "CA-23 north from the 101 (about 5.8 miles)",
+        "East Olsen Road",
+        "Madera Road north (3.1 miles)",
+        "East Los Angeles Avenue",
+        "First Street"
+      ]
+    },
+    "Moorpark": {
+      "miles": 7.9,
+      "minutes": 12,
+      "steps": [
+        "CA-23 to where it joins the 118",
+        "CA-118 east (about 6.5 miles)",
+        "First Street exit"
+      ]
+    },
+    "Camarillo": {
+      "miles": 18.5,
+      "minutes": 28,
+      "steps": [
+        "CA-34 north through Somis (about 4 miles)",
+        "CA-118 east through Moorpark (about 13 miles)",
+        "First Street exit"
+      ]
+    },
+    "Porter Ranch": {
+      "miles": 15.2,
+      "minutes": 23,
+      "steps": [
+        "Tampa Avenue to the 118",
+        "CA-118 (Ronald Reagan Freeway) west into Simi Valley (about 12 miles)",
+        "Erringer Road exit",
+        "Cochran Street"
+      ]
+    }
+  }
 }

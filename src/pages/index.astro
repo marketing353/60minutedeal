@@ -1,70 +1,92 @@
 ---
+// Home = the Simi Valley hub (brief §5.3): live stock first, server-rendered,
+// with filter links to the make, budget and body-type hubs.
 import Base from '../layouts/Base.astro';
 import Brief from '../components/Brief.astro';
 import InventoryGrid from '../components/InventoryGrid.astro';
 import Faq from '../components/Faq.astro';
 import DealerCard from '../components/DealerCard.astro';
-import { DEALER, RATING } from '../config/site';
-import { vehicles, liveModels, liveBudgets, stockFor, stockUnder, priceRange, asOf } from '../lib/inventory';
+import { DEALER, RATING, RETURN_RIGHT } from '../config/site';
+import { vehicles, liveModels, liveBudgets, stockFor, stockUnder, priceRange, MAKES, BODIES, stockForMake, stockForBody } from '../lib/inventory';
 import { usd } from '../lib/format';
-import { dealerSchema, faqSchema } from '../lib/schema';
+import { dealerSchema, faqSchema, vehicleListSchema } from '../lib/schema';
 import { GUIDES } from '../data/nav';
+import { TOWNS } from '../data/towns';
+import drive from '../data/drive-times.json';
 
 const all = vehicles();
 const range = priceRange(all)!;
-const cdjr = ['Jeep', 'Ram', 'Dodge', 'Chrysler'];
-// Featured: the dealer's own brands first, then the newest arrivals.
-const featured = [...all].sort((a, b) =>
-  (cdjr.includes(b.make) ? 1 : 0) - (cdjr.includes(a.make) ? 1 : 0) || b.inventoryDate.localeCompare(a.inventoryDate)).slice(0, 6);
-const models = liveModels().map((m) => ({ m, n: stockFor(m).length }));
-const budgets = liveBudgets().map((b) => ({ b, n: stockUnder(b).length }));
+const N = all.length;
+// Newest arrivals first; the first 24 are in the HTML. Cars still showing the
+// dealer's single "photos coming soon" image go after the ones with real photos.
+const hasPhotos = (v: (typeof all)[number]) => (v.photos?.length || 0) > 1;
+const shown = [...all].sort((a, b) => Number(hasPhotos(b)) - Number(hasPhotos(a)) || (b.inventoryDate || '').localeCompare(a.inventoryDate || '') || a.price - b.price).slice(0, 24);
+const models = liveModels().map((m) => ({ m, n: stockFor(m).length })).filter((x) => x.n > 0);
+const budgets = liveBudgets().map((b) => ({ b, n: stockUnder(b).length })).filter((x) => x.n > 0);
+const makes = MAKES.map((m) => ({ m, n: stockForMake(m.slug).length })).filter((x) => x.n > 0);
+const bodies = BODIES.map((b) => ({ b, n: stockForBody(b.slug).length })).filter((x) => x.n > 0);
+const returnable = all.filter((v) => v.price <= RETURN_RIGHT.maxPrice).length;
+const otherMakes = [...new Set(all.map((v) => v.make))].filter((m) => !['Jeep', 'Ram', 'Dodge', 'Chrysler'].includes(m));
+const minutes = (city: string) => drive.rows.find((r) => r.city === city)?.minutes;
 
 const faq = [
-  { q: 'What does usedcarssimivalley.com do?', a: `It is the used-car desk of ${DEALER.name}. You tell us what you want in four short steps, and a salesperson replies with real prices from cars that are on the lot, the way you asked to be contacted.` },
-  { q: 'Does submitting the brief check my credit?', a: 'No. The brief asks for no Social Security number or date of birth, and nothing about it touches your credit. If you want to pre-qualify, that is a separate application on the dealer\'s finance page.' },
-  { q: 'Are the prices on this site the real prices?', a: `Yes. Every price is the dealer's advertised internet price, read from its own vehicle pages on ${asOf()} and refreshed every day. Tax, title, registration and the other items in the disclaimer under each grid are extra.` },
-  { q: 'Do you only sell Jeep, Ram, Dodge and Chrysler?', a: `No. The dealer is a Chrysler Dodge Jeep Ram store, but its used lot carries trade-ins of every make: today that includes ${[...new Set(all.map((v) => v.make))].filter((m) => !cdjr.includes(m)).slice(0, 6).join(', ')} and more.` },
-  { q: 'Can I buy if I live in Thousand Oaks, Moorpark or Ventura?', a: 'Yes. Most buyers come from across Ventura County and the west San Fernando Valley; the <a href="/serving-ventura-county">Ventura County page</a> has drive times from each city.' },
-  { q: 'Will you take my car in trade?', a: 'Yes, any make. Add it in step 3 of the brief, or use <a href="/trade-in-value">Value my trade</a> and the used-car manager will appraise it and reply.' },
+  { q: 'Is the price on the site the price I pay?', a: `It is the advertised price, and the dealer has to honor it. It already includes the $85 doc fee, the $37 electronic registration fee and the smog check; only sales tax and government fees (registration, the California tire fee) are added. The price here is checked against the dealer's own listing for the same VIN on every update.` },
+  { q: 'Can I return a used car I buy here?', a: `Yes, on cars priced at $50,000 or less (${returnable} of the ${N} in stock today): California's CARS Act gives you three days to cancel, with a mileage limit and a restocking fee of $200 to $600. Ask for the written terms before you sign.` },
+  { q: 'Do you only sell Jeep, Ram, Dodge and Chrysler?', a: `No. The dealership sells those brands new, but its used lot carries trade-ins of every make: today that includes ${otherMakes.slice(0, 6).join(', ')} and more. See <a href="/used/other">other makes</a>.` },
+  { q: 'Does checking availability run my credit?', a: 'No. The form asks for no Social Security number or date of birth. Pre-qualifying for a loan is a separate application on the dealer\'s finance page.' },
+  { q: 'How far is the lot from Thousand Oaks, Moorpark or Camarillo?', a: `About ${minutes('Moorpark')} minutes from Moorpark, ${minutes('Thousand Oaks')} from Thousand Oaks and ${minutes('Camarillo')} from Camarillo without traffic. Directions for each are on the <a href="/near/thousand-oaks">town pages</a>.` },
+  { q: 'Will you take my car in trade?', a: 'Yes, any make. Use <a href="/trade-in-value">Value my trade</a> and the used-car manager appraises it and replies with a figure.' },
 ];
 ---
 <Base
-  title="Used Cars in Simi Valley: Jeep, Ram, Dodge & More | Get Prices Fast"
-  description={`${all.length} used cars, trucks and SUVs in stock at ${DEALER.name} from ${usd(range.min)}. Tell us what you want and get real prices back. Free, no credit check to submit.`}
+  title={`Used Cars in Simi Valley, CA – ${N} in Stock from ${usd(range.min)} | Simi Valley CDJR`}
+  description={`${N} used cars, trucks and SUVs at ${DEALER.name}, ${usd(range.min)}–${usd(range.max)}. Advertised total prices, photos, VIN and recalls on every car, and a 3-day right to cancel up to $50,000.`}
   path="/"
   alternates={{ en: '/', es: '/es' }}
   hasBrief
-  schema={[dealerSchema(), faqSchema(faq)]}
+  preloadImage={shown[0]?.images?.[0]?.w480}
+  schema={[dealerSchema(), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Used Cars Simi Valley', url: 'https://usedcarssimivalley.com/' }, vehicleListSchema(shown, 'Newest used cars in stock'), faqSchema(faq)]}
 >
   <section class="bg-navy text-white">
-    <div class="wrap grid gap-8 py-8 lg:grid-cols-[1fr_1.1fr] lg:py-12">
-      <div>
-        <h1 class="text-3xl font-extrabold text-white sm:text-4xl">Used Cars in Simi Valley: Tell Us What You Want, Get Real Prices</h1>
-        <p class="mt-4 text-lg text-white/90">
-          This is the used-car desk of {DEALER.name} on 1st Street: answer four quick questions and we send back
-          real prices on the {all.length} used vehicles in stock today, for buyers across Simi Valley and Ventura County.
-          It's free, and there's no credit check to submit.
-        </p>
-        <ul class="mt-5 grid gap-2 text-white/90 sm:grid-cols-2">
-          <li>✓ {all.length} used vehicles, {usd(range.min)}–{usd(range.max)}</li>
-          <li>✓ Prices updated daily from the dealer</li>
-          <li>✓ Any make taken in trade</li>
-          <li>✓ Hablamos español: <a class="text-amber" href="/es">/es</a></li>
-        </ul>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click" class="btn btn-amber">Call sales {DEALER.salesPhone}</a>
-          <a href="#inventory" class="btn border-2 border-white text-white no-underline">See what's in stock</a>
-        </div>
+    <div class="wrap py-8 lg:py-10">
+      <h1 class="text-3xl font-extrabold text-white sm:text-4xl">Used Cars for Sale in Simi Valley</h1>
+      <p class="mt-3 max-w-3xl text-lg text-white/90">
+        {N} used cars, trucks and SUVs are on the lot at {DEALER.name}, {DEALER.street}, priced {usd(range.min)} to {usd(range.max)}.
+        Every car has its own page with photos, the VIN, its NHTSA recalls and the advertised total price.
+      </p>
+      <nav aria-label="Filter the inventory" class="mt-5 space-y-2 text-sm">
+        <p class="flex flex-wrap items-center gap-2"><span class="w-16 font-bold text-white/80">Make</span>
+          {makes.map(({ m, n }) => <a class="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white no-underline hover:bg-white/20" href={`/used/${m.slug}`}>{m.label} ({n})</a>)}</p>
+        <p class="flex flex-wrap items-center gap-2"><span class="w-16 font-bold text-white/80">Budget</span>
+          {budgets.map(({ b, n }) => <a class="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white no-underline hover:bg-white/20" href={`/used-cars-under-${b}`}>Under {usd(b)} ({n})</a>)}</p>
+        <p class="flex flex-wrap items-center gap-2"><span class="w-16 font-bold text-white/80">Type</span>
+          {bodies.map(({ b, n }) => <a class="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white no-underline hover:bg-white/20" href={`/${b.slug}`}>{b.short.charAt(0).toUpperCase() + b.short.slice(1)} ({n})</a>)}</p>
+      </nav>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click" class="btn btn-amber">Call sales {DEALER.salesPhone}</a>
+        <a href="#brief" class="btn border-2 border-white text-white no-underline">Tell us what you want</a>
+        <a href="/es" lang="es" class="btn border-2 border-white/40 text-white no-underline">Hablamos español</a>
       </div>
-      <div class="text-ink"><Brief /></div>
     </div>
   </section>
 
   <div class="wrap">
-    <section id="inventory" class="mt-12" aria-labelledby="inv-h">
-      <h2 id="inv-h" class="text-2xl font-extrabold">Just in on the used lot</h2>
-      <p class="mt-1 text-muted">Six of the {all.length} vehicles in stock on {asOf()}. Tap <strong>Get my price</strong> and the brief fills itself in.</p>
-      <div class="mt-4"><InventoryGrid list={featured} campaign="home" eagerFirst={false} /></div>
+    <section id="inventory" class="mt-10" aria-labelledby="inv-h">
+      <h2 id="inv-h" class="text-2xl font-extrabold">Newest arrivals</h2>
+      <p class="mt-1 text-muted">The {shown.length} most recent of {N} in stock. Use the make, budget and type links above to see the rest.</p>
+      <div class="mt-4"><InventoryGrid list={shown} eagerFirst limit={24} /></div>
+    </section>
+
+    <section id="models" class="mt-12" aria-labelledby="models-h">
+      <h2 id="models-h" class="text-2xl font-extrabold">Shop by model</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {models.map(({ m, n }) => (
+          <a href={`/used/${m.slug}`} class="card block p-4 no-underline hover:border-navy">
+            <span class="block text-lg font-extrabold text-navy">Used {m.label}</span>
+            <span class="text-sm text-muted">{n} in stock</span>
+          </a>
+        ))}
+      </div>
     </section>
 
     <section id="budget" class="mt-12" aria-labelledby="budget-h">
@@ -79,26 +101,27 @@ const faq = [
       </div>
     </section>
 
-    <section id="models" class="mt-12" aria-labelledby="models-h">
-      <h2 id="models-h" class="text-2xl font-extrabold">Shop by model</h2>
-      <p class="mt-1 text-muted">Jeep, Ram, Dodge and Chrysler models with stock on the lot now or in the last 30 days.</p>
-      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {models.map(({ m, n }) => (
-          <a href={`/used/${m.slug}`} class="card block p-4 no-underline hover:border-navy">
-            <span class="block text-lg font-extrabold text-navy">Used {m.label}</span>
-            <span class="text-sm text-muted">{n ? `${n} in stock` : 'None right now: get notified'}</span>
-          </a>
-        ))}
+    <section class="mt-12" aria-labelledby="trust-h">
+      <h2 id="trust-h" class="text-2xl font-extrabold">How buying here works</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        <div class="card p-5">
+          <h3 class="font-bold">The price on the page is the price</h3>
+          <p class="mt-1 text-sm leading-relaxed">Each advertised price includes the doc fee, the electronic registration fee and the smog check. Only sales tax and government fees are added, and the price is checked against the dealer's own listing for the same VIN on every update.</p>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-bold">3 days to change your mind</h3>
+          <p class="mt-1 text-sm leading-relaxed">On used cars priced at $50,000 or less ({returnable} of {N} today), California's CARS Act lets you cancel within three days, subject to a mileage limit and a restocking fee of $200 to $600.</p>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-bold">Reviews where they're posted</h3>
+          {RATING ? (
+            <p class="mt-1 text-sm">{RATING.rating} out of 5 from {RATING.count} reviews on <a href={RATING.url}>{RATING.source}</a> (as of {RATING.asOf}).</p>
+          ) : (
+            <p class="mt-1 text-sm leading-relaxed">Read what buyers say about {DEALER.name} on
+              {DEALER.reviewProfiles.map((p, i) => <>{i ? (i === DEALER.reviewProfiles.length - 1 ? ' and ' : ', ') : ' '}<a href={p.url} rel="noopener">{p.name}</a></>)}, not a hand-picked quote here.</p>
+          )}
+        </div>
       </div>
-    </section>
-
-    <section class="mt-12" aria-labelledby="how-h">
-      <h2 id="how-h" class="text-2xl font-extrabold">How it works</h2>
-      <ol class="mt-4 grid gap-4 md:grid-cols-3">
-        <li class="card p-5"><p class="text-3xl font-extrabold text-amber">1</p><p class="mt-1 font-bold text-navy">Send the brief</p><p class="mt-1 text-muted">Body type or model, budget, trade-in, timing. About a minute.</p></li>
-        <li class="card p-5"><p class="text-3xl font-extrabold text-amber">2</p><p class="mt-1 font-bold text-navy">Get matched prices</p><p class="mt-1 text-muted">A used-car salesperson matches your brief to cars on the lot and replies by call, text or email, whichever you picked.</p></li>
-        <li class="card p-5"><p class="text-3xl font-extrabold text-amber">3</p><p class="mt-1 font-bold text-navy">Drive it on 1st Street</p><p class="mt-1 text-muted">Test-drive the ones you like at the dealership, open {DEALER.salesHours[0].days.toLowerCase()} until 8pm.</p></li>
-      </ol>
     </section>
 
     <div class="mt-12 grid gap-6 md:grid-cols-2">
@@ -109,7 +132,7 @@ const faq = [
       </section>
       <section class="card p-5" aria-labelledby="fin-h">
         <h2 id="fin-h" class="text-xl font-extrabold">Financing</h2>
-        <p class="mt-2">Work out a monthly payment before you call, then pre-qualify on the dealer's secure finance application when you're ready.</p>
+        <p class="mt-2">Every car page shows an example payment with its APR, term and down payment. Work out your own, then pre-qualify on the dealer's secure application when you're ready.</p>
         <div class="mt-4 flex flex-wrap gap-3">
           <a class="btn btn-navy" href="/car-payment-calculator">Payment calculator</a>
           <a class="btn btn-ghost" href="/bad-credit-car-loans-simi-valley">Credit not perfect?</a>
@@ -117,15 +140,19 @@ const faq = [
       </section>
     </div>
 
-    <section class="mt-12" aria-labelledby="rev-h">
-      <h2 id="rev-h" class="text-2xl font-extrabold">Reviews</h2>
-      {RATING ? (
-        <p class="mt-2">{RATING.rating} out of 5 from {RATING.count} reviews on <a href={RATING.url}>{RATING.source}</a> (as of {RATING.asOf}).</p>
-      ) : (
-        <p class="mt-2">Read what buyers say about {DEALER.name} where the reviews are posted, not a hand-picked quote here:
-          {DEALER.reviewProfiles.map((p, i) => <>{i ? ', ' : ' '}<a href={p.url} rel="noopener">{p.name}</a></>)}. More on the <a href="/reviews">reviews page</a>.</p>
-      )}
-    </section>
+    <div class="mt-12 grid gap-8 lg:grid-cols-2">
+      <div>
+        <DealerCard heading="Visit the lot" />
+        <section class="mt-6" aria-labelledby="near-h">
+          <h2 id="near-h" class="text-xl font-extrabold">Used cars near Simi Valley</h2>
+          <ul class="mt-2 space-y-1">
+            {TOWNS.map((t) => <li><a href={`/near/${t.slug}`}>Used cars for {t.name} buyers</a> <span class="text-sm text-muted">({minutes(t.name)} min drive)</span></li>)}
+            <li><a href="/serving-ventura-county">All of Ventura County and the west Valley</a></li>
+          </ul>
+        </section>
+      </div>
+      <Brief heading="Tell us what you want" />
+    </div>
 
     <section class="mt-12" aria-labelledby="guides-h">
       <h2 id="guides-h" class="text-2xl font-extrabold">Buying guides</h2>
@@ -135,7 +162,5 @@ const faq = [
     </section>
 
     <Faq items={faq} />
-
-    <div class="mt-12"><DealerCard /></div>
   </div>
 </Base>

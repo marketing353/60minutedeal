@@ -1,16 +1,18 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Brief from '../../components/Brief.astro';
-import InventoryGrid from '../../components/InventoryGrid.astro';
-import PaymentTable from '../../components/PaymentTable.astro';
-import Faq from '../../components/Faq.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Sources from '../../components/Sources.astro';
-import { liveModels, stockFor, priceRange, title as vTitle, asOf, withUtm } from '../../lib/inventory';
-import { MODEL_CONTENT } from '../../data/model-content';
-import { DEALER } from '../../config/site';
-import { usd, num } from '../../lib/format';
-import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../../lib/schema';
+import Base from '../../../layouts/Base.astro';
+import Brief from '../../../components/Brief.astro';
+import InventoryGrid from '../../../components/InventoryGrid.astro';
+import PaymentTable from '../../../components/PaymentTable.astro';
+import Faq from '../../../components/Faq.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Sources from '../../../components/Sources.astro';
+import { liveModels, stockFor, priceRange, title as vTitle, asOf, isIndexable } from '../../../lib/inventory';
+import { INDEX_FLOOR } from '../../../data/catalog.mjs';
+import { REVIEWER } from '../../../config/site';
+import { MODEL_CONTENT } from '../../../data/model-content';
+import { DEALER } from '../../../config/site';
+import { usd, num } from '../../../lib/format';
+import { breadcrumbSchema, faqSchema, vehicleListSchema } from '../../../lib/schema';
 
 export function getStaticPaths() {
   return liveModels().map((m) => ({ params: { model: m.slug }, props: { m } }));
@@ -36,12 +38,15 @@ const fill = (s: string) => s
   .replaceAll('{first}', list[0] ? vTitle(list[0]) : '')
   .replaceAll('{miles}', list[0] ? num(list[0].miles) : '');
 const guide = c.guide;
+const yearPages = Object.entries(list.reduce<Record<number, number>>((a, v) => { a[v.year] = (a[v.year] || 0) + 1; return a; }, {}))
+  .filter(([, k]) => k >= INDEX_FLOOR.year).sort((a, b) => Number(b[0]) - Number(a[0]));
 ---
 <Base
   title={t}
   description={n ? fill(c.description) : `No used ${m.label} on the lot right now in Simi Valley. Get notified when one arrives, and read which years and trims to look for.`}
   path={path}
   hasBrief
+  noindex={!isIndexable(n, 'model')}
   schema={[breadcrumbSchema(crumbs), faqSchema(c.faq), ...(n ? [vehicleListSchema(list, `Used ${m.label} in stock`)] : [])]}
 >
   <Breadcrumbs items={crumbs} />
@@ -113,8 +118,14 @@ const guide = c.guide;
     {guide && <p class="mt-6">Deeper dive: <a href={`/guides/${guide.slug}`}>{guide.label}</a>.</p>}
 
     <Faq items={c.faq} heading={`Used ${c.shortName} FAQ`} />
-    <div class="mt-12"><Brief heading={n ? `Get my price on a used ${c.shortName}` : `Get notified when a used ${c.shortName} arrives`} interest={m.label} body={c.body} /></div>
-    <p class="mt-6 text-sm" data-shared>Prices from the {DEALER.name} inventory on {asOf()}. <a href={withUtm(DEALER.searchUsedUrl, `used-${m.slug}`)} rel="noopener" data-track="vdp_click">Browse live inventory</a>.</p>
+    <div class="mt-12"><Brief heading={n ? `Check availability on a used ${c.shortName}` : `Get notified when a used ${c.shortName} arrives`} interest={m.label} body={c.body} /></div>
+    {yearPages.length > 0 && <p class="mt-6">By model year: {yearPages.map(([y, k], i) => <>{i ? ' · ' : ''}<a href={`${path}/${y}`}>{y} ({k} in stock)</a></>)}</p>}
+    <p class="mt-6" data-shared>Buying from nearby? Drive times and directions: <a href="/near/thousand-oaks">Thousand Oaks</a> · <a href="/near/moorpark">Moorpark</a> · <a href="/near/camarillo">Camarillo</a> · <a href="/near/porter-ranch">Porter Ranch</a>.</p>
+    {REVIEWER && (
+      <aside class="card mt-8 max-w-3xl p-4 text-sm" data-shared aria-label="Who checked this page">
+        <p><strong>Checked by {REVIEWER.name}</strong>, {REVIEWER.role} at {DEALER.name} ({REVIEWER.yearsAtStore} years at the store).</p>
+      </aside>
+    )}
     <Sources items={c.sources} />
   </article>
 </Base>

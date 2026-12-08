@@ -12,3 +12,5 @@ node_modules/
 .astro/
 dist/
 public/stock-history.json
+public/photos/
+public/vehicle-history.json

@@ -35,6 +35,44 @@ export const MODELS = [
 // Budget bands. A band is built only if the feed has stock at or under it.
 export const BUDGETS = [15000, 20000, 25000, 30000];
 
-export const HISTORY_WINDOW_DAYS = 30;
+// A model or budget page with no stock is kept (noindex, with a notify-me form)
+// for this many days after the last car sold, then 301s to its make hub.
+export const HISTORY_WINDOW_DAYS = 60;
 
 export const modelFor = (v) => MODELS.find((m) => m.match(v)) || null;
+
+// ---------------------------------------------------------------------------
+// Vehicle detail pages: /cars/{year}-{make}-{model}-{trim}-{last 8 of VIN}
+export const slugify = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[®™]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+export function vehicleSlug(v) {
+  const model = String(v.model || '').replace(new RegExp(`^${v.make}\\s+`, 'i'), ''); // "Mazda CX-5" -> "CX-5"
+  return slugify([v.year, v.make, model, v.trim, String(v.vin || '').slice(-8)].filter(Boolean).join(' '));
+}
+
+// A sold car's page stays up this long (saying Sold, no offer), then 301s.
+export const SOLD_PAGE_DAYS = 30;
+// Model/make pages with no stock this long 301 to their make hub (brief §4).
+export const EMPTY_PAGE_DAYS = 60;
+// Indexing floors (brief §4): below these a page stays live but is noindex.
+export const INDEX_FLOOR = { model: 3, make: 3, budget: 5, body: 3, year: 3 };
+
+// Make hubs: /used/{slug}. "other" collects every non-CDJR make.
+export const CDJR = ['Jeep', 'Ram', 'Dodge', 'Chrysler'];
+export const MAKES = [
+  { slug: 'jeep', label: 'Jeep', match: (v) => v.make === 'Jeep' || (v.make === 'Wagoneer') },
+  { slug: 'ram', label: 'Ram', match: (v) => v.make === 'Ram' },
+  { slug: 'dodge', label: 'Dodge', match: (v) => v.make === 'Dodge' },
+  { slug: 'chrysler', label: 'Chrysler', match: (v) => v.make === 'Chrysler' },
+  { slug: 'other', label: 'Other makes', match: (v) => !CDJR.includes(v.make) && v.make !== 'Wagoneer' },
+];
+export const makeFor = (v) => MAKES.find((m) => m.match(v));
+
+// Body-type hubs. Matching uses the dealer feed's body / fuel fields.
+export const BODIES = [
+  { slug: 'used-trucks', label: 'Used Trucks', short: 'trucks', match: (v) => /truck|pickup/i.test(v.body) },
+  { slug: 'used-suvs', label: 'Used SUVs', short: 'SUVs', match: (v) => /suv|sport utility/i.test(v.body + ' ' + v.bodyStyle) },
+  { slug: 'used-minivans', label: 'Used Minivans', short: 'minivans', match: (v) => /^van$|minivan|passenger van/i.test(v.body + ' ' + v.bodyStyle) },
+  { slug: 'used-hybrids-phevs', label: 'Used Hybrids, Plug-in Hybrids & EVs', short: 'hybrids, plug-ins and EVs', match: (v) => /hybrid|electric/i.test(v.fuel) },
+];

@@ -18,11 +18,14 @@ import { mkdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'node-html-parser';
-import { MODELS, BUDGETS, HISTORY_WINDOW_DAYS, modelFor } from '../src/data/catalog.mjs';
+import { MODELS, BUDGETS, HISTORY_WINDOW_DAYS, modelFor, vehicleSlug, INDEX_FLOOR } from '../src/data/catalog.mjs';
+import { loadVehicleHistory, applySync, offSale, savePhotos, decodeVins, fetchRecalls, fetchComplaints, recallKey, alert } from './lib/enrich.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const CACHE = path.join(ROOT, '.cache', 'inventory.json');
 const HISTORY_OUT = path.join(ROOT, 'public', 'stock-history.json');
+const VHIST_OUT = path.join(ROOT, 'public', 'vehicle-history.json');
+const PUBLIC = path.join(ROOT, 'public');
 
 const DEALER_ORIGIN = process.env.DEALER_SITE_ORIGIN || 'https://www.simivalleychryslerdodgejeepram.com';
 const SITE_URL = process.env.SITE_URL || 'https://usedcarssimivalley.com';
@@ -106,6 +109,25 @@ export function parseVdp(html, url) {
   const pm = footer.match(/(?<!Net )Price includes \$.*?(?:subject to prior sale\.|tire fee\.)/);
   const priceDisclaimer = pm ? pm[0].trim() : '';
 
+  // The dealer's price build-up (base64 "Selling Price:23667.0;calc_INTERNET PRICE:23839.0;..."),
+  // used for the price parity check: advertised price = selling price + doc + EVR + smog.
+  const priceLib = {};
+  try {
+    for (const part of Buffer.from(a('pricelib'), 'base64').toString('utf8').split(';')) {
+      const [k, val] = part.split(':');
+      if (k && val !== undefined) priceLib[k.trim().replace(/^(calc_|reff_)/, '')] = Number(val);
+    }
+  } catch { /* no price data */ }
+  const highlights = root.querySelectorAll('.bottom-block__item--highlights li')
+    .map((li) => li.text.replace(/\s+/g, ' ').trim()).filter((t) => t && t.length < 60).slice(0, 16);
+  const carfaxUrl = root.querySelector('a[data-loc="carfax"]')?.getAttribute('href') || '';
+  const fullDesc = description.split(/DISCLAIMER:/i)[0];
+  const carfax = {
+    url: /^https:\/\/www\.carfax\.com\//.test(carfaxUrl) ? carfaxUrl : '',
+    oneOwner: /CARFAX One-Owner/i.test(fullDesc),
+    clean: /Clean CARFAX/i.test(fullDesc),
+  };
+
   const photoNums = new Set();
   const re = new RegExp(`/inventoryphotos/(\\d+)/${vin.toLowerCase()}/ip/(\\d+)\\.jpg`, 'g');
   let photoDealer = '';
@@ -141,7 +163,23 @@ export function parseVdp(html, url) {
     photos,
     disclaimer,
     priceDisclaimer,
+    priceLib,
+    highlights,
+    carfax,
   };
+}
+
+// Price parity (brief §6.5): the price we advertise must equal the dealer's own
+// build-up of its internet price for the same VIN. A mismatch is a legal
+// problem (Vehicle Code 11713.1), so the car is withheld and a person is told.
+export function parityProblem(v) {
+  const L = v.priceLib || {};
+  if (!L['INTERNET PRICE']) return null; // nothing to compare against
+  const expected = L['INTERNET PRICE'];
+  const sum = (L['Selling Price'] || 0) + (L['Dealer Doc Fee'] || 0) + (L['EVR_fee'] || 0) + (L['Smog Check'] || 0);
+  if (Math.abs(expected - v.price) > 1) return `${v.vin} (stock ${v.stock}): advertised $${v.price} but the dealer's internet price is $${expected}`;
+  if (L['Selling Price'] && Math.abs(sum - expected) > 1) return `${v.vin} (stock ${v.stock}): internet price $${expected} is not selling price + doc + EVR + smog ($${sum})`;
+  return null;
 }
 
 async function pool(items, n, fn) {
@@ -202,9 +240,8 @@ async function main() {
   if (process.env.INVENTORY_FIXTURE) {
     if (IS_PROD) fail('INVENTORY_FIXTURE is test data and is refused on a production build.');
     const data = JSON.parse(await readFile(path.resolve(ROOT, process.env.INVENTORY_FIXTURE), 'utf8'));
-    await writeFile(CACHE, JSON.stringify(data, null, 2));
-    await updateHistory(data.vehicles);
     log(`using fixture ${process.env.INVENTORY_FIXTURE} (${data.vehicles.length} vehicles)`);
+    await finish(data, { fixture: true });
     return;
   }
 
@@ -226,18 +263,74 @@ async function main() {
   // A price must never appear without the dealer's pricing disclaimer.
   if (!dealerDisclaimer(vehicles, 'priceDisclaimer')) fail('could not read the dealer\'s price disclaimer ("Price includes ...") from its vehicle pages');
 
+  // Price parity: withhold any car whose advertised price doesn't reconcile.
+  const parity = vehicles.map(parityProblem).filter(Boolean);
+  const priced = vehicles.filter((v) => !parityProblem(v));
+  if (parity.length) await alert(`${parity.length} vehicle price(s) failed the parity check and were withheld`, parity);
+  if (priced.length < 5) fail(`only ${priced.length} vehicles passed the price parity check`);
+
   const data = {
     fetchedAt: new Date().toISOString(),
     source: `${DEALER_ORIGIN}/searchused.aspx`,
     disclaimer: dealerDisclaimer(vehicles),
     priceDisclaimer: dealerDisclaimer(vehicles, 'priceDisclaimer'),
-    vehicles: vehicles.sort((a, b) => a.price - b.price),
+    parityWithheld: parity,
+    vehicles: priced.sort((a, b) => a.price - b.price),
   };
+  log(`${priced.length} advertisable (${dropped} skipped: not in stock, in transit, or unpriced; ${parity.length} withheld on price parity)`);
+  await finish(data, {});
+}
+
+// Shared by live and fixture builds: history, enrichment, photos, output files.
+async function finish(data, { fixture }) {
+  const vehicles = data.vehicles;
+  for (const v of vehicles) v.slug = vehicleSlug(v);
+
+  // Vehicle history + sold rules. A fixture build never touches the live history's
+  // sold state beyond this run (nothing is deployed from it in production).
+  const vh = fixture ? { updated: '', syncs: 0, vehicles: {}, decode: {}, recalls: {} } : await loadVehicleHistory(SITE_URL);
+  const { history, problems } = applySync(vh, vehicles);
+  if (problems.length) {
+    await alert('Inventory feed looks broken', problems);
+    if (IS_PROD) fail(problems.join(' '));
+  }
+
+  // Enrichment. Failures here never block a build: the pages say what is unknown.
+  history.decode = history.decode || {};
+  history.recalls = history.recalls || {};
+  await decodeVins(vehicles, history.decode);
+  const { showing, expired } = offSale(history);
+  const offSaleVehicles = showing.map((e) => ({ ...e.snap, slug: e.slug, status: e.status, goneOn: e.goneOn, prices: e.prices }));
+  await decodeVins(offSaleVehicles, history.decode);
+  await fetchRecalls([...vehicles, ...offSaleVehicles], history.recalls);
+  const ph = await savePhotos(vehicles, PUBLIC);
+  log(`photos: ${ph.ok} copied to /photos, ${ph.failed} left on the dealer CDN`);
+
+  // Model-year pages (>= 3 of one model and year): NHTSA complaint counts.
+  const groups = {};
+  for (const v of vehicles) {
+    const m = modelFor(v);
+    if (m) (groups[`${m.slug}|${v.year}`] ||= []).push(v);
+  }
+  const yearKeys = Object.entries(groups).filter(([, l]) => l.length >= INDEX_FLOOR.year).map(([, l]) => recallKey(l[0]));
+  const complaints = await fetchComplaints([...new Set(yearKeys)]);
+
+  for (const v of vehicles) {
+    const e = history.vehicles[v.vin];
+    v.firstSeen = e.first; v.changed = e.changed; v.prices = e.prices;
+  }
+  data.recalls = Object.fromEntries([...vehicles, ...offSaleVehicles].map((v) => [v.recallKey, history.recalls[v.recallKey]]).filter(([, r]) => r));
+  data.complaints = complaints;
+  data.offSale = offSaleVehicles;
+  data.expired = expired.map((e) => ({ slug: e.slug, snap: e.snap }));
+  data.fixture = !!fixture;
+
   await writeFile(CACHE, JSON.stringify(data, null, 2));
+  await writeFile(VHIST_OUT, JSON.stringify(history) + '\n');
   const hist = await updateHistory(vehicles);
   const byModel = MODELS.map((m) => `${m.slug}:${vehicles.filter(m.match).length}`).join(' ');
-  log(`${vehicles.length} advertisable (${dropped} skipped: not in stock, in transit, or unpriced)`);
   log(`by model ${byModel}`);
+  log(`off sale (page still up): ${offSaleVehicles.length}; redirected: ${expired.length}; year pages: ${yearKeys.length}`);
   log(`history models ${Object.keys(hist.models).length}, budgets ${Object.keys(hist.budgets).join(',')}`);
 }
 
