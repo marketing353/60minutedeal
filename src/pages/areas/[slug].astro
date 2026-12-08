@@ -1,0 +1,103 @@
+---
+// One page per town, copied from moesbarbershop.ca/areas/[town]: town-first H1, drive
+// distance, directions, town-specific intro, popular models, nearby communities,
+// hours, FAQ, and AutoDealer + Breadcrumb + FAQPage schema with areaServed = the town.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import Brief from '../../components/Brief.astro';
+import DealerCard from '../../components/DealerCard.astro';
+import { AREAS, HOME_TOWN, type Area } from '../../data/areas';
+import { TAX_RATES } from '../../data/tax-rates';
+import { DEALER, RATING } from '../../config/site';
+import { abs, breadcrumbSchema, dealerSchema, faqSchema } from '../../lib/schema';
+import { liveModels } from '../../lib/inventory';
+import { to12h } from '../../lib/format';
+
+export function getStaticPaths() {
+  return AREAS.map((area) => ({ params: { slug: area.slug }, props: { area } }));
+}
+
+const { area } = Astro.props as { area: Area };
+const home = area.slug === HOME_TOWN;
+const path = `/areas/${area.slug}`;
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Areas we serve', path: '/areas' }, { name: area.town, path }];
+const dest = encodeURIComponent(`${DEALER.name}, ${DEALER.street}, ${DEALER.city}, ${DEALER.region} ${DEALER.postal}`);
+const directions = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${area.town}, CA`)}&destination=${dest}`;
+const models = liveModels().slice(0, 8);
+const others = AREAS.filter((a) => a.slug !== area.slug && a.county === area.county).slice(0, 6);
+const tax = TAX_RATES.find((t) => t.slug === area.slug);
+
+const faq = [
+  area.faq,
+  ...(tax ? [{ q: `What is the car sales tax in ${area.town}?`, a: `${tax.rate}% if you register it in ${tax.label} (CDTFA, ${tax.asOf}). The <a href="/blog/ventura-county-car-sales-tax">tax chart</a> explains why.` }] : []),
+  ...(home ? [{ q: 'What are the used-car sales hours in Simi Valley?', a: DEALER.salesHours.map((h) => `${h.days} ${to12h(h.opens)}–${to12h(h.closes)}`).join('; ') + '.' }] : []),
+];
+
+const base = dealerSchema() as Record<string, unknown>;
+const localSchema = {
+  ...base,
+  '@id': `${abs(path)}#dealer`,
+  name: `${DEALER.name}: used cars for ${area.town}`,
+  url: abs(path),
+  description: area.intro[0],
+  hasMap: DEALER.mapUrl,
+  areaServed: { '@type': 'City', name: `${area.town}, CA` },
+};
+const title = home
+  ? 'Used Cars in Simi Valley, CA: Jeep, Ram, Dodge & Chrysler Lot on 1st Street'
+  : `Used Cars Near ${area.town}, CA: ${area.minutes} Minutes to Simi Valley`;
+const description = home
+  ? `Used cars in Simi Valley at ${DEALER.street}, off the 118: Jeep, Ram, Dodge and Chrysler plus trade-ins of every make. Hours, directions and how to get real prices fast.`
+  : `Used cars near ${area.town}, CA: the Simi Valley Chrysler Dodge Jeep Ram used lot is ${area.miles} miles away (${area.minutes} min) via ${area.route}. Directions, hours and prices.`;
+---
+<Base title={title} description={description} path={path} hasBrief schema={[localSchema, breadcrumbSchema(crumbs), faqSchema(faq)]}>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <p class="mt-3 text-sm font-semibold uppercase tracking-wide text-muted">Serving {area.town}, {area.county} County</p>
+    <h1 class="mt-1 max-w-4xl text-3xl font-extrabold sm:text-4xl">{home ? 'Used Cars in Simi Valley, CA' : `Used Cars Near ${area.town}, CA`}</h1>
+    <p class="mt-3 max-w-3xl text-lg">
+      {home ? `${DEALER.street}, ${area.route}.` : `${area.miles} miles, about ${area.minutes} minutes without traffic, ${area.route}.`}
+    </p>
+    {RATING && <p class="mt-1 text-muted" data-shared>Rated {RATING.rating} out of 5 from {RATING.count.toLocaleString('en-US')} reviews on <a href={RATING.url} rel="noopener">{RATING.source}</a>.</p>}
+    <p class="mt-4 flex flex-wrap gap-3" data-shared>
+      <a class="btn btn-amber" href="#brief">Get prices without the drive</a>
+      <a class="btn btn-ghost" href={directions} rel="noopener" data-track="directions_click">Directions from {area.town}</a>
+    </p>
+
+    <div class="prose-site mt-8">
+      {area.intro.map((p) => <p>{p}</p>)}
+    </div>
+
+    {models.length > 0 && (
+      <section class="mt-8" data-shared aria-labelledby="models-h">
+        <h2 id="models-h" class="text-2xl font-extrabold">Used models on the lot now</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {models.map((m) => <li><a class="chip no-underline" href={`/used/${m.slug}`}>Used {m.label}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="mt-8" aria-labelledby="near-h">
+      <h2 id="near-h" class="text-2xl font-extrabold">Also near {area.town}</h2>
+      <p class="mt-2 max-w-3xl">{area.nearby.join(' · ')}</p>
+    </section>
+
+    <div class="mt-10 grid gap-8 lg:grid-cols-2">
+      <DealerCard />
+      <Brief heading={home ? 'Tell us what you want' : `Send a brief from ${area.town}`} />
+    </div>
+
+    <Faq items={faq} heading={home ? 'Simi Valley buyers ask' : `${area.town} buyers ask`} />
+
+    {others.length > 0 && (
+      <nav class="mt-10" aria-label="Other towns" data-shared>
+        <h2 class="text-lg font-bold">Other {area.county} County towns we serve</h2>
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          {others.map((o) => <li><a href={`/areas/${o.slug}`}>{o.town}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    <p class="sources mt-8" data-shared>Drive times: OSRM routing on OpenStreetMap data, free-flow with no traffic, from the town centre to {DEALER.street}. Rush hour on the 101, 118 and 23 adds time.</p>
+  </article>
+</Base>

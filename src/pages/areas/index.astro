@@ -1,0 +1,38 @@
+---
+// Areas hub, as moesbarbershop.ca/areas: every town we have a page for, with its
+// drive time. Replaces the single /serving-ventura-county page (301 in astro.config).
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DealerCard from '../../components/DealerCard.astro';
+import { AREAS } from '../../data/areas';
+import { DEALER } from '../../config/site';
+import { breadcrumbSchema, dealerSchema } from '../../lib/schema';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Areas we serve', path: '/areas' }];
+const byCounty = (c: 'Ventura' | 'Los Angeles') => AREAS.filter((a) => a.county === c).sort((a, b) => a.minutes - b.minutes);
+---
+<Base
+  title="Used Cars Near You: Ventura County & West Valley Towns We Serve"
+  description="Used cars for Simi Valley, Moorpark, Thousand Oaks, Camarillo, Oxnard, Ventura, Chatsworth, Porter Ranch, Santa Clarita and more, with the drive time from each town."
+  path="/areas"
+  schema={[breadcrumbSchema(crumbs), dealerSchema()]}
+>
+  <Breadcrumbs items={crumbs} />
+  <div class="wrap">
+    <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Areas we serve</h1>
+    <p class="mt-4 max-w-3xl text-lg">The used lot at {DEALER.street}, Simi Valley sits on the 118 between Ventura County and the San Fernando Valley. Pick your town for the route, drive time and what to bring.</p>
+    {(['Ventura', 'Los Angeles'] as const).map((c) => (
+      <section class="mt-8" aria-labelledby={`c-${c}`}>
+        <h2 id={`c-${c}`} class="text-2xl font-extrabold">{c} County</h2>
+        <div class="tbl-wrap max-w-3xl">
+          <table class="tbl">
+            <thead><tr><th>Town</th><th>Miles</th><th>Minutes (no traffic)</th><th>Main route</th></tr></thead>
+            <tbody>{byCounty(c).map((a) => <tr><td><a href={`/areas/${a.slug}`}>{a.town}</a></td><td>{a.miles}</td><td>{a.minutes}</td><td>{a.route}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+    <p class="sources max-w-3xl">Drive times: OSRM routing on OpenStreetMap data, free-flow with no traffic, from each town centre to {DEALER.street}.</p>
+    <div class="mt-10 max-w-xl"><DealerCard /></div>
+  </div>
+</Base>

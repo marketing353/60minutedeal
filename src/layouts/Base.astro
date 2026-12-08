@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StickyBar from '../components/StickyBar.astro';
-import { SITE } from '../config/site';
+import { SITE, DEALER } from '../config/site';
 import { abs } from '../lib/schema';
 
 interface Props {
@@ -15,8 +15,15 @@ interface Props {
   alternates?: { en: string; es: string };
   schema?: object[];
   hasBrief?: boolean;
+  /** "article" on blog posts: adds the article:* Open Graph tags, as on moesbarbershop.ca. */
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  tags?: string[];
 }
-const { title, description, path, lang = 'en', noindex = false, alternates, schema = [], hasBrief = false } = Astro.props;
+const { title, description, path, lang = 'en', noindex = false, alternates, schema = [], hasBrief = false,
+  type = 'website', publishedTime, modifiedTime, tags = [] } = Astro.props;
+const ogImage = `${SITE.url}/android-chrome-512x512.png`;
 const canonical = abs(path);
 ---
 <!doctype html>
@@ -43,13 +50,25 @@ const canonical = abs(path);
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content={SITE.themeColor} />
-  <meta property="og:type" content="website" />
+  <meta name="geo.region" content="US-CA" />
+  <meta name="geo.placename" content="Simi Valley, California" />
+  <meta name="geo.position" content={`${DEALER.geo.lat};${DEALER.geo.lng}`} />
+  <meta name="ICBM" content={`${DEALER.geo.lat}, ${DEALER.geo.lng}`} />
+  <meta property="og:type" content={type} />
   <meta property="og:site_name" content={SITE.brand} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={`${SITE.url}/android-chrome-512x512.png`} />
+  <meta property="og:image" content={ogImage} />
   <meta property="og:locale" content={lang === 'es' ? 'es_US' : 'en_US'} />
+  {type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
+  {type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+  {type === 'article' && tags.map((t) => <meta property="article:tag" content={t} />)}
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  <link rel="alternate" type="application/rss+xml" title={`${SITE.brand} blog`} href="/rss.xml" />
   <link rel="preconnect" href="https://www.simivalleychryslerdodgejeepram.com" crossorigin />
   {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   <script is:inline>

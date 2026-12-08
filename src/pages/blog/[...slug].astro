@@ -1,0 +1,131 @@
+---
+// Blog post: a straight copy of the moesbarbershop.ca post template, which is where
+// that site earns ~95% of its Google impressions. Same order: breadcrumb, date and
+// byline, H1, lead, body, FAQs (FAQPage schema), call to action, "Keep reading"
+// (posts sharing the most tags), back link. Plus sources, as every page here has.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import Brief from '../../components/Brief.astro';
+import Sources from '../../components/Sources.astro';
+import { SITE, DEALER } from '../../config/site';
+import { abs, breadcrumbSchema, faqSchema } from '../../lib/schema';
+import { liveModels } from '../../lib/inventory';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => {
+    const shared = (p: typeof post) => p.data.tags.filter((t) => post.data.tags.includes(t)).length;
+    const related = posts
+      .filter((p) => p.id !== post.id)
+      .sort((a, b) => shared(b) - shared(a) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+      .slice(0, 3);
+    return { params: { slug: post.id }, props: { post, related } };
+  });
+}
+
+const { post, related } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const path = `/blog/${post.id}`;
+const url = abs(path);
+const published = d.pubDate.toISOString();
+const modified = (d.updatedDate ?? d.pubDate).toISOString();
+const fmt = (x: Date) => x.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const live = liveModels();
+const shop = d.models
+  .map((s) => live.find((m) => m.slug === s))
+  .filter(Boolean)
+  .map((m) => ({ href: `/used/${m!.slug}`, label: `Used ${m!.label} in stock` }));
+const interest = live.find((m) => m.slug === d.models[0])?.label ?? '';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: d.title, path }];
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': url,
+  headline: d.title,
+  description: d.description,
+  datePublished: published,
+  dateModified: modified,
+  author: { '@type': 'Organization', name: d.author, url: SITE.url },
+  publisher: {
+    '@type': 'Organization',
+    '@id': `${SITE.url}/#publisher`,
+    name: SITE.brand,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/android-chrome-512x512.png` },
+  },
+  image: `${SITE.url}/android-chrome-512x512.png`,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  keywords: d.tags.join(', '),
+  ...(d.sources.length ? { citation: d.sources.map((s) => s.url) } : {}),
+};
+---
+<Base
+  title={d.title}
+  description={d.description}
+  path={path}
+  type="article"
+  publishedTime={published}
+  modifiedTime={modified}
+  tags={d.tags}
+  hasBrief
+  schema={[articleSchema, breadcrumbSchema(crumbs), ...(d.faqs.length ? [faqSchema(d.faqs)] : [])]}
+>
+  <Breadcrumbs items={crumbs} />
+  <article class="wrap">
+    <header class="max-w-3xl">
+      <p class="mt-3 text-sm text-muted">
+        <time datetime={published}>{fmt(d.pubDate)}</time>
+        {d.updatedDate && <> · Updated <time datetime={modified}>{fmt(d.updatedDate)}</time></>}
+        · By {d.author}
+      </p>
+      <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">{d.title}</h1>
+      <p class="mt-4 text-lg text-muted">{d.description}</p>
+    </header>
+
+    <div class="prose-site mt-6 border-t border-line pt-6">
+      <Content />
+    </div>
+
+    {shop.length > 0 && (
+      <aside class="card mt-10 max-w-3xl p-5">
+        <h2 class="text-lg font-bold">Shop it in Simi Valley</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5">{shop.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </aside>
+    )}
+
+    {d.faqs.length > 0 && <Faq items={d.faqs} heading="Frequently asked questions" />}
+
+    <section class="card mt-12 max-w-3xl bg-navy p-6 text-center text-white" data-shared>
+      <h2 class="text-xl font-extrabold">Looking for a used car near Simi Valley?</h2>
+      <p class="mt-1 text-white/85">{DEALER.name}, {DEALER.street}, {DEALER.city}. Tell us what you want and get real prices from the lot.</p>
+      <p class="mt-4 flex flex-wrap justify-center gap-3">
+        <a class="btn btn-amber" href="#brief">Send the 60-second brief</a>
+        <a class="btn btn-ghost" href={`tel:${DEALER.salesPhoneE164}`} data-track="call_click">Call {DEALER.salesPhone}</a>
+      </p>
+    </section>
+
+    <div class="mt-12"><Brief interest={interest} /></div>
+
+    {related.length > 0 && (
+      <nav class="mt-12 max-w-3xl" aria-label="More articles">
+        <h2 class="text-2xl font-extrabold">Keep reading</h2>
+        <ul class="mt-4 grid gap-3">
+          {related.map((r) => (
+            <li class="card p-4">
+              <a class="font-bold" href={`/blog/${r.id}`}>{r.data.title}</a>
+              <p class="mt-1 text-sm text-muted">{r.data.excerpt}</p>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    {d.sources.length > 0 && <Sources items={d.sources} checked={fmt(d.updatedDate ?? d.pubDate)} />}
+
+    <p class="mt-8"><a class="font-semibold" href="/blog">← Back to all articles</a></p>
+  </article>
+</Base>

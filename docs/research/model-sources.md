@@ -200,7 +200,9 @@
 
 **f) Towing**
 - **2025 maximum: 11,600 lb.** This is a 4x2 Quad Cab Tradesman with the 6'4" box, 3.0 Hurricane standard output and 3.92 axle. Source: Ram's official 2025 towing chart. https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2025_Ram_1500_Towingo641sfdhdb3h854lbudqh2hi23.pdf
-- **2026 with the HEMI:** 11,470 lb. https://www.motor1.com/news/761717/2026-ram-1500-v8-hemi-returns/
+- **2026 with the HEMI:** 11,320 lb on Ram's own 2026 payload/towing sheet (26MY Ram 1500 PayTow 2.3, read 2026-12-08). Motor1's early 11,470 lb figure is superseded. https://www.motor1.com/news/761717/2026-ram-1500-v8-hemi-returns/
+- **2019–2024 with the 5.7 HEMI and 3.92 axle:** up to 12,750 lb (Stellantis 2019 and 2020 towing charts). This, not 2025, is the highest Ram 1500 rating.
+- **2025 3.6 V6:** still listed on Ram's 2025 towing chart for some trims.
 
 ## 6. Chrysler Pacifica / Pacifica Hybrid
 **a) Generation**
