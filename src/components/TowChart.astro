@@ -1,0 +1,27 @@
+---
+// Towing-capacity chart for the "<model> towing capacity" guides: one row per
+// model year, one column per engine or body, values in lb (null = not offered,
+// undefined = not verified). Each guide passes its own columns and caption.
+import { num } from '../lib/format';
+
+export interface TowRow { year: string; sub?: string; values: (number | null | undefined)[]; note?: string }
+interface Props { caption: string; columns: string[]; rows: TowRow[]; noteHeading?: string }
+const { caption, columns, rows, noteHeading = 'Best configuration' } = Astro.props;
+const hasNotes = rows.some((r) => r.note);
+const cell = (v: number | null | undefined) => (v === null ? '—' : v === undefined ? 'n/a' : `${num(v)} lb`);
+---
+<div class="tbl-wrap">
+  <table class="tbl" data-tow-chart>
+    <caption class="mb-2 text-left text-sm text-muted">{caption} "—" = not offered that year; "n/a" = no figure from the manufacturer found.</caption>
+    <thead><tr><th scope="col">Model year</th>{columns.map((c) => <th scope="col">{c}</th>)}{hasNotes && <th scope="col">{noteHeading}</th>}</tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">{r.year}{r.sub && <span class="block text-xs font-normal text-muted">{r.sub}</span>}</th>
+          {r.values.map((v, i) => <td>{i === 0 && typeof v === 'number' ? <strong>{cell(v)}</strong> : cell(v)}</td>)}
+          {hasNotes && <td>{r.note || ''}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
