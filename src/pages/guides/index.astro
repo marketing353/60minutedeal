@@ -2,28 +2,24 @@
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { GUIDES } from '../../data/nav';
-import { breadcrumbSchema } from '../../lib/schema';
+import { breadcrumbSchema, abs } from '../../lib/schema';
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }];
-const blurbs: Record<string, string> = {
-  'how-to-buy-a-used-car-in-california': 'Smog rules, DMV deadlines, fees and the new 3-day cancellation right, in order.',
-  'used-car-checklist': 'A printable walk-around, test-drive and paperwork checklist.',
-  'used-jeep-wrangler-years-to-avoid': 'JK vs JL, the recalls that matter, and what to inspect.',
-  'ram-1500-best-years': 'Which generation and engine to target, and the recalls to check.',
-  'jeep-grand-cherokee-best-years': 'WK2 vs WL, the 4xe, and the shifter recall.',
-  'how-much-down-payment-for-a-used-car': 'What 0%, 10% and 20% down do to the payment and the interest.',
-  'lease-vs-buy-used': 'When a lease beats a used car, and when it doesn\'t, with the numbers.',
+const list = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': abs('/guides'), url: abs('/guides'), name: 'Used car buying guides',
+  mainEntity: { '@type': 'ItemList', numberOfItems: GUIDES.length,
+    itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/guides/${g.slug}`), name: g.title })) },
 };
 ---
-<Base title="Used Car Buying Guides for Simi Valley & Ventura County Buyers" description="Plain-English guides to buying a used car in California: DMV and smog rules, checklists, which Wrangler, Ram 1500 and Grand Cherokee years to target, down payments and leasing." path="/guides" schema={[breadcrumbSchema(crumbs)]}>
+<Base title="Used Car Buying Guides for Simi Valley & Ventura County Buyers" description="Plain-English guides to buying a used car in California: DMV and smog rules, checklists, which Wrangler, Ram 1500 and Grand Cherokee years to target, down payments and leasing." path="/guides" schema={[breadcrumbSchema(crumbs), list]}>
   <Breadcrumbs items={crumbs} />
   <div class="wrap">
     <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl">Used car buying guides</h1>
-    <p class="mt-4 max-w-3xl text-lg">Seven short guides that answer the questions buyers bring to the lot most often, each with its sources listed so you can check the details yourself.</p>
+    <p class="mt-4 max-w-3xl text-lg">{GUIDES.length} short guides that answer the questions buyers bring to the lot most often, each with its sources listed so you can check the details yourself.</p>
     <ul class="mt-8 grid gap-4 md:grid-cols-2">
       {GUIDES.map((g) => (
         <li class="card p-5">
           <a href={`/guides/${g.slug}`} class="text-lg font-bold">{g.title}</a>
-          <p class="mt-1 text-muted">{blurbs[g.slug]}</p>
+          <p class="mt-1 text-muted">{g.blurb}</p>
         </li>
       ))}
     </ul>

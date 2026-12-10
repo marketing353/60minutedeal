@@ -1,0 +1,99 @@
+---
+// A lookup guide on the clipper-guard-chart model: one exact question, the answer
+// in the title, description and first line, the full chart as an HTML table, then
+// the follow-up questions. Rates: src/data/sales-tax.ts (CDTFA, with dates).
+import Guide from '../../layouts/Guide.astro';
+import { usd } from '../../lib/format';
+import { vehicles, fmtDate } from '../../lib/inventory';
+import { VENTURA, LA_NEARBY, STATE_MIN, RATES_AS_OF, RATES_CHECKED, RATES_SOURCE, RATES_TABLE } from '../../data/sales-tax';
+
+const pct = (r: number) => `${r.toFixed(2).replace(/0$/, '')}%`;
+const tax = (price: number, r: number) => usd((price * r) / 100);
+const simi = VENTURA[0].rate;
+const oxnard = VENTURA.find((p) => p.place === 'Oxnard')!.rate;
+const la = LA_NEARBY[0].rate;
+// Median advertised price on the lot today, so the example is a real car price.
+const prices = vehicles().map((v) => v.price).sort((a, b) => a - b);
+const median = prices.length ? Math.round(prices[Math.floor(prices.length / 2)] / 500) * 500 : 25000;
+const asOf = fmtDate(RATES_AS_OF);
+const pub34 = 'https://www.cdtfa.ca.gov/formspubs/pub34.pdf';
+
+const faq = [
+  { q: 'What is the sales tax on a car in Simi Valley?', a: `${pct(simi)}, the lowest rate in California, because Simi Valley has no city district tax. On a ${usd(median)} car that is about ${tax(median, simi)}. You pay it only if the car is registered to a Simi Valley address (or another ${pct(simi)} area).` },
+  { q: 'What is the Ventura County sales tax rate?', a: `${pct(STATE_MIN)} in unincorporated Ventura County and in Simi Valley, Thousand Oaks, Moorpark, Camarillo, Fillmore and Ojai. Ventura is ${pct(7.75)}, Port Hueneme ${pct(8.75)}, and Oxnard and Santa Paula ${pct(9.25)} (CDTFA, rates effective ${asOf}).` },
+  { q: 'Do I pay sales tax where I buy the car or where I live?', a: 'Where you register it. CDTFA tells dealers to charge the rate "in effect at the California location where your customer will register or license their purchase... regardless of where the item is sold or delivered."' },
+  { q: 'Does a trade-in reduce sales tax in California?', a: 'No. California taxes the full selling price; CDTFA\'s example is a $20,000 car with a $4,000 trade-in, taxed on $20,000. The trade-in still lowers the amount you finance.' },
+  { q: 'Is the dealer doc fee taxed?', a: 'Yes. CDTFA says document preparation charges on a vehicle sale are taxable. DMV license fees, finance charges and the smog certificate fee itself are not.' },
+  { q: 'Is sales tax included in the advertised price?', a: 'No. California law lets a dealer leave taxes and government fees out of the advertised price; everything else the dealer charges has to be in it.' },
+  { q: 'I live in Porter Ranch. Which rate do I pay if I buy in Simi Valley?', a: `The Los Angeles rate, ${pct(la)}, because the car is registered to your Los Angeles address. Buying in Simi Valley does not get you the ${pct(simi)} rate.` },
+];
+const sources = [
+  { label: `CDTFA: California city and county sales and use tax rates (effective ${asOf})`, url: RATES_SOURCE },
+  { label: `CDTFA: rate table, effective ${asOf} (Excel)`, url: RATES_TABLE },
+  { label: 'CDTFA Publication 105: district taxes and vehicle sales (registration address rule)', url: 'https://www.cdtfa.ca.gov/formspubs/pub105/special-situations.htm' },
+  { label: 'CDTFA Publication 34, Motor Vehicle Dealers (October 2025): trade-ins, doc fees, license fees', url: pub34 },
+  { label: 'CDTFA: how the 7.25% statewide rate is made up', url: 'https://www.cdtfa.ca.gov/taxes-and-fees/sut-rates-description.htm' },
+  { label: 'CDTFA: use tax on vehicles bought from private parties', url: 'https://cdtfa.ca.gov/industry/vehicles-vessels-aircraft/vehicles.htm' },
+  { label: 'California Vehicle Code 11713.1 (what an advertised price may exclude)', url: 'https://california.public.law/codes/vehicle_code_section_11713.1' },
+];
+---
+<Guide
+  slug="car-sales-tax-ventura-county"
+  title={`Car Sales Tax in Ventura County by City (${RATES_AS_OF.slice(0, 4)}): Simi Valley ${pct(simi)}, Oxnard ${pct(oxnard)}`}
+  h1="Car Sales Tax in Simi Valley and Ventura County, by City"
+  description={`Car sales tax rates for every Ventura County city: ${pct(simi)} in Simi Valley, Thousand Oaks, Moorpark and Camarillo, up to ${pct(oxnard)} in Oxnard and Santa Paula, and ${pct(la)} in Los Angeles. You pay the rate where the car is registered.`}
+  answer={`The sales tax on a car bought in <strong>Simi Valley is ${pct(simi)}</strong>, California's minimum. Across Ventura County it runs from <strong>${pct(STATE_MIN)}</strong> (Simi Valley, Thousand Oaks, Moorpark, Camarillo) to <strong>${pct(oxnard)}</strong> (Oxnard, Santa Paula). You pay the rate for the address where the car is <strong>registered</strong>, not where the dealer is: a Porter Ranch buyer pays the Los Angeles rate of ${pct(la)}.`}
+  faq={faq} sources={sources} updated={RATES_CHECKED}
+  about={['Sales tax', 'Used car', 'Ventura County, California']}
+  related={[{ href: '/car-payment-calculator', label: 'Payment calculator (add the tax to the price)' }, { href: '/trade-in-value', label: 'Value my trade' }]}
+>
+  <h2>Ventura County car sales tax rates by city</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Total sales and use tax rate by registration address, effective {asOf} (CDTFA). The tax columns are the rate times the price, before fees.</caption>
+      <thead><tr><th scope="col">Where the car is registered</th><th scope="col">Rate</th><th scope="col">Tax on $20,000</th><th scope="col">Tax on $30,000</th></tr></thead>
+      <tbody>
+        {VENTURA.map((p) => <tr><th scope="row">{p.place}{p.note && <span class="block text-xs font-normal text-muted">{p.note}</span>}</th><td>{pct(p.rate)}</td><td>{tax(20000, p.rate)}</td><td>{tax(30000, p.rate)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>A city rate applies only inside city limits. If your mailing address says Oxnard or Ventura but you live in an unincorporated area, the county rate of {pct(STATE_MIN)} applies; CDTFA's address lookup settles it.</p>
+
+  <h2>Nearby Los Angeles County rates</h2>
+  <p>Los Angeles County added a half-cent tax on October 1, 2026, so most of the county is now {pct(la)}. If you live there, that is the rate on a car you buy in Simi Valley.</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">Where the car is registered</th><th scope="col">Rate</th><th scope="col">Tax on $20,000</th><th scope="col">Tax on $30,000</th></tr></thead>
+      <tbody>
+        {LA_NEARBY.map((p) => <tr><th scope="row">{p.place}</th><td>{pct(p.rate)}</td><td>{tax(20000, p.rate)}</td><td>{tax(30000, p.rate)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Why your address sets the rate, not the dealer's</h2>
+  <p>Every California sale carries the {pct(STATE_MIN)} statewide rate. Cities and counties can add district taxes on top, and for a vehicle those follow the registration address. CDTFA's instruction to dealers is to charge "the tax rate in effect at the California location where your customer will register or license their purchase. This is true regardless of where the item is sold or delivered." The dealer files the registration to your address, so the right rate is applied automatically.</p>
+  <p>That works in your favor if you live somewhere with a low rate. It also means there is no saving in driving to Simi Valley for the tax alone: a buyer from Oxnard pays {pct(oxnard)} wherever the car is bought.</p>
+
+  <h2>What the tax is charged on</h2>
+  <ul>
+    <li><strong>Taxed:</strong> the selling price of the car, the dealer's document preparation fee and any dealer-added accessories (CDTFA Publication 34).</li>
+    <li><strong>Not taxed:</strong> DMV license and registration fees paid through to the DMV, finance and interest charges, and the smog certificate fee itself.</li>
+    <li><strong>Trade-ins do not reduce it.</strong> In CDTFA's example, a $20,000 car with a $4,000 trade-in is taxed on $20,000. The trade-in still reduces what you finance.</li>
+  </ul>
+
+  <h2>Example: one car, three addresses</h2>
+  <p>A {usd(median)} car, the middle advertised price on the lot today, before government fees:</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">Registered in</th><th scope="col">Rate</th><th scope="col">Sales tax</th><th scope="col">Price + tax</th></tr></thead>
+      <tbody>
+        {[['Simi Valley', simi], ['Oxnard', oxnard], ['Los Angeles (Porter Ranch)', la]].map(([n, r]) => <tr><th scope="row">{n}</th><td>{pct(r as number)}</td><td>{tax(median, r as number)}</td><td>{usd(median * (1 + (r as number) / 100))}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Registration, the California tire fee and other government fees are added on top. The dealer's purchase worksheet shows each line before you sign. To see the monthly cost, put the price plus tax into the <a href="/car-payment-calculator">payment calculator</a>.</p>
+
+  <h2>Buying from a private seller instead</h2>
+  <p>There is no sales tax on a private sale, but the buyer owes use tax at the same rate. The DMV collects it when you transfer the registration, based on your address. The rate is the same; only who collects it changes.</p>
+  <p>Local rates change when voters add or end a district tax, as Santa Paula (April 2025) and Los Angeles County (October 2026) did. The table above was checked against CDTFA's published rates on {fmtDate(RATES_CHECKED)}; CDTFA's table for January 1, 2027 shows no change for any place listed.</p>
+</Guide>

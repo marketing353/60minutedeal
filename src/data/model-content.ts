@@ -298,7 +298,7 @@ export const MODEL_CONTENT: Record<string, ModelContent> = {
       { name: 'DT', years: '2026', notes: 'The 5.7 HEMI returns (395 hp, up to 11,470 lb towing) alongside the Hurricane.' },
     ],
     trimsHeading: 'Engines for towing and for commuting',
-    trims: 'If you tow heavy, the 2025 Hurricane holds the highest rating at 11,600 lb on a specific Quad Cab 4x2 configuration; ratings drop with cab, bed, axle and 4x4. For long highway miles, a 2019–2023 EcoDiesel (24 mpg combined, 2022 4WD) uses the least fuel. The HEMI is the familiar V8 choice in every year except 2025. Big Horn (Lone Star in Texas) is the volume mid-level trim; Laramie, Limited and Longhorn add luxury, and Rebel is the off-road model.',
+    trims: 'If you tow heavy, the highest rating Ram has published for a 1500 is 12,750 lb: a 2019–2024 truck with the 5.7 HEMI and 3.92 axle in Quad Cab 4x2 form. The 2025 Hurricane tops out at 11,600 lb. Ratings drop with cab, bed, axle and 4x4; see the <a href="/guides/ram-1500-towing-capacity-by-year">towing chart by year</a>. For long highway miles, a 2019–2023 EcoDiesel (24 mpg combined, 2022 4WD) uses the least fuel. The HEMI is the familiar V8 choice in every year except 2025. Big Horn (Lone Star in Texas) is the volume mid-level trim; Laramie, Limited and Longhorn add luxury, and Rebel is the off-road model.',
     recalls: [
       { id: '24V653000', years: '2019, 2021–2024', issue: 'ABS module software may disable electronic stability control.' },
       { id: '22V904000', years: '2019–2022', issue: 'Misaligned tailgate strikers can let the tailgate open while driving.' },
@@ -314,7 +314,7 @@ export const MODEL_CONTENT: Record<string, ModelContent> = {
     ],
     worthIntro: 'A used Ram 1500 is a full-size half-ton pickup; the case for one rests on towing, dependability data and engine choice.',
     pros: [
-      'You tow regularly: up to 11,600 lb (2025, specific configuration).',
+      'You tow regularly: up to 12,750 lb (2019–2024 HEMI, specific configuration).',
       'You want proven dependability: J.D. Power 2026 VDS segment winner (2023 model year).',
       'You commute long distances: the EcoDiesel is rated 24 mpg combined.',
     ],
@@ -337,7 +337,7 @@ export const MODEL_CONTENT: Record<string, ModelContent> = {
       { q: 'What is the most reliable used Ram 1500 year?', a: 'J.D. Power named the 2023 Ram 1500 the most dependable large light-duty pickup in its 2026 Vehicle Dependability Study, which surveys owners after three years. Individual condition and service history still matter most.' },
       { q: 'What is a Ram 1500 Classic?', a: 'The previous-generation Ram 1500, sold new alongside the redesigned truck from 2019 through 2024. A 2019–2024 Ram 1500 can be either, so check the listing.' },
       { q: 'Which Ram 1500 years have the HEMI V8?', a: 'Every year through 2024, and again from 2026. The 2025 Ram 1500 had no V8; it used the 3.0 Hurricane twin-turbo six.' },
-      { q: 'How much can a used Ram 1500 tow?', a: 'Up to 11,600 lb for a 2025 Quad Cab 4x2 with the Hurricane and 3.92 axle, and 11,470 lb for a 2026 with the HEMI. Most trucks are rated lower; the door-jamb label shows the exact figure.' },
+      { q: 'How much can a used Ram 1500 tow?', a: 'Up to 12,750 lb for a 2019–2024 Quad Cab 4x2 with the 5.7 HEMI and 3.92 axle, and 11,600 lb for a 2025 with the 3.0 twin-turbo six (Ram towing charts). Most trucks are rated lower; the door-jamb label and our <a href="/guides/ram-1500-towing-capacity-by-year">towing chart by year</a> show the details.' },
       { q: 'Is the Ram 1500 EcoDiesel worth it used?', a: 'If you drive long highway miles, yes: EPA rates the 2022 EcoDiesel 4WD at 24 mpg combined, against 19 mpg for the HEMI. It was offered from 2014 to 2023; 2014–2019 models are covered by stall recall 23V411.' },
       { q: 'What does Big Horn/Lone Star mean?', a: 'They are the same mid-level trim; Lone Star is the name used in Texas.' },
       { q: 'Does a used Ram 1500 qualify for certified pre-owned?', a: 'If it meets Ram certification rules (under 75,000 miles and five model years or newer, among others). See our certified pre-owned page.' },
@@ -732,7 +732,7 @@ export const MODEL_CONTENT: Record<string, ModelContent> = {
       { q: 'What MPG does a Ram 2500 get?', a: 'Heavy-duty pickups are not EPA-rated, so there is no official figure.' },
       { q: 'What changed on the 2025 Ram 2500?', a: 'The Cummins went to 430 hp and 1,075 lb-ft with a new eight-speed automatic.' },
       { q: 'What recalls should I check on a Ram 2500?', a: '23V060 and 21V798 (Cummins intake-heater relay fire, park outside), 25V010 (side-curtain airbags, 2016–2020), 22V835 (transmission fluid, 2020–2023) and 22V904 (tailgate, 2019–2022).' },
-      { q: 'Ram 1500 or 2500?', a: 'The 1500 rides and parks more easily and is rated up to 11,600 lb; choose a 2500 if your trailer is heavier than that.' },
+      { q: 'Ram 1500 or 2500?', a: 'The 1500 rides and parks more easily and is rated up to 12,750 lb in its best configuration; choose a 2500 if your trailer is heavier than that.' },
     ],
     sources: [
       nhtsa('23V060000'), nhtsa('21V798000'), nhtsa('25V010000'), nhtsa('22V835000'), nhtsa('22V904000'),

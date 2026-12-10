@@ -201,6 +201,9 @@
 **f) Towing**
 - **2025 maximum: 11,600 lb.** This is a 4x2 Quad Cab Tradesman with the 6'4" box, 3.0 Hurricane standard output and 3.92 axle. Source: Ram's official 2025 towing chart. https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/2025_Ram_1500_Towingo641sfdhdb3h854lbudqh2hi23.pdf
 - **2026 with the HEMI:** 11,470 lb. https://www.motor1.com/news/761717/2026-ram-1500-v8-hemi-returns/
+- **Highest published 1500 rating: 12,750 lb**, on 2019–2024 DT trucks with the 5.7 HEMI (eTorque on 2019), 3.92 axle, Quad Cab 6'4" box 4x2 (official FCA towing charts, checked 2026-12-10). The 2025 11,600 lb figure is the 2025 maximum, not the all-time one; the site said otherwise until 2026-12-10.
+- **2026 HEMI:** Ram's June 2025 launch release says "up to 11,470 pounds"; later Stellantis material is reported to say 11,320 lb (not read directly: the pages refused automated requests). Treat 2026 as unconfirmed until someone reads Ram's 2026 towing chart.
+- **By year (max trailer weight, best configuration):** 2014 10,450 (HEMI; V6 7,450; EcoDiesel 9,200) · 2016 10,640 (V6 7,610; EcoDiesel 9,210) · 2017–2018 10,640 (V6 7,600; EcoDiesel 9,210) · 2019 12,750 (HEMI eTorque; 11,690 without; V6 7,750) · 2020–2021 12,750 (V6 7,710; EcoDiesel 12,560) · 2022–2023 12,750 (V6 7,690; EcoDiesel 12,560) · 2024 12,750 (V6 7,690) · 2025 11,600 (3.0 I6; V6 8,170) · 2027 11,530 (3.0 I6; HEMI 11,370; V6 8,100). Classic: 2020 10,680 / V6 7,580; 2021 10,610 / V6 7,660. Not found from a primary source: 2013, 2015, Classic 2019 and 2022–2024. URLs are in the Sources list of /guides/ram-1500-towing-capacity-by-year.
 
 ## 6. Chrysler Pacifica / Pacifica Hybrid
 **a) Generation**

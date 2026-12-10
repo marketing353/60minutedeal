@@ -103,3 +103,41 @@ export function carSchema(v: Vehicle | OffSaleVehicle, onSale: boolean) {
     } : undefined,
   };
 }
+
+/** The site as an entity, with the dealer as publisher (home page). */
+export function websiteSchema() {
+  return {
+    '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE.url}/#website`,
+    name: SITE.brand, url: SITE.url + '/', inLanguage: ['en-US', 'es-US'],
+    publisher: DEALER.authorized ? { '@id': `${SITE.url}/#dealer` } : { '@type': 'Organization', name: OPERATOR.name, url: SITE.url },
+  };
+}
+
+/** Publisher block that stands on its own (other pages can't resolve the home page's @id). */
+const publisher = () => ({
+  '@type': DEALER.authorized ? 'AutoDealer' : 'Organization', '@id': DEALER.authorized ? `${SITE.url}/#dealer` : undefined,
+  name: DEALER.authorized ? DEALER.name : OPERATOR.name, url: SITE.url,
+  logo: { '@type': 'ImageObject', url: `${SITE.url}/android-chrome-512x512.png`, width: 512, height: 512 },
+});
+
+/**
+ * Guide pages: a complete Article (headline, description, both dates, author,
+ * publisher, image, the page it is the main entity of). The author is the named
+ * reviewer when the owner has supplied one, otherwise the dealership itself.
+ */
+export function articleSchema(a: {
+  path: string; headline: string; description: string; published: string; modified: string;
+  reviewer?: { name: string; role: string } | null; about?: string[];
+}) {
+  const url = abs(a.path);
+  return {
+    '@context': 'https://schema.org', '@type': 'Article', '@id': `${url}#article`,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url, url, isPartOf: { '@id': `${SITE.url}/#website` } },
+    headline: a.headline.slice(0, 110), description: a.description,
+    datePublished: a.published, dateModified: a.modified, inLanguage: 'en-US',
+    image: [`${SITE.url}/android-chrome-512x512.png`],
+    author: a.reviewer ? { '@type': 'Person', name: a.reviewer.name, jobTitle: a.reviewer.role, worksFor: publisher() } : publisher(),
+    publisher: publisher(),
+    about: a.about?.length ? a.about.map((name) => ({ '@type': 'Thing', name })) : undefined,
+  };
+}

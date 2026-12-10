@@ -9,7 +9,7 @@ import DealerCard from '../components/DealerCard.astro';
 import { DEALER, RATING, RETURN_RIGHT } from '../config/site';
 import { vehicles, liveModels, liveBudgets, stockFor, stockUnder, priceRange, MAKES, BODIES, stockForMake, stockForBody } from '../lib/inventory';
 import { usd } from '../lib/format';
-import { dealerSchema, faqSchema, vehicleListSchema } from '../lib/schema';
+import { dealerSchema, faqSchema, vehicleListSchema, websiteSchema } from '../lib/schema';
 import { GUIDES } from '../data/nav';
 import { TOWNS } from '../data/towns';
 import drive from '../data/drive-times.json';
@@ -45,7 +45,7 @@ const faq = [
   alternates={{ en: '/', es: '/es' }}
   hasBrief
   preloadImage={shown[0]?.images?.[0]?.w480}
-  schema={[dealerSchema(), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Used Cars Simi Valley', url: 'https://usedcarssimivalley.com/' }, vehicleListSchema(shown, 'Newest used cars in stock'), faqSchema(faq)]}
+  schema={[dealerSchema(), websiteSchema(), vehicleListSchema(shown, 'Newest used cars in stock'), faqSchema(faq)]}
 >
   <section class="bg-navy text-white">
     <div class="wrap py-8 lg:py-10">
