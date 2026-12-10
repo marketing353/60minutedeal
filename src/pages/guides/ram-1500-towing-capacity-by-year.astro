@@ -1,0 +1,116 @@
+---
+// Lookup guide: Ram 1500 maximum trailer weight by model year, read from Ram's
+// (Stellantis/FCA) official towing charts. Years without a primary chart are shown
+// as gaps rather than filled from secondary sites. Research: docs/research/model-sources.md.
+import Guide from '../../layouts/Guide.astro';
+import { num } from '../../lib/format';
+
+const chart = (path: string) => `https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/${path}`;
+const SRC = {
+  y2014: chart('2014_Ram_1500_TowCharts.pdf'),
+  y2016: chart('2016_Ram_1500_Towing_Charta6uiodh2o5dhjpjg6m536e3f2j.pdf'),
+  y2017: 'https://FifthWheelSt.com/documents/ram/2017_ram_1500_towing_charts.pdf',
+  y2018: chart('2018_RAM_1500_Towing_Charts9erd3oqa5hsbon6ei8s89jubbj.pdf'),
+  y2019: chart('2019_RAM_1500_TowingCharttos0d7ai3on6nkufj57pjcrqkf.pdf'),
+  y2020: chart('2020_RAM_1500_TowingChartqco8qpknek3eu41cbio9sertdh.pdf'),
+  y2021: chart('2021_RAM_1500_TowingChartui58421ctg4ce8krg2ormmck8k.pdf'),
+  y2022: 'https://FifthWheelSt.com/documents/ram/2022_RAM_1500_Towing.pdf',
+  y2023: 'https://FifthWheelSt.com/documents/ram/2023_RAM_1500_Towing.pdf',
+  y2024: 'https://FifthWheelSt.com/documents/ram/2024_RAM_1500_Towing.pdf',
+  y2025: chart('2025_Ram_1500_Towingo641sfdhdb3h854lbudqh2hi23.pdf'),
+  c2020: 'https://rvsafety.com/images/pdf/DodgeRam2020_1500DS.pdf',
+  c2021: 'https://rvsafety.com/images/pdf/DodgeRam2021_1500DS.pdf',
+  y2026: 'https://www.prnewswire.com/news-releases/the-legend-returns-2026-ram-1500-offers-5-7-liter-hemi-v-8-etorque-engine-with-proven-performance-and-capability-302474035.html',
+};
+
+// Max trailer weight rating (lb) for each engine; null = engine not offered.
+type Row = { year: string; gen: string; max: number; config: string; hemi: number | null; v6: number | null; six: number | null; sixLabel?: string };
+const rows: Row[] = [
+  { year: '2014', gen: '4th gen (DS)', max: 10450, config: 'Regular Cab 8\' box 4x2, HEMI, 3.92', hemi: 10450, v6: 7450, six: 9200, sixLabel: 'EcoDiesel' },
+  { year: '2016', gen: '4th gen (DS)', max: 10640, config: 'Regular Cab 8\' box 4x2, HEMI, 3.92', hemi: 10640, v6: 7610, six: 9210, sixLabel: 'EcoDiesel' },
+  { year: '2017', gen: '4th gen (DS)', max: 10640, config: 'Regular Cab 8\' box 4x2, HEMI, 3.92', hemi: 10640, v6: 7600, six: 9210, sixLabel: 'EcoDiesel' },
+  { year: '2018', gen: '4th gen (DS)', max: 10640, config: 'Regular Cab 8\' box 4x2, HEMI, 3.92', hemi: 10640, v6: 7600, six: 9210, sixLabel: 'EcoDiesel' },
+  { year: '2019', gen: '5th gen (DT)', max: 12750, config: 'Quad Cab 6\'4" box 4x2, HEMI eTorque, 3.92', hemi: 12750, v6: 7750, six: null },
+  { year: '2020', gen: '5th gen (DT)', max: 12750, config: 'Quad Cab 6\'4" box 4x2, HEMI, 3.92', hemi: 12750, v6: 7710, six: 12560, sixLabel: 'EcoDiesel' },
+  { year: '2021', gen: '5th gen (DT)', max: 12750, config: 'Quad Cab 6\'4" box 4x2, HEMI, 3.92', hemi: 12750, v6: 7710, six: 12560, sixLabel: 'EcoDiesel' },
+  { year: '2022', gen: '5th gen (DT)', max: 12750, config: 'Quad Cab 6\'4" box 4x2, HEMI, 3.92', hemi: 12750, v6: 7690, six: 12560, sixLabel: 'EcoDiesel' },
+  { year: '2023', gen: '5th gen (DT)', max: 12750, config: 'Quad Cab 6\'4" box 4x2, HEMI, 3.92', hemi: 12750, v6: 7690, six: 12560, sixLabel: 'EcoDiesel' },
+  { year: '2024', gen: '5th gen (DT)', max: 12750, config: 'Quad Cab 6\'4" box 4x2, HEMI, 3.92', hemi: 12750, v6: 7690, six: null },
+  { year: '2025', gen: '5th gen (DT)', max: 11600, config: 'Quad Cab 6\'4" box 4x2, 3.0 twin-turbo six, 3.92', hemi: null, v6: 8170, six: 11600, sixLabel: '3.0 twin-turbo' },
+];
+const lb = (n: number | null) => (n == null ? '—' : `${num(n)} lb`);
+const top = Math.max(...rows.map((r) => r.max));
+
+const faq = [
+  { q: 'How much can a Ram 1500 tow?', a: `Up to ${num(top)} lb, the highest rating Ram has published for a 1500: a 2019–2024 truck with the 5.7 HEMI and 3.92 axle in Quad Cab 4x2 form. Most are rated lower, and V6 trucks top out at about 7,450–8,170 lb. The truck's owner's manual and Ram's chart for its configuration give the exact rating.` },
+  { q: 'What year Ram 1500 has the highest towing capacity?', a: `2019 through 2024 (the fifth-generation DT with the HEMI), at ${num(top)} lb. The 2025 truck, which dropped the V8, tops out at 11,600 lb with the 3.0 twin-turbo six.` },
+  { q: 'How much can a Ram 1500 with the 5.7 HEMI tow?', a: 'Between 10,450 and 12,750 lb at best, depending on the year: about 10,450–10,640 lb on 2014–2018 trucks and 12,750 lb on 2019–2024 trucks with the 3.92 axle.' },
+  { q: 'How much can a Ram 1500 with the 3.6 V6 tow?', a: 'About 7,450 to 8,170 lb at best, depending on the year (Ram towing charts, 2014–2025).' },
+  { q: 'How much can a Ram 1500 EcoDiesel tow?', a: '9,200–9,210 lb on 2014–2018 trucks and 12,560 lb on 2020–2023 trucks, in their best configurations.' },
+  { q: 'Why is my Ram 1500 rated lower than the chart?', a: 'The maximums are for the lightest, best-equipped configuration. A crew cab, 4x4, higher trim, lower axle ratio (3.21 or 3.55) or extra options all lower the rating. The trailer weight rating for your truck is in the owner\'s manual and Ram\'s chart for that exact cab, box, engine and axle.' },
+  { q: 'How much can a 2026 Ram 1500 tow?', a: 'Ram\'s June 2025 launch announcement gave the returning HEMI a rating of up to 11,470 lb. We have not found Ram\'s full 2026 towing chart, so check the truck\'s own label and ask the dealer for the chart for that VIN\'s configuration.' },
+];
+const sources = [
+  { label: 'Ram 2014 Ram 1500 towing chart (FCA)', url: SRC.y2014 },
+  { label: 'Ram 2016 Ram 1500 towing chart, SAE J2807 (FCA)', url: SRC.y2016 },
+  { label: 'Ram 2017 Ram 1500 towing chart (FCA chart, dealer-hosted copy)', url: SRC.y2017 },
+  { label: 'Ram 2018 Ram 1500 towing chart (FCA)', url: SRC.y2018 },
+  { label: 'Ram 2019 Ram 1500 towing chart (FCA)', url: SRC.y2019 },
+  { label: 'Ram 2020 Ram 1500 towing chart (FCA)', url: SRC.y2020 },
+  { label: 'Ram 2021 Ram 1500 towing chart (FCA)', url: SRC.y2021 },
+  { label: 'Ram 2022 Ram 1500 towing chart (FCA chart, dealer-hosted copy)', url: SRC.y2022 },
+  { label: 'Ram 2023 Ram 1500 towing chart (FCA chart, dealer-hosted copy)', url: SRC.y2023 },
+  { label: 'Cars.com: 2023 Ram 1500 towing capacities', url: 'https://www.cars.com/articles/breaking-down-the-2023-ram-1500s-towing-capacities-459991/' },
+  { label: 'Ram 2024 Ram 1500 towing chart (FCA chart, dealer-hosted copy)', url: SRC.y2024 },
+  { label: 'Ram 2025 Ram 1500 towing chart (Stellantis)', url: SRC.y2025 },
+  { label: 'Ram 2020 Ram 1500 Classic towing chart (FCA chart, hosted copy)', url: SRC.c2020 },
+  { label: 'Ram 2021 Ram 1500 Classic towing chart (FCA chart, hosted copy)', url: SRC.c2021 },
+  { label: 'Stellantis, June 2025: 2026 Ram 1500 HEMI announcement', url: SRC.y2026 },
+];
+---
+<Guide
+  slug="ram-1500-towing-capacity-by-year"
+  title={`Ram 1500 Towing Capacity by Year (2014–2025 Chart): Up to ${num(top)} lb`}
+  h1="Ram 1500 Towing Capacity by Year"
+  description={`Ram 1500 towing capacity by year from Ram's own charts: up to ${num(top)} lb on 2019–2024 HEMI trucks, 11,600 lb for 2025, about 10,450–10,640 lb for 2014–2018, and 7,450–8,170 lb with the V6.`}
+  answer={`A Ram 1500 can tow <strong>up to ${num(top)} lb</strong>, the highest rating Ram has published for it: a <strong>2019–2024</strong> truck with the 5.7 HEMI and 3.92 axle in Quad Cab 4x2 form. The 2025 truck tops out at <strong>11,600 lb</strong> with the 3.0 twin-turbo six, 2014–2018 HEMI trucks at about <strong>10,450–10,640 lb</strong>, and V6 trucks at <strong>7,450–8,170 lb</strong>. Those are best-case figures; the rating for one truck depends on its cab, box, axle and 4x2 or 4x4.`}
+  faq={faq} sources={sources} updated="2026-12-10"
+  about={['Ram 1500', 'Towing capacity', 'Pickup truck']}
+  briefInterest="Ram 1500" briefHeading="Tell us what you need to tow"
+  relatedModels={['ram-1500', 'ram-2500']}
+  related={[{ href: '/used-trucks', label: 'All used trucks in stock' }, { href: '/car-payment-calculator', label: 'Payment calculator' }]}
+>
+  <h2>Ram 1500 towing capacity chart by model year</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Maximum trailer weight rating in pounds, best configuration per engine, from Ram's towing chart for each year. "—" = engine not offered. 2013, 2015 and 2026 are left out because we could not find Ram's own chart for them.</caption>
+      <thead><tr><th scope="col">Model year</th><th scope="col">Max towing</th><th scope="col">5.7 HEMI V8</th><th scope="col">3.6 V6</th><th scope="col">Diesel / 3.0 six</th><th scope="col">Best configuration</th></tr></thead>
+      <tbody>
+        {rows.map((r) => <tr><th scope="row">{r.year}<span class="block text-xs font-normal text-muted">{r.gen}</span></th><td><strong>{lb(r.max)}</strong></td><td>{lb(r.hemi)}</td><td>{lb(r.v6)}</td><td>{r.six == null ? '—' : <>{lb(r.six)}<span class="block text-xs text-muted">{r.sixLabel}</span></>}</td><td>{r.config}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Which Ram 1500 tows the most?</h2>
+  <p>The fifth-generation truck (DT) from 2019 to 2024 with the 5.7 HEMI. With the 3.92 axle and the right package, Ram rated it at {num(top)} lb, about 2,000 lb more than a 2014–2018 HEMI. The 2020–2023 EcoDiesel came close at 12,560 lb. The 2025 truck dropped the V8; its 3.0 twin-turbo six is rated at up to 11,600 lb.</p>
+
+  <h2>Ram 1500 vs. Ram 1500 Classic</h2>
+  <p>From 2019 to 2024 Ram sold the older fourth-generation truck alongside the new one as the "Ram 1500 Classic". Its ratings follow the old truck: Ram's charts give a Classic with the HEMI up to 10,680 lb for 2020 and 10,610 lb for 2021, and the V6 up to 7,580 and 7,660 lb. So check which truck you are looking at before you compare ratings: a 2022 Classic is the older design, not the newer one.</p>
+
+  <h2>Why your truck's rating is lower than the maximum</h2>
+  <ul>
+    <li><strong>Cab and box:</strong> a crew cab weighs more than a regular or Quad Cab, and every pound of truck is a pound less trailer.</li>
+    <li><strong>4x4:</strong> the four-wheel-drive hardware lowers the rating compared with the same truck in 4x2.</li>
+    <li><strong>Axle ratio:</strong> the maximums need the 3.92 axle; trucks with 3.21 or 3.55 axles are rated lower.</li>
+    <li><strong>Trim and options:</strong> higher trims carry more equipment and weigh more.</li>
+  </ul>
+  <p>The exact rating comes from Ram's chart for that cab, box, engine, axle and drivetrain. Ram's charts from 2016 on are calculated to SAE J2807, the industry towing standard; the 2014 chart does not claim it, so treat its figures as close rather than exact comparisons.</p>
+
+  <h2>Checking a used Ram 1500 before you tow with it</h2>
+  <ul>
+    <li>Find the axle ratio: the original window sticker (build sheet) lists it, and it can change the rating by thousands of pounds.</li>
+    <li>Look at the hitch, the wiring plug and, for heavy trailers, the brake controller. A factory tow package makes heavy towing simpler.</li>
+    <li>Check the recall record for the VIN; our <a href="/guides/ram-1500-best-years">Ram 1500 best years guide</a> lists the recalls by year.</li>
+    <li>If the trailer is heavier than the truck's rating, look at a Ram 2500 instead.</li>
+  </ul>
+</Guide>

@@ -1,0 +1,108 @@
+---
+// Lookup guide: Jeep Grand Cherokee maximum trailer weight by model year and engine,
+// from Jeep's (Stellantis/FCA) specification sheets. Research: docs/research/towing-sources.md.
+import Guide from '../../layouts/Guide.astro';
+import TowChart, { type TowRow } from '../../components/TowChart.astro';
+
+const spec = (f: string) => `https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/${f}`;
+const SHEETS: [string, string][] = [
+  ['2014 Grand Cherokee', spec('2014_JP_Grand_Cherokee_SP.pdf')],
+  ['2014 Grand Cherokee SRT', spec('2014_JP_GrandCherokeeSRT_SP.pdf')],
+  ['2015 Grand Cherokee', spec('2015_JP_Grand_Cherokee_SP.pdf')],
+  ['2015 Grand Cherokee SRT', spec('2015_JP_Grand_Cherokee_SRT_SP.pdf')],
+  ['2016 Grand Cherokee and SRT', spec('2016_JP_Grand-Cherokee_Grand-CherokeeSRT_SP.pdf')],
+  ['2017 Grand Cherokee and SRT', spec('2017_JP_Grand-Cherokee_Grand-CherokeeSRT_SPpg61a23r1maoc7popq0u8000or.pdf')],
+  ['2018 Grand Cherokee', spec('2018JP_Grand-Cherokee_SP.pdf')],
+  ['2018 Grand Cherokee Trackhawk', spec('2018_JP_GrCherokee_Trackhawk_SP10kge6g0tjfo0bkv87ru3cehu4.pdf')],
+  ['2019 Grand Cherokee', spec('2019_JP_Grand-Cherokee_SP.pdf')],
+  ['2020 Grand Cherokee', spec('2020_JP_Grand_Cherokee_SP.pdf')],
+  ['2021 Grand Cherokee', spec('2021_JP_Grand_Cherokee_SP.pdf')],
+  ['2021 Grand Cherokee L', spec('2021_JP_Gr_Cherokee_L_SPq5pn3n0vptltq7b53pfbb8fl6i.pdf')],
+  ['2022 Grand Cherokee', spec('2022_JP_Grand_Cherokee_SPfeqmlt4rkva3nh1ivthld8no0u.pdf')],
+  ['2022 Grand Cherokee L', spec('2022_Jeep_Grand_Cherokee_L_Specificationsuknmov01j0n0fllgjdd66htvu0.pdf')],
+  ['2023 Grand Cherokee', spec('2023_JP_Grand_Cherokee_SP.pdf')],
+  ['2023 Grand Cherokee 4xe', spec('2023_JP_Grand_Cherokee_4xe_SP.pdf')],
+  ['2023 Grand Cherokee L', spec('2023_JP_Grand_Cherokee_L_SP3s3demt6kltndpa25nfui4h25r.pdf')],
+  ['2024 Grand Cherokee', spec('2024_JP_Grand_Cherokee_SP.pdf')],
+  ['2024 Grand Cherokee 4xe', spec('2024_JP_Grand_Cherokee_4xe_SP.pdf')],
+  ['2024 Grand Cherokee L', spec('2024_JP_Grand_Cherokee_L_SP.pdf')],
+  ['2025 Grand Cherokee', spec('2025_JP_Grand_Cherokee_SPeaeltg8eu7k2sckhgsh3u3il0i.pdf')],
+  ['2025 Grand Cherokee 4xe', spec('2025_JP_Grand_Cherokee_4xe_SPcnotajo45ooec05e41g7v4iicn.pdf')],
+  ['2025 Grand Cherokee L', spec('2025_JP_Grand_Cherokee_L_SPnhvqdtlo05u5990lkde5fmiaok.pdf')],
+  ['2026 Grand Cherokee (preliminary)', spec('2026_JP_Grand_Cherokee_ICE_SPqs11a6uf1jfftjj5rgnvf1juir.pdf')],
+  ['2026 Grand Cherokee 4xe (preliminary)', spec('2026_JP_Grand_Cherokee_4xe_SP2l5eu6r1koqdd6rfppmec77l78.pdf')],
+  ['2026 Grand Cherokee L (preliminary)', spec('2026_JP_Grand_Cherokee_L_SPapctasfg80doui9gv22l3nlo3q.pdf')],
+  ['2027 Grand Cherokee', spec('2027_Jeep_Grand_Cherokee_SP6arq95enmocu5r99jb7aei332p.pdf')],
+  ['2027 Grand Cherokee Trailhawk', spec('2027_Jeep_Grand_Cherokee_Trailhawk_SPvrgti9ejpabqomliep1eq2va7i.pdf')],
+];
+// Columns: max | 3.6 V6 | 5.7 HEMI 4x4 | SRT 6.4 / Trackhawk 6.2 | 3.0 EcoDiesel 4x4 | 4xe | 2.0 turbo
+const wk2: TowRow['values'] = [7400, 6200, 7200, 7200, 7200, null, null];
+const rows: TowRow[] = [
+  { year: '2014', sub: 'WK2', values: wk2, note: '7,400 lb on a 4x2 HEMI or 4x2 EcoDiesel' },
+  { year: '2015', sub: 'WK2', values: wk2, note: '7,400 lb on a 4x2 HEMI or 4x2 EcoDiesel' },
+  { year: '2016', sub: 'WK2', values: wk2, note: '7,400 lb (4x2) in the engine specs' },
+  { year: '2017', sub: 'WK2', values: wk2, note: '7,400 lb: 4x2 EcoDiesel as listed on the sheet' },
+  { year: '2018', sub: 'WK2, Trackhawk arrives', values: wk2, note: '7,400 lb: 4x2 EcoDiesel as listed on the sheet' },
+  { year: '2019', sub: 'WK2', values: wk2, note: '7,400 lb: 4x2 EcoDiesel as listed on the sheet' },
+  { year: '2020', sub: 'WK2', values: [7200, 6200, 7200, 7200, null, null, null], note: 'HEMI, SRT or Trackhawk, 4x4' },
+  { year: '2021', sub: 'WK2 two-row', values: [7200, 6200, 7200, 7200, null, null, null], note: 'HEMI, SRT or Trackhawk, 4x4' },
+  { year: '2021', sub: 'L three-row (new)', values: [7200, 6200, 7200, null, null, null, null], note: '5.7 HEMI 4x4' },
+  { year: '2022', sub: 'WL two-row (new)', values: [7200, 6200, 7200, null, null, 6000, null], note: '5.7 HEMI 4x4' },
+  { year: '2022', sub: 'L three-row', values: [7200, 6200, 7200, null, null, null, null], note: '5.7 HEMI 4x4' },
+  { year: '2023', sub: 'WL two-row', values: [6200, 6200, null, null, null, 6000, null], note: 'No V8 on Jeep\'s two-row sheet' },
+  { year: '2023', sub: 'L three-row', values: [7200, 6200, 7200, null, null, null, null], note: '5.7 HEMI 4x4' },
+  { year: '2024', sub: 'WL two-row', values: [6200, 6200, null, null, null, 6000, null], note: 'No V8 on Jeep\'s two-row sheet' },
+  { year: '2024', sub: 'L three-row', values: [7200, 6200, 7200, null, null, null, null], note: '5.7 HEMI 4x4' },
+  { year: '2025', sub: 'WL two-row', values: [6200, 6200, null, null, null, 6000, null] },
+  { year: '2025', sub: 'L three-row', values: [6200, 6200, null, null, null, null, null], note: 'No V8 on Jeep\'s L sheet' },
+  { year: '2026', sub: 'WL two-row', values: [6200, 6200, null, null, null, 6000, 6200], note: 'Preliminary sheet' },
+  { year: '2026', sub: 'L three-row', values: [6200, 6200, null, null, null, null, 6200], note: 'Preliminary sheet' },
+  { year: '2027', sub: 'WL two-row', values: [6200, 6200, null, null, null, undefined, 6200], note: 'Trailhawk 6,200 lb' },
+];
+
+const faq = [
+  { q: 'How much can a Jeep Grand Cherokee tow?', a: '6,200 lb with the 3.6 V6 in every year since 2014, and 6,200 lb with the 2.0 turbo from 2026. The 5.7 HEMI with four-wheel drive, the SRT and the Trackhawk are rated at 7,200 lb, and the 4xe plug-in hybrid at 6,000 lb. The highest figure on Jeep\'s sheets is 7,400 lb, for 2014–2019 rear-drive V8 or diesel models.' },
+  { q: 'How much can a Grand Cherokee V6 tow?', a: '6,200 lb, with rear- or four-wheel drive, in every model year from 2014 to 2027, on both the two-row and the three-row L.' },
+  { q: 'How much can a Grand Cherokee with the 5.7 HEMI tow?', a: '7,200 lb with four-wheel drive. Jeep\'s 2014 and 2015 sheets also list 7,400 lb for the HEMI with rear-wheel drive. The HEMI was last listed on the 2022 two-row and the 2024 Grand Cherokee L.' },
+  { q: 'How much can a Grand Cherokee 4xe tow?', a: '6,000 lb, on every 4xe sheet from 2022 to 2026.' },
+  { q: 'How much can a Grand Cherokee L tow?', a: '6,200 lb with the V6 and 7,200 lb with the 5.7 HEMI and four-wheel drive (2021–2024). The 2026 L lists 6,200 lb for the V6 and the 2.0 turbo.' },
+  { q: 'How much can a Grand Cherokee SRT or Trackhawk tow?', a: '7,200 lb, the same as a 4x4 HEMI. The 2014 and 2015 SRT sheets say the Trailer Tow Group Class IV is needed for that rating.' },
+];
+const sources = SHEETS.map(([y, url]) => ({ label: `Jeep: ${y} specifications, towing (Stellantis media)`, url }));
+---
+<Guide
+  slug="jeep-grand-cherokee-towing-capacity"
+  title="Jeep Grand Cherokee Towing Capacity by Year and Engine (2014–2027)"
+  h1="Jeep Grand Cherokee Towing Capacity"
+  description="Jeep Grand Cherokee towing capacity by year and engine from Jeep's spec sheets: 6,200 lb with the V6 or 2.0 turbo, 6,000 lb for the 4xe, 7,200 lb for the HEMI 4x4, SRT and Trackhawk, and the Grand Cherokee L."
+  answer="Most Grand Cherokees tow <strong>6,200 lb</strong>: that is the rating for the <strong>3.6 V6</strong> in every year since 2014 and for the <strong>2.0 turbo</strong> from 2026. The <strong>4xe</strong> tows <strong>6,000 lb</strong>. For more you need a V8: the <strong>5.7 HEMI 4x4, SRT and Trackhawk are rated at 7,200 lb</strong>, and the HEMI was offered on the three-row <strong>Grand Cherokee L through 2024</strong>."
+  faq={faq} sources={sources} updated="2026-12-10"
+  about={['Jeep Grand Cherokee', 'Towing capacity', 'SUV']}
+  briefInterest="Jeep Grand Cherokee" briefHeading="Tell us what you want to tow"
+  relatedModels={['jeep-grand-cherokee', 'dodge-durango']}
+  related={[{ href: '/used-suvs', label: 'All used SUVs in stock' }]}
+>
+  <h2>Grand Cherokee towing capacity by year and engine</h2>
+  <TowChart
+    caption="Maximum trailer weight rating from Jeep's specification sheet for each model year and body. V8 and diesel columns show the four-wheel-drive figure; rear-drive exceptions are in the last column. No 2027 Grand Cherokee L or 2027 4xe sheet was published at the time of checking."
+    columns={['Max', '3.6 V6', '5.7 HEMI 4x4', 'SRT / Trackhawk', '3.0 EcoDiesel 4x4', '4xe', '2.0 turbo']}
+    rows={rows}
+    noteHeading="Note"
+  />
+
+  <h2>WK2 (2014–2021): the V8 years</h2>
+  <p>The previous-generation Grand Cherokee offered the widest choice of engines, and the strongest towers. A 4x4 with the 5.7 HEMI, the 6.4 SRT or the supercharged 6.2 Trackhawk is rated at 7,200 lb. Jeep's sheets also list a 3.0 EcoDiesel at 7,200 lb with four-wheel drive and 7,400 lb with rear-wheel drive; diesel Grand Cherokees are uncommon on the used market, so confirm the engine from the VIN before relying on that figure.</p>
+
+  <h2>WL (2022 on): two-row, L and 4xe</h2>
+  <p>The current generation split into the two-row Grand Cherokee and the longer three-row Grand Cherokee L (from 2021). The V6 is rated at 6,200 lb in both. The 5.7 HEMI's 7,200 lb rating appears on the 2022 two-row sheet and on the L through 2024; later sheets list no V8. The 4xe plug-in hybrid, two-row only, is rated at 6,000 lb. From 2026 the 2.0 turbo four joins the V6 at 6,200 lb.</p>
+
+  <h2>Grand Cherokee or Durango for towing?</h2>
+  <p>A 4x4 HEMI Grand Cherokee is rated at the same 7,200 lb as an AWD HEMI Durango. The Durango goes further: with the Tow N Go package or a 392 it reaches 8,700 lb. See our <a href="/guides/dodge-durango-towing-capacity">Durango towing chart</a> if you need that extra margin.</p>
+
+  <h2>Before you tow with a used Grand Cherokee</h2>
+  <ul>
+    <li>Look for the factory Trailer Tow Group: hitch and trailer wiring. Jeep's maximums assume a properly equipped vehicle.</li>
+    <li>Check the trailer and payload ratings on the door-jamb label; options and passengers reduce what you can tow.</li>
+    <li>Run the VIN for open recalls. Our <a href="/guides/jeep-grand-cherokee-best-years">Grand Cherokee best years</a> guide covers the ones worth knowing about.</li>
+  </ul>
+</Guide>

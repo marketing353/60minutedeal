@@ -213,6 +213,44 @@ try {
 const key = [...staticFiles].map((f) => f.slice(1)).find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.replace('.txt', '');
 if (!key) err('indexnow', 'no IndexNow key file in /public');
 
+// llms.txt (llmstxt.org): a plain summary of the site for AI assistants, built
+// from the pages' own titles and descriptions plus the home page's dealer schema,
+// so it can never say more than the site does.
+function llmsTxt() {
+  const meta = (p) => ({
+    title: (p.root.querySelector('h1')?.text || '').replace(/\s+/g, ' ').trim(),
+    desc: (p.root.querySelector('meta[name="description"]')?.getAttribute('content') || '').trim(),
+  });
+  const home = pages.get('/');
+  let dealer = null;
+  for (const s of home?.root.querySelectorAll('script[type="application/ld+json"]') || []) {
+    try { const j = JSON.parse(s.text); if (j['@type'] === 'AutoDealer') dealer = j; } catch { /* skip */ }
+  }
+  const group = (title, test) => {
+    const list = indexable.filter((p) => !p.url.startsWith('/es') && test(p.url)).sort(byDepth);
+    if (!list.length) return '';
+    return `## ${title}\n\n` + list.map((p) => { const m = meta(p); return `- [${m.title}](${SITE}${p.url === '/' ? '/' : p.url}): ${m.desc}`; }).join('\n') + '\n\n';
+  };
+  const hours = (dealer?.openingHoursSpecification || []).map((h) => `${[].concat(h.dayOfWeek).join(', ')}: ${h.opens}–${h.closes}`).join('; ');
+  return `# Used Cars Simi Valley (usedcarssimivalley.com)
+
+> ${meta(home).desc}
+
+${dealer ? `- Dealer: ${dealer.name}, ${dealer.address.streetAddress}, ${dealer.address.addressLocality}, ${dealer.address.addressRegion} ${dealer.address.postalCode}
+- Phone: ${dealer.telephone}
+- Sales hours: ${hours}
+- Areas served: ${[].concat(dealer.areaServed || []).join(', ')}
+` : ''}- Inventory: every car in stock has its own page with the VIN, stock number, photos, NHTSA recalls and the advertised price. Vehicle pages are listed in ${SITE}/sitemap-vdp.xml.
+- Prices: advertised prices exclude only taxes and government fees, as the disclaimer on each priced page states.
+- Spanish: ${SITE}/es
+
+` + group('Buying guides', (u) => u.startsWith('/guides/'))
+    + group('Shop by model, make, body type and budget', (u) => /^\/used(\/|-)|^\/used-cars-under-/.test(u))
+    + group('Tools and help', (u) => ['/car-payment-calculator', '/trade-in-value', '/bad-credit-car-loans-simi-valley', '/certified-pre-owned'].includes(u))
+    + group('Areas served', (u) => u.startsWith('/near/') || u === '/serving-ventura-county')
+    + group('About', (u) => ['/about', '/reviews', '/contact'].includes(u));
+}
+
 if (errors.length) {
   console.error(`\n[check] FAILED with ${errors.length} problem(s):\n  - ` + errors.join('\n  - '));
   console.error('\n[check] most similar page pairs:\n  ' + simReport.slice(0, 5).map((r) => `${(r.sim * 100).toFixed(0)}%  ${r.a} ~ ${r.b}`).join('\n  '));
@@ -221,7 +259,10 @@ if (errors.length) {
 
 await writeFile(path.join(OUT, 'sitemap.xml'), sitemap);
 await writeFile(path.join(OUT, 'sitemap-vdp.xml'), sitemapVdp);
-await writeFile(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /search\nDisallow: /thank-you\nDisallow: /es/thank-you\nDisallow: /*?*sort=\nDisallow: /*?*color=\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-vdp.xml\n`);
+// One group for every crawler, search engines and AI assistants alike (a named
+// group would replace these rules for that bot, so none is added).
+await writeFile(path.join(OUT, 'robots.txt'), `# usedcarssimivalley.com: search engines and AI assistants are welcome.\n# A plain-text summary of the site for AI assistants: ${SITE}/llms.txt\nUser-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /search\nDisallow: /thank-you\nDisallow: /es/thank-you\nDisallow: /*?*sort=\nDisallow: /*?*color=\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-vdp.xml\n`);
+await writeFile(path.join(OUT, 'llms.txt'), llmsTxt());
 await writeFile(path.join(OUT, 'build-manifest.json'), JSON.stringify(manifest));
 await writeFile(path.join(OUT, 'indexnow.json'), JSON.stringify({ key, urls: changed }));
 

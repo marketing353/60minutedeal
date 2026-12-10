@@ -1,0 +1,84 @@
+---
+// Lookup guide: Jeep Gladiator maximum trailer weight by model year, from Jeep's
+// (Stellantis/FCA) US specification sheets for each year. Research: docs/research/towing-sources.md.
+import Guide from '../../layouts/Guide.astro';
+import TowChart, { type TowRow } from '../../components/TowChart.astro';
+
+const spec = (f: string) => `https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/${f}`;
+const SHEETS: [string, string][] = [
+  ['2020', spec('2020_JP_Gladiator_SPamknhgr3g718bnft6e2lii6rla.pdf')],
+  ['2021', spec('2021_JP_Gladiator_SPECS45esjosaf5fntgd91vsq2ll8dr.pdf')],
+  ['2022', spec('2022_JP_Gladiator_SPsohgal4j9957shudpnj2nvqtt5.pdf')],
+  ['2023', spec('2023_JP_Gladiator_SPaogc9msvnacjomlsc5ac25078o.pdf')],
+  ['2024', spec('2024_JP_Gladiator_SPqsblublp94vcjnfthqnmb0dt0q.pdf')],
+  ['2025', spec('2025_JP_Gladiator_SP5lkoidcuns2hl6e49c5psprdqt.pdf')],
+  ['2026', spec('2026_JP_Gladiator_SPkv1noongdng1mblldjuahqlt6f.pdf')],
+  ['2027', spec('2027_JP_Gladiator_SPvb1v7rmnltr6r0ere808afspm0.pdf')],
+];
+// Columns: Max Tow (Sport / Sport S, 3.6 V6, automatic, 4.10 axle) | Rubicon automatic | best manual | EcoDiesel.
+const rows: TowRow[] = [
+  { year: '2020', values: [7650, 7000, 4500, null] },
+  { year: '2021', values: [7650, 7000, 4500, 6500] },
+  { year: '2022', values: [7650, 7000, 4500, 6500] },
+  { year: '2023', values: [7700, 7000, 4500, 6500], note: 'Jeep\'s 2023 towing table says 7,700 lb; its summary page still says 7,650' },
+  { year: '2024', sub: 'refresh', values: [7700, 7000, 4500, null] },
+  { year: '2025', values: [7700, 7000, null, null] },
+  { year: '2026', values: [7700, 7000, null, null] },
+  { year: '2027', values: [7700, 7000, null, null] },
+];
+
+const faq = [
+  { q: 'How much can a Jeep Gladiator tow?', a: 'Up to 7,700 lb (7,650 lb on 2020–2022 trucks), but only a Sport or Sport S with the 3.6 V6, the automatic and the 4.10 axle of the Max Tow setup. A Rubicon automatic is rated at 7,000 lb, Mojave and Willys automatics at 6,000 lb, and manual trucks at 4,000–4,500 lb.' },
+  { q: 'What is the Gladiator Max Tow package?', a: 'Jeep\'s spec sheets list the 7,700 lb rating for the Sport and Sport S with the 8-speed automatic and a 4.10 rear axle; that combination is what dealers call Max Tow. The same truck with the 3.73 axle is rated much lower.' },
+  { q: 'How much can a Gladiator Rubicon tow?', a: '7,000 lb with the automatic in every model year from 2020 to 2027, and 4,500 lb with the 6-speed manual (2020–2024). The Rubicon\'s off-road gear and weight keep it below the Sport\'s maximum.' },
+  { q: 'How much can the Gladiator EcoDiesel tow?', a: '6,500 lb on Sport, Sport S and Overland models with the 3.0 EcoDiesel (2021–2023), and 6,000 lb on a diesel Rubicon. The diesel is not on Jeep\'s spec sheets from 2024 on.' },
+  { q: 'Can a Gladiator with a manual transmission tow?', a: 'Yes, but less: 4,000 lb for a Sport manual and 4,500 lb for a Rubicon or Mojave manual. Jeep\'s 2025 and later spec sheets list no manual.' },
+  { q: 'Gladiator or Ram 1500 for towing?', a: 'For trailers over about 7,000 lb, a half-ton pickup: a Ram 1500 is rated up to 12,750 lb in its best configuration. The Gladiator makes sense when the off-road ability and open roof matter as much as the trailer.' },
+];
+const sources = [
+  ...SHEETS.map(([y, url]) => ({ label: `Jeep: ${y} Gladiator specifications, towing capacities (Stellantis media)`, url })),
+];
+---
+<Guide
+  slug="jeep-gladiator-towing-capacity"
+  title="Jeep Gladiator Towing Capacity by Year (2020–2027): 7,700 lb Max Tow, Rubicon 7,000"
+  h1="Jeep Gladiator Towing Capacity"
+  description="Jeep Gladiator towing capacity by year from Jeep's spec sheets: up to 7,700 lb (7,650 lb for 2020–2022) with Max Tow, 7,000 lb for a Rubicon automatic, 6,500 lb for the EcoDiesel, and 4,000–4,500 lb with a manual."
+  answer="A Jeep Gladiator can tow <strong>up to 7,700 lb</strong> (<strong>7,650 lb</strong> on 2020–2022 trucks). That figure needs a <strong>Sport or Sport S</strong> with the 3.6 V6, the automatic and the <strong>4.10 axle</strong>. Other versions are rated lower: a <strong>Rubicon automatic tows 7,000 lb</strong>, Mojave and Willys automatics 6,000 lb, the EcoDiesel 6,500 lb, and manual trucks 4,000–4,500 lb."
+  faq={faq} sources={sources} updated="2026-12-10"
+  about={['Jeep Gladiator', 'Towing capacity', 'Pickup truck']}
+  briefInterest="Jeep Gladiator" briefHeading="Tell us what you want to tow"
+  relatedModels={['jeep-gladiator', 'jeep-wrangler']}
+  related={[{ href: '/used-trucks', label: 'All used trucks in stock' }]}
+>
+  <h2>Gladiator towing capacity by model year</h2>
+  <TowChart
+    caption="Maximum trailer weight rating from Jeep's US specification sheet for each model year. Max Tow = Sport or Sport S, 3.6 V6, 8-speed automatic, 4.10 axle. Manual = best manual rating that year (Rubicon or Mojave)."
+    columns={['Max Tow', 'Rubicon automatic', 'Manual (best)', '3.0 EcoDiesel']}
+    rows={rows}
+    noteHeading="Note"
+  />
+
+  <h2>Gladiator towing by trim</h2>
+  <p>The Gladiator's rating depends more on trim than on year. Taken from the same spec sheets:</p>
+  <ul>
+    <li><strong>Sport / Sport S, automatic, 4.10 axle:</strong> 7,650 lb (2020–2022), 7,700 lb (2023 on). This is the only way to reach the maximum.</li>
+    <li><strong>Rubicon, automatic:</strong> 7,000 lb. Manual: 4,500 lb.</li>
+    <li><strong>Overland, automatic:</strong> 6,000 lb (2020–2023).</li>
+    <li><strong>Mojave and Willys, automatic:</strong> 6,000 lb. On 2027 Willys and Rubicon models with the 35-inch tire package, 5,000 lb.</li>
+    <li><strong>Sport, manual:</strong> 4,000 lb.</li>
+  </ul>
+  <p>So a used Mojave or Rubicon will never be a 7,700 lb truck, whatever the year. If the trailer is the reason you are buying, shop for a Sport or Sport S automatic and confirm the axle ratio on its original window sticker.</p>
+
+  <h2>Gas or EcoDiesel for towing?</h2>
+  <p>The 3.0 EcoDiesel (2021–2023) has more torque and better highway economy, but Jeep rated it lower than the best gas truck: 6,500 lb on Sport, Sport S and Overland, and 6,000 lb on the Rubicon. A diesel Gladiator suits a lighter trailer pulled a long way; the gas Max Tow truck carries the heavier one.</p>
+
+  <h2>Before you hitch up a used Gladiator</h2>
+  <ul>
+    <li><strong>Check the axle ratio.</strong> A Sport automatic with the 3.73 axle is rated thousands of pounds below one with the 4.10.</li>
+    <li><strong>Look for the factory hitch and wiring.</strong> Jeep's later sheets tie some ratings to its tow package.</li>
+    <li><strong>Mind the payload.</strong> Tongue weight, passengers and gear in the bed all count against it, and Jeep's tables put the Gladiator's payload at about 950 to 1,725 lb depending on trim and axle.</li>
+    <li><strong>Run the VIN for recalls</strong> and read our <a href="/guides/used-car-checklist">used car checklist</a> before the test drive.</li>
+  </ul>
+  <p>For trailers above about 7,000 lb, compare a full-size pickup in our <a href="/guides/ram-1500-towing-capacity-by-year">Ram 1500 towing chart</a>.</p>
+</Guide>

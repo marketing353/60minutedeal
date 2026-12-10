@@ -1,11 +1,17 @@
 ---
+// Guide layout. The structure follows what makes reference guides win in search:
+// the answer first (labelled, so it can be lifted as a snippet), then tables and
+// question-shaped H2s in the page, the FAQ, links to the closest guides ("Keep
+// reading"), the lead form and the sources.
 import Base from './Base.astro';
 import Faq from '../components/Faq.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Sources from '../components/Sources.astro';
 import Brief from '../components/Brief.astro';
-import { breadcrumbSchema, faqSchema } from '../lib/schema';
-import { liveModels } from '../lib/inventory';
+import { breadcrumbSchema, faqSchema, articleSchema } from '../lib/schema';
+import { liveModels, fmtDate } from '../lib/inventory';
+import { REVIEWER, OPERATOR } from '../config/site';
+import { guideBySlug } from '../data/nav';
 
 interface Props {
   slug: string; title: string; h1: string; description: string; answer: string;
@@ -14,22 +20,38 @@ interface Props {
   related?: { href: string; label: string }[];   // budget/other pages (always exist)
   relatedModels?: string[];                        // model slugs, linked only when live
   updated?: string;                                // ISO date the guide was last checked
+  about?: string[];                                // what the guide is about (Article "about")
 }
-const { slug, title, h1, description, answer, faq, sources, briefInterest = '', briefHeading, related = [], relatedModels = [], updated = '2026-12-02' } = Astro.props;
-import { REVIEWER, DEALER } from '../config/site';
-import { fmtDate } from '../lib/inventory';
+const { slug, title, h1, description, answer, faq, sources, briefInterest = '', briefHeading, related = [], relatedModels = [], updated = '2026-12-02', about = [] } = Astro.props;
+const meta = guideBySlug(slug);
+if (!meta) throw new Error(`Guide ${slug} is missing from GUIDES in src/data/nav.ts`);
+const published = meta.published;
 const path = `/guides/${slug}`;
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: h1, path }];
 const live = liveModels();
 const models = relatedModels.map((s) => live.find((m) => m.slug === s)).filter(Boolean).map((m) => ({ href: `/used/${m!.slug}`, label: `Used ${m!.label} in stock` }));
 const links = [...models, ...related];
+const keepReading = meta.related.map(guideBySlug).filter(Boolean).slice(0, 3);
+const schema = [
+  breadcrumbSchema(crumbs),
+  articleSchema({ path, headline: h1, description, published, modified: updated, reviewer: REVIEWER, about }),
+  faqSchema(faq),
+];
 ---
-<Base title={title} description={description} path={path} hasBrief schema={[breadcrumbSchema(crumbs), faqSchema(faq), { '@context': 'https://schema.org', '@type': 'Article', headline: h1, dateModified: updated, author: { '@type': 'Organization', name: 'Used Cars Simi Valley' } }]}>
+<Base title={title} description={description} path={path} hasBrief article={{ published, modified: updated }} schema={schema}>
   <Breadcrumbs items={crumbs} />
   <article class="wrap">
     <h1 class="mt-3 max-w-4xl text-3xl font-extrabold sm:text-4xl">{h1}</h1>
-    <p class="mt-2 text-sm text-muted" data-shared>Updated {fmtDate(updated)}{REVIEWER ? <> · Checked by {REVIEWER.name}, {REVIEWER.role} at {DEALER.name}</> : null}</p>
-    <p class="mt-4 max-w-3xl text-lg" set:html={answer} />
+    <p class="mt-2 text-sm text-muted" data-shared>
+      {updated !== published
+        ? <>Updated <time datetime={updated}>{fmtDate(updated)}</time> · First published <time datetime={published}>{fmtDate(published)}</time></>
+        : <>Published <time datetime={published}>{fmtDate(published)}</time></>}
+      {' · '}By {OPERATOR.name}{REVIEWER ? <>, checked by {REVIEWER.name}, {REVIEWER.role}</> : null}
+    </p>
+    <div class="mt-4 max-w-3xl rounded-xl border-l-4 border-amber bg-amber/10 p-4" data-quick-answer>
+      <p class="text-xs font-bold uppercase tracking-wide text-navy" data-shared>Quick answer</p>
+      <p class="mt-1 text-lg" set:html={answer} />
+    </div>
     <div class="prose-site mt-4"><slot /></div>
     {links.length > 0 && (
       <aside class="card mt-10 max-w-3xl p-5">
@@ -39,6 +61,19 @@ const links = [...models, ...related];
     )}
     <Faq items={faq} heading="Questions buyers ask" />
     <div class="mt-12"><Brief heading={briefHeading} interest={briefInterest} /></div>
-    <Sources items={sources} />
+    {keepReading.length > 0 && (
+      <nav class="mt-12" aria-labelledby="keep-reading-h" data-shared>
+        <h2 id="keep-reading-h" class="text-2xl font-extrabold">Keep reading</h2>
+        <ul class="mt-4 grid gap-4 md:grid-cols-3">
+          {keepReading.map((g) => (
+            <li class="card p-5">
+              <a href={`/guides/${g!.slug}`} class="font-bold">{g!.title}</a>
+              <p class="mt-1 text-sm text-muted">{g!.blurb}</p>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <Sources items={sources} checked={fmtDate(updated)} />
   </article>
 </Base>

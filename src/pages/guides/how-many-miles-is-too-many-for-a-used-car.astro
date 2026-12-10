@@ -1,0 +1,95 @@
+---
+// Lookup guide: a mileage-by-age chart (FHWA average and the 12,000-a-year rule of
+// thumb), plus figures from the dealer's own lot, recomputed on every build.
+import Guide from '../../layouts/Guide.astro';
+import { num } from '../../lib/format';
+import { vehicles } from '../../lib/inventory';
+
+const FHWA = 10812;   // FHWA Highway Statistics 2024, Table VM-1: light-duty short-wheelbase vehicles
+const RULE = 12000;   // common rule of thumb; iSeeCars gives a 12,000–15,000 national range
+const HIGH = 15000;   // top of the iSeeCars range: above this a year counts as high
+const thisYear = new Date().getUTCFullYear();
+const ages = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15];
+const k = (n: number) => num(Math.round(n / 1000) * 1000);
+
+// The lot today. Age counts the model year as year one (a ${thisYear - 1} car is 2 in ${thisYear}).
+const lot = vehicles().filter((v) => v.miles > 0 && v.year > 1990).map((v) => {
+  const age = Math.max(1, thisYear - v.year + 1);
+  return { miles: v.miles, age, perYear: v.miles / age };
+});
+const med = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+const showLot = lot.length >= 5;
+const lotMedianMiles = med(lot.map((x) => x.miles));
+const lotMedianAge = med(lot.map((x) => x.age));
+const lotMedianPerYear = med(lot.map((x) => x.perYear));
+const underRule = lot.filter((x) => x.perYear <= RULE).length;
+const overHigh = lot.filter((x) => x.perYear > HIGH).length;
+
+const faq = [
+  { q: 'How many miles is too many for a used car?', a: `There is no single cutoff. Compare the miles with the car's age: the average US light vehicle covers about ${num(FHWA)} miles a year (FHWA, 2024), so more than ${num(HIGH)} a year is high, and the service history matters more than the number.` },
+  { q: 'What is good mileage for a used car?', a: `At or below about ${num(RULE)} miles per year of age: roughly ${num(RULE * 5)} on a five-year-old car or ${num(RULE * 3)} on a three-year-old one.` },
+  { q: 'Is 100,000 miles too many?', a: `Not on its own. A nine-year-old car with 100,000 miles is close to the FHWA average (about ${k(FHWA * 9)}). Trucks also last longer: iSeeCars puts the average truck's chance of reaching 250,000 miles at 11.1%, against 5.4% for the average vehicle.` },
+  { q: 'How many miles a year is average?', a: `${num(FHWA)} miles per light-duty car, SUV or van in 2024, according to the Federal Highway Administration (Highway Statistics, Table VM-1). iSeeCars uses a range of 12,000 to 15,000 for a typical commuter.` },
+  { q: 'Is a low-mileage used car always better?', a: 'Usually, but not always. iSeeCars warns about "potential costly fixes that may be hiding in an underused car", such as a ten-year-old car with 30,000 miles or less. Regular use and maintenance beat a low number with no records.' },
+  { q: 'How do I know the odometer reading is real?', a: 'Get the NMVTIS report: California\'s Attorney General says licensed dealers selling used cars must have one to show you, and vehiclehistory.gov lists the providers. For model year 2011 and newer, federal law requires an odometer disclosure on every transfer until the vehicle is 20 years old.' },
+];
+const sources = [
+  { label: 'FHWA Highway Statistics 2024, Table VM-1: average miles traveled per vehicle (updated February 2026)', url: 'https://www.fhwa.dot.gov/policyinformation/statistics/2024/pdf/vm1.pdf' },
+  { label: 'iSeeCars: how many miles should a used car have', url: 'https://www.iseecars.com/articles/how-many-miles-should-a-used-car-have' },
+  { label: 'iSeeCars: longest-lasting cars study (September 15, 2026)', url: 'https://www.iseecars.com/longest-lasting-cars-study' },
+  { label: '49 CFR 580.17: odometer disclosure exemptions (20 years for model year 2011 and newer)', url: 'https://www.law.cornell.edu/cfr/text/49/580.17' },
+  { label: 'Federal Register, November 26, 2019: odometer disclosure rule (effective January 1, 2021)', url: 'https://www.govinfo.gov/content/pkg/FR-2019-11-26/html/2019-25657.htm' },
+  { label: 'California Attorney General: buying a car (NMVTIS reports)', url: 'https://oag.ca.gov/consumers/general/cars' },
+  { label: 'FTC: what to know when buying a used car online (vehiclehistory.gov)', url: 'https://consumer.ftc.gov/consumer-alerts/2024/07/what-know-when-buying-used-car-online' },
+];
+---
+<Guide
+  slug="how-many-miles-is-too-many-for-a-used-car"
+  title="How Many Miles Is Too Many for a Used Car? Mileage-by-Age Chart"
+  h1="How Many Miles Is Too Many for a Used Car?"
+  description={`There is no single cutoff: judge mileage against age. The average car covers about ${num(FHWA)} miles a year (FHWA), so a 5-year-old car with about ${k(FHWA * 5)}–${k(RULE * 5)} miles is normal. Chart by age, and what matters more.`}
+  answer={`No mileage is "too many" on its own; compare it with the car's age. The average US car, SUV or van covers about <strong>${num(FHWA)} miles a year</strong> (FHWA, 2024), so <strong>about ${k(FHWA * 5)}–${k(RULE * 5)} miles on a five-year-old car is normal</strong>, and more than about ${num(HIGH)} miles a year is high. After that, the maintenance record and an inspection tell you more than the number.`}
+  faq={faq} sources={sources} updated="2026-12-10"
+  about={['Used car', 'Odometer', 'Vehicle mileage']}
+  related={[{ href: '/used-cars-under-25000', label: 'Used cars under $25,000' }, { href: '/certified-pre-owned', label: 'Certified pre-owned (lower miles, with warranty)' }]}
+>
+  <h2>Used car mileage by age chart</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Average: {num(FHWA)} miles a year (FHWA, 2024). Rule of thumb: {num(RULE)} a year. High: more than {num(HIGH)} a year. Model years count the current year as year one.</caption>
+      <thead><tr><th scope="col">Age</th><th scope="col">Model year</th><th scope="col">Average miles</th><th scope="col">Rule of thumb</th><th scope="col">High mileage above</th></tr></thead>
+      <tbody>
+        {ages.map((a) => <tr><th scope="row">{a} {a === 1 ? 'year' : 'years'}</th><td>{thisYear - a + 1}</td><td>{num(FHWA * a)}</td><td>{num(RULE * a)}</td><td>{num(HIGH * a)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Read it across: if a car's odometer is near the "average" or "rule of thumb" column for its age, its mileage is normal. Well above the "high" column means a lot of highway or work use; well below the average is worth asking about too.</p>
+
+  {showLot && (
+    <>
+      <h2>What the cars on our lot have today</h2>
+      <p>Across the {lot.length} used cars in stock at this update, the middle car is {lotMedianAge} model years old with {num(lotMedianMiles)} miles, or about {num(lotMedianPerYear)} miles a year. {underRule} of them are at or under {num(RULE)} miles a year and {overHigh} are over {num(HIGH)}. Every car's page shows its exact miles, VIN and recalls.</p>
+    </>
+  )}
+
+  <h2>Mileage vs. age: which matters more?</h2>
+  <p>Both wear a car out, in different ways. Miles wear the engine, transmission, suspension and brakes; years age rubber, seals, hoses and batteries even when the car sits. A ten-year-old car with very few miles is not automatically a bargain. iSeeCars warns about "potential costly fixes that may be hiding in an underused car," and sums it up: "More miles won't kill a car, but prior neglect will."</p>
+
+  <h2>Is 100,000 miles too many?</h2>
+  <p>Not any more, if the car has been maintained. At the FHWA average, a car reaches 100,000 miles at about nine years old. What changes after 100,000 is the list of jobs due: check that the records show them done.</p>
+  <ul>
+    <li>Fluid changes on schedule: oil, transmission and coolant.</li>
+    <li>Brakes, tires, battery and suspension parts: worn parts are bargaining points, not deal-breakers.</li>
+    <li>Timing belt, on engines that have one: the owner's manual gives the replacement interval, and the records should show it done.</li>
+  </ul>
+
+  <h2>Which vehicles go furthest</h2>
+  <p>In iSeeCars' September 2026 study of over 395 million vehicles, the average vehicle had a 5.4% chance of reaching 250,000 miles. Trucks did twice as well at 11.1%, SUVs 4.8% and passenger cars 3.4%. That is worth knowing if you are looking at a higher-mile pickup such as a <a href="/guides/ram-1500-best-years">Ram 1500</a>.</p>
+
+  <h2>How to check the miles are real</h2>
+  <ul>
+    <li><strong>NMVTIS report.</strong> California's Attorney General: "Licensed dealers selling used cars must have a NMVTIS report to show you." It shows title brands and recorded odometer readings; vehiclehistory.gov lists approved providers.</li>
+    <li><strong>Odometer disclosure.</strong> For model year 2011 and newer, the seller must state the mileage in writing on every transfer until the vehicle is 20 years old (49 CFR 580.17, in force since 2021).</li>
+    <li><strong>Records that agree.</strong> Service invoices, smog-check records and the title should show mileage rising steadily. A clean report does not replace an inspection; use our <a href="/guides/used-car-checklist">used car checklist</a> on the test drive.</li>
+  </ul>
+</Guide>
