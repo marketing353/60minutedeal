@@ -1,0 +1,92 @@
+---
+// Lookup guide: Dodge Durango maximum trailer weight by model year and engine,
+// from Dodge's (Stellantis/FCA) US specification sheets. Research: docs/research/towing-sources.md.
+import Guide from '../../layouts/Guide.astro';
+import TowChart, { type TowRow } from '../../components/TowChart.astro';
+
+const spec = (f: string) => `https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/${f}`;
+const SHEETS: [string, string][] = [
+  ['2014', spec('2014_DG_Durango_SP.pdf')],
+  ['2015', spec('2015_DG_Durango_SP.pdf')],
+  ['2016', spec('2016_DG_Durango_SP4hthn66li7i7musdqij2au9b17.pdf')],
+  ['2017', spec('2017_DG_Durango_SP4r0hsgm8plgd139to11ce4tm8l.pdf')],
+  ['2018', spec('2018_DG_Durango_SP.pdf')],
+  ['2019', spec('2019_DG_Durango_DurangoSRT_SP.pdf')],
+  ['2020', spec('2020_DG_Durango_DurangoSRT_SP.pdf')],
+  ['2021', spec('2021_DG_Durango_DurangoSRT_SP.pdf')],
+  ['2022', spec('2022_DG_Durango_DurangoSRT_SP.pdf')],
+  ['2023', spec('2023_DG_Durango_DurangoSRT_SP.pdf')],
+  ['2024', spec('2024_DG_Durango_DurangoSRT_SPiha4t1ndumg1er04rnc92q99go.pdf')],
+  ['2025', spec('2025_DG_Durango_DurangoSRT_SP3cu21ukrin51nmke12tfldgckq.pdf')],
+  ['2027', spec('2027_DG_Durango_Durango_SRT_SPdbbbv2k14rlp5kj06cqainhttg.pdf')],
+];
+// Columns: max | 3.6 V6 | 5.7 HEMI RWD | 5.7 HEMI AWD | 5.7 AWD with Tow N Go | 6.4 392 (SRT / R/T 392) | 6.2 Hellcat
+const early: (number | null)[] = [7400, 6200, 7400, 7200, null, null, null];
+const rows: TowRow[] = [
+  { year: '2014', values: early },
+  { year: '2015', values: early },
+  { year: '2016', values: early },
+  { year: '2017', values: early },
+  { year: '2018', sub: 'SRT arrives', values: [8700, 6200, 7400, 7200, null, 8700, null], note: 'Dodge\'s first 2018 SRT sheet said 8,600 lb; its later full-line sheet says 8,700' },
+  { year: '2019', values: [8700, 6200, 7400, 7200, null, 8700, null] },
+  { year: '2020', values: [8700, 6200, 7400, 7200, null, 8700, null] },
+  { year: '2021', sub: 'refresh', values: [8700, 6200, 7400, 7200, 8700, 8700, 8700] },
+  { year: '2022', values: [8700, 6200, 7400, 7200, 8700, 8700, null] },
+  { year: '2023', values: [8700, 6200, 7400, 7200, 8700, 8700, 8700] },
+  { year: '2024', values: [8700, 6200, 7400, 7200, 8700, 8700, 8700] },
+  { year: '2025', values: [8700, 6200, null, 7200, 8700, null, 8700] },
+  { year: '2027', values: [8700, undefined, null, 7200, 8700, 8700, 8700], note: 'No V6 on Dodge\'s 2027 spec sheet; dodge.com still lists a 6,200 lb V6' },
+];
+
+const faq = [
+  { q: 'How much can a Dodge Durango tow?', a: 'Up to 8,700 lb. That needs a 6.4 SRT or R/T 392, a Hellcat, or (from 2021) an AWD 5.7 HEMI with the Tow N Go package. A regular HEMI is rated at 7,400 lb (RWD) or 7,200 lb (AWD), and the 3.6 V6 at 6,200 lb.' },
+  { q: 'How much can a Durango V6 tow?', a: '6,200 lb, in rear- or all-wheel drive, in every model year from 2014 to 2025.' },
+  { q: 'How much can a Durango with the 5.7 HEMI tow?', a: '7,400 lb with rear-wheel drive and 7,200 lb with AWD. From 2021, an AWD HEMI with the Tow N Go package is rated at 8,700 lb.' },
+  { q: 'What is Dodge Tow N Go?', a: 'A package for the R/T with the 5.7 HEMI, first on Dodge\'s 2021 spec sheet. It adds the SRT models\' transfer case and SRT-tuned suspension with Bilstein adaptive dampers, and raises an AWD HEMI from 7,200 lb to the SRT\'s 8,700 lb rating.' },
+  { q: 'How much can a Durango SRT 392 or Hellcat tow?', a: '8,700 lb, the same as a Tow N Go HEMI. Dodge\'s first 2018 SRT spec sheet listed 8,600 lb; every sheet since lists 8,700.' },
+  { q: 'Do I need the tow package to reach the maximum?', a: 'Yes. Dodge\'s 2018 and later spec sheets note that the optional towing package is required to achieve the maximum towing capacity. Check that a used Durango actually has the hitch and wiring.' },
+];
+const sources = SHEETS.map(([y, url]) => ({ label: `Dodge: ${y} Durango specifications, towing (Stellantis media)`, url }))
+  .concat([{ label: 'Dodge: Durango performance and towing (dodge.com)', url: 'https://www.dodge.com/2027/durango/performance.html' }]);
+---
+<Guide
+  slug="dodge-durango-towing-capacity"
+  title="Dodge Durango Towing Capacity by Year and Engine (2014–2027): Up to 8,700 lb"
+  h1="Dodge Durango Towing Capacity"
+  description="Dodge Durango towing capacity by year and engine from Dodge's spec sheets: 6,200 lb with the V6, 7,200–7,400 lb with the HEMI, and 8,700 lb with Tow N Go (2021 on), the SRT 392 or the Hellcat."
+  answer="A Dodge Durango can tow <strong>up to 8,700 lb</strong>. That rating belongs to the <strong>SRT and R/T 392</strong>, the <strong>Hellcat</strong>, and, from 2021, an <strong>AWD 5.7 HEMI with the Tow N Go package</strong>. A HEMI without it is rated at <strong>7,400 lb</strong> with rear-wheel drive or <strong>7,200 lb</strong> with AWD, and the <strong>3.6 V6 tows 6,200 lb</strong> in every year."
+  faq={faq} sources={sources} updated="2026-12-10"
+  about={['Dodge Durango', 'Towing capacity', 'SUV']}
+  briefInterest="Dodge Durango" briefHeading="Tell us what you want to tow"
+  relatedModels={['dodge-durango', 'jeep-grand-cherokee']}
+  related={[{ href: '/used-suvs', label: 'All used SUVs in stock' }]}
+>
+  <h2>Durango towing capacity by year and engine</h2>
+  <TowChart
+    caption="Maximum trailer weight rating from Dodge's US specification sheet for each model year, with the optional towing package. 2026 is left out: Dodge published no full spec sheet for it."
+    columns={['Max', '3.6 V6', '5.7 HEMI RWD', '5.7 HEMI AWD', 'HEMI AWD + Tow N Go', '6.4 392', '6.2 Hellcat']}
+    rows={rows}
+    noteHeading="Note"
+  />
+
+  <h2>Which Durango tows the most?</h2>
+  <p>Any Durango rated at 8,700 lb: the SRT 392 (from 2018), the R/T 392, the Hellcat (2021 and 2023 on), and an R/T with the 5.7 HEMI and the Tow N Go package (2021 on). For a used buyer the Tow N Go R/T is usually the practical choice: it gets the SRT's rating with the more common 5.7 engine. Before 2021, only the SRT reached 8,700 lb; a regular HEMI topped out at 7,400 lb.</p>
+
+  <h2>V6, HEMI or 392 for towing?</h2>
+  <ul>
+    <li><strong>3.6 V6: 6,200 lb.</strong> Enough for a small camper, a jet ski or a utility trailer, and it uses the least fuel.</li>
+    <li><strong>5.7 HEMI: 7,400 lb (RWD) or 7,200 lb (AWD).</strong> The mid-size travel-trailer choice. Note that AWD lowers the rating by 200 lb.</li>
+    <li><strong>5.7 HEMI with Tow N Go, 6.4 392 or Hellcat: 8,700 lb.</strong> For the heaviest trailers a three-row SUV can pull; all are AWD.</li>
+  </ul>
+
+  <h2>What Tow N Go adds</h2>
+  <p>According to Dodge's spec sheets, Tow N Go gives the R/T the same full-time AWD transfer case as the SRT models and their SRT-tuned suspension with Bilstein adaptive damping. It is how a 5.7 HEMI Durango gets from 7,200 lb to 8,700 lb. On a used R/T, check the window sticker or the build sheet to confirm the package is fitted, rather than relying on the badges.</p>
+
+  <h2>Checking a used Durango before you tow</h2>
+  <ul>
+    <li><strong>Confirm the tow package.</strong> Dodge's 2018 and later sheets say the optional towing package is needed for the maximum rating, so look for the factory hitch and wiring.</li>
+    <li><strong>Know which drivetrain it has.</strong> An AWD HEMI without Tow N Go is a 7,200 lb vehicle, not 7,400.</li>
+    <li><strong>Check the recall record for the VIN</strong>, and go through our <a href="/guides/used-car-checklist">used car checklist</a> on the test drive.</li>
+    <li><strong>Compare the alternatives.</strong> A <a href="/guides/jeep-grand-cherokee-best-years">Jeep Grand Cherokee</a> covers similar trailers in a two-row body; for more than 8,700 lb you need a pickup like the <a href="/guides/ram-1500-towing-capacity-by-year">Ram 1500</a>.</li>
+  </ul>
+</Guide>
