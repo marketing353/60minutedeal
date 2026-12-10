@@ -1,0 +1,99 @@
+---
+// Lookup guide: Jeep Wrangler maximum trailer weight by model year and body,
+// from Jeep's (Stellantis/FCA) specification sheets. Research: docs/research/towing-sources.md.
+import Guide from '../../layouts/Guide.astro';
+import TowChart, { type TowRow } from '../../components/TowChart.astro';
+
+const spec = (f: string) => `https://s3.amazonaws.com/chryslermedia.iconicweb.com/mediasite/specs/${f}`;
+const SHEETS: [string, string][] = [
+  ['2012 Wrangler', spec('2012_JP_Wrangler_Specs.pdf')],
+  ['2012 Wrangler Unlimited', spec('2012_JP_Wrangler_Unltd_Specs.pdf')],
+  ['2015 Wrangler', spec('2015_JP_Wrangler_SPcgt2mjfj84hisdulhrfv2bst5b.pdf')],
+  ['2015 Wrangler Unlimited', spec('2015_JP_Wrangler_Unltd_SPchdg022aq6le4f47b35q05lm6t.pdf')],
+  ['2017 Wrangler', spec('2017_JP_Wrangler_SPqbe3dk3j0aqirofu79mevefkg2.pdf')],
+  ['2017 Wrangler Unlimited', spec('2017_JP_Wrangler-Unlimited_SPd7li6mbflibjulj950ugrcvhc4.pdf')],
+  ['2018 Wrangler (JL)', spec('2018_JP_Wrangler_SPqqqbu093eu5bvdt6d69jkbljjo.pdf')],
+  ['2019 Wrangler', spec('2019_JP_Wrangler_SPmk1alba10mregeqq9v39oek881.pdf')],
+  ['2020 Wrangler', spec('2020_JP_Wrangler_SPmrgun0frgq245rkio8imc5var6.pdf')],
+  ['2021 Wrangler', spec('2021_JP_Wrangler_SPpr9cq0ipusqbj1krgeoq0pu45s.pdf')],
+  ['2021 Wrangler 4xe', spec('2021_JP_Wrangler_4xe_SP3oj78skon97eivshempg1eg8in.pdf')],
+  ['2021 Wrangler Rubicon 392', spec('2021_JP_Wrangler_Rubicon_392_SP.pdf')],
+  ['2022 Wrangler', spec('2022_JP_Wrangler_SP.pdf')],
+  ['2023 Wrangler', spec('2023_JP_Wrangler_SP.pdf')],
+  ['2024 Wrangler', spec('2024_JP_Wrangler_SP5fcgnuvfl399adn0lfjsosc427.pdf')],
+  ['2024 Wrangler 4xe', spec('2024_JP_Wrangler_4xe_SP.pdf')],
+  ['2025 Wrangler', spec('2025_JP_Wrangler_SP4eksg2ftltm2k72egihh9il7u7.pdf')],
+  ['2025 Wrangler 4xe', spec('2025_JP_Wrangler_4xe_SPkb1tfmauesgcoimlg0advnlobp.pdf')],
+  ['2026 Wrangler', spec('2026_JP_Wrangler_SPl4u58u77eeicb0t51n2lc8s5fg.pdf')],
+  ['2027 Wrangler', spec('2027_JP_Wrangler_SPutp7nn84gkjr5vgv0g000fep2l.pdf')],
+];
+// Columns: max | 2-door | 4-door (standard) | 4xe | Rubicon 392 | 3.0 EcoDiesel
+const rows: TowRow[] = [
+  { year: '2012–2017', sub: 'JK', values: [3500, 2000, 3500, null, null, null], note: '4-door needs the 3.73 or 4.10 axle; 2,000 lb with the base 3.21' },
+  { year: '2018', sub: 'JK', values: [3500, 2000, 3500, null, null, null], note: 'Same rules as earlier JKs' },
+  { year: '2018', sub: 'JL (new)', values: [3500, 2000, 3500, null, null, null] },
+  { year: '2019', sub: 'JL', values: [3500, 2000, 3500, null, null, null] },
+  { year: '2020', sub: 'JL', values: [3500, 2000, 3500, null, null, 3500] },
+  { year: '2021', sub: 'JL', values: [3500, 2000, 3500, 3500, 3500, 3500] },
+  { year: '2022', sub: 'JL', values: [3500, 2000, 3500, 3500, 3500, 3500] },
+  { year: '2023', sub: 'JL', values: [3500, 2000, 3500, 3500, 3500, 3500] },
+  { year: '2024', sub: 'JL refresh', values: [5000, 2000, 3500, 3500, 3500, null], note: '5,000 lb: 4-door Rubicon, automatic, 4.10 axle' },
+  { year: '2025', sub: 'JL', values: [5000, 2000, 3500, 3500, 3500, null], note: '5,000 lb: 4-door Rubicon, 2.0 turbo automatic, 4.10 axle' },
+  { year: '2026', sub: 'JL', values: [5000, 2000, 3500, undefined, 3500, null], note: '5,000 lb: 4-door Rubicon, automatic, 4.10 axle' },
+  { year: '2027', sub: 'JL', values: [5000, 2000, 3500, undefined, 3500, null], note: '5,000 lb: 4-door Rubicon, automatic, 4.10 axle' },
+];
+
+const faq = [
+  { q: 'How much can a Jeep Wrangler tow?', a: '2,000 lb as a two-door and 3,500 lb as a four-door in most years. From 2024, a four-door Rubicon with the automatic and the 4.10 axle is rated at 5,000 lb, the most of any Wrangler.' },
+  { q: 'How much can a 2-door Wrangler tow?', a: '2,000 lb, in every year from 2012 to 2027, on both the JK and the JL.' },
+  { q: 'How much can a 4-door Wrangler Unlimited tow?', a: '3,500 lb. On the older JK (2012–2018) that needs the optional 3.73 or the 4.10 axle; a JK Unlimited with the standard 3.21 axle is rated at 2,000 lb.' },
+  { q: 'Which Wrangler tows 5,000 lb?', a: 'A 2024 or later four-door Rubicon with the 8-speed automatic and the 4.10 axle. Manual Rubicons and those with the 4.56 or 4.88 axles stay at 3,500 lb, as does every other four-door.' },
+  { q: 'How much can the Wrangler 4xe or Rubicon 392 tow?', a: '3,500 lb. Jeep\'s spec sheets never rate either above that, whatever some listings claim.' },
+  { q: 'How much can the Wrangler EcoDiesel tow?', a: '3,500 lb (2020–2023, four-door, automatic), the same as a gas four-door.' },
+];
+const sources = SHEETS.map(([y, url]) => ({ label: `Jeep: ${y} specifications, towing (Stellantis media)`, url }))
+  .concat([{ label: 'Jeep: 2016 Wrangler specifications, Canada (FCA Canada press kit)', url: 'https://www.fcapresskit.ca/2016/Contents/Text/PDFs/Jeep/Wrangler_Wrangler-Unlimited/CN_2016_JP_Wrangler_SP.pdf' }]);
+---
+<Guide
+  slug="jeep-wrangler-towing-capacity"
+  title="Jeep Wrangler Towing Capacity by Year (2012–2027): 2-Door, 4-Door, Rubicon 5,000 lb"
+  h1="Jeep Wrangler Towing Capacity"
+  description="Jeep Wrangler towing capacity by year from Jeep's spec sheets: 2,000 lb for a 2-door, 3,500 lb for a 4-door, and 5,000 lb for a 2024 or later 4-door Rubicon automatic with the 4.10 axle. JK axle rules, 4xe, 392 and EcoDiesel."
+  answer="A Jeep Wrangler tows <strong>2,000 lb as a two-door</strong> and <strong>3,500 lb as a four-door</strong>, in almost every year since 2012. The exception is a <strong>2024 or later four-door Rubicon with the automatic and the 4.10 axle</strong>, which Jeep rates at <strong>5,000 lb</strong>. The 4xe, the Rubicon 392 and the EcoDiesel are all rated at 3,500 lb, and an older JK four-door only reaches 3,500 lb with the 3.73 or 4.10 axle."
+  faq={faq} sources={sources} updated="2026-12-10"
+  about={['Jeep Wrangler', 'Towing capacity', 'SUV']}
+  briefInterest="Jeep Wrangler" briefHeading="Tell us what you want to tow"
+  relatedModels={['jeep-wrangler', 'jeep-gladiator']}
+  related={[{ href: '/used-suvs', label: 'All used SUVs in stock' }]}
+>
+  <h2>Wrangler towing capacity by year</h2>
+  <TowChart
+    caption="Maximum trailer weight rating from Jeep's specification sheet for each model year. 2-door figures are from the engine sections, 4-door figures from the towing tables. 2016 2-door from Jeep's Canadian sheet, which matches the US figures in every other year."
+    columns={['Max', '2-door', '4-door', '4xe', 'Rubicon 392', '3.0 EcoDiesel']}
+    rows={rows}
+    noteHeading="What the maximum needs"
+  />
+
+  <h2>Two-door vs. four-door</h2>
+  <p>The body is the biggest single factor. Every two-door Wrangler, JK or JL, any engine, is rated at 2,000 lb: enough for a small utility trailer or a pair of dirt bikes. The longer four-door is rated at 3,500 lb, which covers a small boat or a light pop-up camper. If you are shopping a used Wrangler partly to tow, start with the four-door.</p>
+
+  <h2>The JK axle catch (2012–2018)</h2>
+  <p>On the older JK four-door, the 3,500 lb rating depends on the rear axle. Jeep's tables rate an Unlimited with the standard 3.21 axle at only 2,000 lb, the same as a two-door; the optional 3.73 axle or a Rubicon's 4.10 is needed for 3,500 lb. Jeep's 2018 JK brochure ties that rating to the factory Max Tow package. The axle ratio is on the original window sticker, so ask for it before you buy a JK to tow.</p>
+
+  <h2>Which Wrangler tows 5,000 lb?</h2>
+  <p>Only a 2024 or later four-door Rubicon with the 8-speed automatic and the 4.10 axle. Jeep's tables keep the manual Rubicon, and Rubicons with the 4.56 or 4.88 axles that come with the larger-tire packages, at 3,500 lb. Sahara, Sport and Willys four-doors stay at 3,500 lb too. If you need 5,000 lb or more regularly, the Wrangler-based <a href="/guides/jeep-gladiator-towing-capacity">Gladiator pickup tows up to 7,700 lb</a>.</p>
+
+  <h2>4xe, 392 and EcoDiesel</h2>
+  <ul>
+    <li><strong>Wrangler 4xe (2021 on):</strong> 3,500 lb. The plug-in hybrid's extra weight and battery do not raise the rating.</li>
+    <li><strong>Rubicon 392 (2021 on):</strong> 3,500 lb, despite the 6.4 V8. It is built for speed and rock crawling, not trailers.</li>
+    <li><strong>3.0 EcoDiesel (2020–2023):</strong> 3,500 lb on the four-door automatic.</li>
+  </ul>
+
+  <h2>Before you tow with a used Wrangler</h2>
+  <ul>
+    <li>Check for a factory hitch and wiring: Jeep sold the Trailer Tow Group as an option.</li>
+    <li>On a JK, confirm the axle ratio; on a 2024 or later Rubicon, confirm the automatic and 4.10 axle if you are counting on 5,000 lb.</li>
+    <li>Run the VIN for open recalls, and read our <a href="/guides/used-jeep-wrangler-years-to-avoid">Wrangler years to avoid</a> guide for the ones that matter.</li>
+  </ul>
+</Guide>
