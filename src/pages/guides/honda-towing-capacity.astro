@@ -1,0 +1,92 @@
+---
+// Lookup guide: Honda towing capacity by model and year (2016–2026), from the
+// hondanews.com Specifications & Features pages and Honda owner's manuals.
+// Research: docs/research/japanese-brands-sources.md (towing section).
+import Guide from '../../layouts/Guide.astro';
+import { num } from '../../lib/format';
+
+const hn = (p: string) => `https://hondanews.com/en-US/honda-automobiles/releases/${p}`;
+const om = (code: string) => `https://techinfo.honda.com/rjanisis/pubs/OM/AH/${code}/enu/${code}.pdf`;
+// [model, years, AWD / max lb, 2WD lb (null = AWD only, undefined = n/a), notes]
+const rows: [string, string, number | null, number | null | undefined, string][] = [
+  ['Pilot', '2016–2026', 5000, 3500, 'Every year; AWD needed for 5,000'],
+  ['Passport', '2019–2022', 5000, 3500, 'AWD with the accessory towing equipment'],
+  ['Passport', '2023–2026', 5000, null, 'AWD on every trim'],
+  ['Ridgeline', '2017–2020', 5000, 3500, 'AWD; RT 2WD rated 3,500'],
+  ['Ridgeline', '2021–2026', 5000, null, 'AWD standard; integrated Class III hitch with 7-pin connector'],
+  ['Odyssey', '2016–2017', 3500, undefined, 'All trims'],
+  ['Odyssey', '2018–2019', 3500, undefined, 'Touring and Elite; LX, EX, EX-L 3,000'],
+  ['Odyssey', '2020–2026', 3500, undefined, 'All trims'],
+  ['CR-V (gas)', '2016–2026', 1500, undefined, 'All trims'],
+  ['CR-V Hybrid', '2023–2026', 1000, undefined, 'No rating on 2020–2022 CR-V Hybrid'],
+  ['Accord', '2016–2017', 1000, undefined, 'Gas sedan'],
+  ['Accord', '2018–2022', 1000, undefined, '2.0 turbo only; 1.5 turbo not designed to tow'],
+];
+const cell = (v: number | null | undefined) => (v === null ? 'AWD only' : v === undefined ? '—' : `${num(v)} lb`);
+
+const faq = [
+  { q: 'How much can a Honda Pilot tow?', a: '5,000 lb with all-wheel drive and 3,500 lb with two-wheel drive, in every model year from 2016 to 2026. Honda says towing requires accessory towing equipment.' },
+  { q: 'How much can a Honda Ridgeline tow?', a: '5,000 lb. From 2021 every Ridgeline is AWD and rated at 5,000 lb; 2017–2020 two-wheel-drive models are rated at 3,500 lb.' },
+  { q: 'How much can a Honda Passport tow?', a: '5,000 lb with AWD. The 2019–2022 front-drive Passport is rated at 3,500 lb; from 2023 every Passport is AWD.' },
+  { q: 'How much can a Honda Odyssey tow?', a: '3,500 lb, except 2018–2019 LX, EX and EX-L models, which are rated at 3,000 lb (the Touring and Elite stay at 3,500).' },
+  { q: 'Can a Honda CR-V tow?', a: 'Lightly: the gas CR-V is rated at 1,500 lb in every year from 2016 to 2026. The CR-V Hybrid has a 1,000 lb rating from 2023; Honda listed no rating for the 2020–2022 hybrid.' },
+  { q: 'Can a Honda Civic, Accord or HR-V tow?', a: 'Honda\'s owner\'s manuals say the Civic and HR-V are not designed to tow a trailer. The Accord was rated at 1,000 lb through 2022 (2.0 turbo only from 2018); the 2023 and later Accord manuals say it is not designed to tow.' },
+];
+const sources = [
+  { label: 'Honda: 2016 Pilot specifications', url: hn('2016-honda-pilot-specifications-and-features') },
+  { label: 'Honda: 2026 Pilot specifications', url: hn('release-14c469388b7fed5af247fc02e2009aa7-2026-honda-pilot-specifications-features') },
+  { label: 'Honda: 2023 Pilot press kit (transmission cooler no longer required)', url: 'https://hondanews.com/en-US/releases/release-4e58b4e0fcd795affa5685a66a252ccf-2023-honda-pilot-press-kit' },
+  { label: 'Honda: 2017 Ridgeline specifications', url: hn('release-e176e4fdb4f8461e9b0f2ce3ce23b49b-2017-honda-ridgeline-u-s-specifications-features') },
+  { label: 'Honda: 2022 Ridgeline specifications', url: hn('release-5a5ddb882af3d7df640d387a53001f34-2022-honda-ridgeline-specifications-and-features') },
+  { label: 'Honda: 2026 Ridgeline specifications', url: hn('release-cc341be273b56f82f9ccdc8fe2000550-2026-honda-ridgeline-specifications-features') },
+  { label: 'Honda: 2021 Passport specifications', url: hn('release-d872fdc4436f5e7769b9cac030031972-2021-passport-specifications-features') },
+  { label: 'Honda: 2026 Passport specifications', url: hn('release-23f31490f1d4a2c6ce015fc1f108bf72-2026-honda-passport-specifications-features') },
+  { label: 'Honda: 2018 Odyssey specifications', url: hn('release-0768583a802044d9b9b1d7f1849f5fb1-2018-honda-odyssey-specifications-features') },
+  { label: 'Honda: 2026 Odyssey specifications', url: hn('release-5f9c753ac34573a2867fe50f480e53b1-2026-honda-odyssey-specifications-features') },
+  { label: 'Honda: 2016 CR-V specifications', url: hn('release-5f53bfb47c084893bac26f6dbd80d9f0-2016-honda-cr-v-specifications-features') },
+  { label: 'Honda: 2020 CR-V specifications (Hybrid not rated)', url: hn('release-168a00342ac55d54baad38f03e0073e2-2020-cr-v-specifications-features') },
+  { label: 'Honda: 2024 CR-V specifications', url: hn('release-13f25e90cfe47cd58453f1f710054868-2024-honda-cr-v-specifications-features') },
+  { label: 'Honda: 2017 Accord owner\'s manual (towing)', url: om('AT2A1717OM') },
+  { label: 'Honda: 2018 Accord owner\'s manual (towing by engine)', url: om('ATVA1818OM') },
+  { label: 'Honda: 2023 Accord owner\'s manual (not designed to tow)', url: 'https://techinfo.honda.com/rjanisis/pubs/OM/AH/A30A2323IOM/enu/details/131244047-407300.html' },
+  { label: 'Honda: 2017 HR-V owner\'s manual (not designed to tow)', url: om('AT7A1717OM') },
+  { label: 'Honda: 2016 Civic Sedan owner\'s guide (not designed to tow)', url: 'https://techinfo.honda.com/rjanisis/pubs/QS/AH/ATBA1616OG/enu/ATBA1616OG.pdf' },
+  { label: 'Honda: 2018 Odyssey press kit (3,000 lb 9-speed, 3,500 lb 10-speed)', url: 'https://hondanews.com/en-US/releases/release-0e75ee33169e4177adcb72bf6ee10064-2018-honda-odyssey-press-kit-overview' },
+];
+---
+<Guide
+  slug="honda-towing-capacity"
+  title="Honda Towing Capacity by Model and Year (Pilot, Ridgeline, Passport, Odyssey, CR-V)"
+  h1="Honda Towing Capacity by Model"
+  description="Honda towing capacity by model and year from Honda's spec sheets: Pilot, Passport and Ridgeline 5,000 lb with AWD (3,500 lb 2WD), Odyssey 3,500 lb, CR-V 1,500 lb, CR-V Hybrid 1,000 lb. Civic and HR-V are not designed to tow."
+  answer="The Hondas that tow the most are the <strong>Pilot, Passport and Ridgeline, all rated at 5,000 lb with all-wheel drive</strong> (3,500 lb with two-wheel drive), in every year since 2016. The <strong>Odyssey tows 3,500 lb</strong> (3,000 lb on some 2018–2019 trims), the <strong>CR-V 1,500 lb</strong> and the <strong>CR-V Hybrid 1,000 lb</strong> (from 2023). Honda says the <strong>Civic and HR-V are not designed to tow</strong>, and the Accord stopped carrying a rating after 2022."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Honda', 'Towing capacity', 'Honda Pilot', 'Honda Ridgeline']}
+  briefInterest="Honda SUV or truck" briefHeading="Tell us what you want to tow"
+  related={[{ href: '/used-suvs', label: 'Used SUVs in stock' }, { href: '/used-japanese-cars', label: 'Used Hondas and other Japanese cars' }]}
+>
+  <h2>Honda towing capacity by model and year</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">From the Specifications &amp; Features page Honda publishes for each model year, and Honda owner's manuals for the cars. Honda's footnotes say towing requires accessory towing equipment (a hitch, harness and hitch ball), and on the Odyssey also trailer brakes.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Years</th><th scope="col">Max (AWD)</th><th scope="col">2WD / FWD</th><th scope="col">Notes</th></tr></thead>
+      <tbody>{rows.map(([m, y, mx, two, n]) => <tr><th scope="row">{m}</th><td>{y}</td><td><strong>{cell(mx)}</strong></td><td>{cell(two)}</td><td>{n}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>"—" in the 2WD column means the model has a single rating regardless of drive. The Civic and HR-V are left out: their owner's manuals say they are not designed to tow a trailer.</p>
+
+  <h2>Pilot, Passport or Ridgeline: which tows best?</h2>
+  <p>On paper they tie at 5,000 lb with all-wheel drive. The differences are practical. The <strong>Ridgeline</strong> has had an integrated Class III hitch with a 7-pin connector as standard since 2021, plus an open bed for gear. The three-row <strong>Pilot</strong> is the family choice; Honda's 2023 press kit notes that a dealer-installed transmission cooler accessory is no longer required for it to reach its maximum, so on older Pilots ask whether one was fitted. The two-row <strong>Passport</strong> is the shortest and easiest to park. With two-wheel drive, any of them drops to 3,500 lb.</p>
+
+  <h2>Odyssey: the 2018–2019 split</h2>
+  <p>The Odyssey is rated at 3,500 lb in most years, but for 2018 and 2019 Honda rated the LX, EX and EX-L at 3,000 lb and only the Touring and Elite, which had the 10-speed automatic, at 3,500 lb. Honda's Odyssey footnote also requires surge-type or electric trailer brakes and the accessory towing package.</p>
+
+  <h2>Small Hondas and towing</h2>
+  <ul>
+    <li><strong>CR-V:</strong> 1,500 lb (gas), enough for a small utility trailer but not a camper.</li>
+    <li><strong>CR-V Hybrid:</strong> 1,000 lb from 2023; the 2020–2022 hybrid has no rating.</li>
+    <li><strong>Accord:</strong> 1,000 lb through 2022 (2.0 turbo only from 2018); not rated from 2023.</li>
+    <li><strong>Civic and HR-V:</strong> not designed to tow; Honda warns that attempting it can void the warranty.</li>
+  </ul>
+  <p>Need more than 5,000 lb? See our <a href="/guides/toyota-towing-capacity">Toyota towing chart</a> (Tacoma up to 6,800 lb, Tundra up to 12,000 lb) or the <a href="/guides/jeep-grand-cherokee-towing-capacity">Grand Cherokee towing chart</a>.</p>
+</Guide>

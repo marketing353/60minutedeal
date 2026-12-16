@@ -48,3 +48,21 @@ luxury brand and ownership 5.2K / 8.6K. Maintenance-light and key-fob how-tos
 - Honda–Nissan MOU Dec 23, 2024; terminated Feb 13, 2025.
 - 2025 US sales: Toyota 2,147,811; Lexus 370,260; Honda 1,297,144; Acura 133,433;
   Nissan 873,307; Infiniti 52,846; Mazda 410,346; Subaru 643,591; Mitsubishi 94,754.
+
+## Toyota and Honda towing
+- Toyota: pressroom.toyota.com model-year releases (2016–2026) and toyota.com eBrochures
+  (`https://www.toyota.com/content/dam/toyota/brochures/pdf/<year>/<model>_ebrochure.pdf`), 2020–2026.
+  Checked against the brochure tables: Tacoma 2021 6,800 / 2024 6,500 (Double Cab 6,400,
+  Limited 6,300, Trailhunter/TRD Pro 6,000, SR 3,500); Tundra 2022 SR5 12,000; Sequoia 2021 7,400,
+  2023 9,520; RAV4 2021 1,500 / Hybrid 1,750 / Adventure & TRD Off-Road 3,500 / Prime 2,500;
+  Highlander 2024 5,000 / Hybrid 3,500; Grand Highlander 5,000 / Hybrid 3,500; Sienna 3,500.
+- 4Runner 5,000: sources read for 2016, 2017, 2020, 2022–2024 (2018, 2019, 2021 not fetched directly).
+- 2026 Sequoia: release 9,520 vs eBrochure "up to 9500"; the page uses 9,520.
+- Camry: 2016–2017 owner's manuals "Toyota does not recommend towing"; later years unverified, so
+  the page does not give a rating for them.
+- Honda: hondanews.com "Specifications & Features" page for every model year; owner's manuals at
+  techinfo.honda.com for Accord, Civic and HR-V towing wording. Pilot/Passport/Ridgeline 5,000 AWD,
+  3,500 2WD; Odyssey 3,500 (2018–2019 LX/EX/EX-L 3,000); CR-V 1,500, Hybrid 1,000 from 2023
+  ("NA" 2020–2022); Accord 1,000 to 2022 (2.0T only from 2018), not designed to tow from 2023.
+- Unverified, left out: Highlander 4-cyl and Hybrid 2016–2019, RAV4 2019 and 2025, Tundra 4.6 V8,
+  pre-2021 Tacoma 4-cyl rating, 2016 HR-V manual, 2026 Accord manual.
