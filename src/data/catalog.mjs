@@ -69,10 +69,15 @@ export const MAKES = [
 ];
 export const makeFor = (v) => MAKES.find((m) => m.match(v));
 
+// Japanese makes, matched case-insensitively against the feed's make field.
+export const JAPANESE = ['toyota', 'lexus', 'scion', 'honda', 'acura', 'nissan', 'infiniti', 'mazda', 'subaru', 'mitsubishi', 'suzuki'];
+
 // Body-type hubs. Matching uses the dealer feed's body / fuel fields.
 export const BODIES = [
   { slug: 'used-trucks', label: 'Used Trucks', short: 'trucks', match: (v) => /truck|pickup/i.test(v.body) },
   { slug: 'used-suvs', label: 'Used SUVs', short: 'SUVs', match: (v) => /suv|sport utility/i.test(v.body + ' ' + v.bodyStyle) },
   { slug: 'used-minivans', label: 'Used Minivans', short: 'minivans', match: (v) => /^van$|minivan|passenger van/i.test(v.body + ' ' + v.bodyStyle) },
   { slug: 'used-hybrids-phevs', label: 'Used Hybrids, Plug-in Hybrids & EVs', short: 'hybrids, plug-ins and EVs', match: (v) => /hybrid|electric/i.test(v.fuel) },
+  // Not a body type but a make group; it reuses the body hub (stock list + copy).
+  { slug: 'used-japanese-cars', label: 'Used Japanese Cars', short: 'Japanese cars', match: (v) => JAPANESE.includes(String(v.make || '').toLowerCase()) },
 ];

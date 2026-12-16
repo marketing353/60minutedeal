@@ -67,4 +67,20 @@ export const BODY_CONTENT: Record<string, {
       { label: 'Bureau of Automotive Repair: Smog Check', url: 'https://www.bar.ca.gov/smog-check' },
     ],
   },
+  'used-japanese-cars': {
+    h1: 'Used Japanese Cars for Sale in Simi Valley',
+    intro: 'Every used Toyota, Honda, Lexus, Acura, Nissan, Mazda, Subaru and Mitsubishi on the lot. They come in as trade-ins at this Chrysler Dodge Jeep Ram store, and are sold under the same advertised-price rules as the Jeeps and Rams.',
+    sections: [
+      { h: 'Why buy a used Japanese car from a Jeep dealer?', html: '<p>A trade-in does not have to match the brand on the sign. When a clean Camry, CR-V or Tacoma comes in, it can be sold here like any other used car, and because this store does not sell those brands new, nobody has a reason to steer you to a new one instead. You get the same advertised-price rules, the same paperwork and, on cars priced at $50,000 or less, the same <a href="/guides/california-cars-act-used-car-buyers">3-day cancellation right under the CARS Act</a>.</p>' },
+      { h: 'What to check on a used Toyota or Honda', html: '<ul><li><strong>Hybrids</strong> (Prius, Camry, RAV4, CR-V and Accord Hybrid): ask whether the hybrid battery is still under warranty; the exact term is in that car\'s warranty booklet, and California coverage can be longer.</li><li><strong>Recalls</strong>: each vehicle page lists the NHTSA recalls for its model year; ask for proof the work was done.</li><li><strong>Service records</strong>: these cars last a long time when the oil and transmission fluid are changed on schedule, so the records matter more than the badge.</li></ul>' },
+    ],
+    faq: [
+      { q: 'Do you have used Toyotas and Hondas in stock?', a: 'Often, as trade-ins. The list at the top of this page is rebuilt from the dealer feed every day, so what you see is what is on the lot.' },
+      { q: 'Does the factory warranty transfer on a used Toyota or Honda?', a: 'Ask for the in-service date and mileage, then check the remaining coverage in that car\'s warranty booklet: it applies to the car, so time and miles left on it count for the next owner too.' },
+    ],
+    sources: [
+      { label: 'NHTSA recalls by vehicle', url: 'https://www.nhtsa.gov/recalls' },
+      { label: 'fueleconomy.gov: compare hybrids', url: 'https://www.fueleconomy.gov/feg/findacar.shtml' },
+    ],
+  },
 };
