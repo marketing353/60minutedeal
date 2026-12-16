@@ -1,0 +1,77 @@
+---
+// Lookup guide: where Toyota and Lexus models sold in the US are built, from Toyota's
+// own plant lists and press releases, plus the Cars.com 2026 American-Made Index.
+// Research: docs/research/japanese-brands-sources.md.
+import Guide from '../../layouts/Guide.astro';
+
+const TOYOTA_US = 'https://global.toyota/pages/global_toyota/sustainability/contribution/2026_contribution_us_02.pdf';
+// [model, plant, state/country, Cars.com 2026 American-Made Index rank (of 86) or '']
+const rows: [string, string, string, string][] = [
+  ['Camry (Hybrid)', 'Georgetown (TMMK)', 'Kentucky, US', '#11'],
+  ['RAV4 Hybrid', 'Georgetown (TMMK); Cambridge and Woodstock (TMMC)', 'Kentucky, US; Ontario, Canada', '—'],
+  ['Highlander and Highlander Hybrid', 'Princeton (TMMI)', 'Indiana, US', '#41 / #53'],
+  ['Grand Highlander and Hybrid', 'Princeton (TMMI)', 'Indiana, US', '#40 / #46'],
+  ['Sienna (Hybrid)', 'Princeton (TMMI)', 'Indiana, US', '#45'],
+  ['Lexus TX (incl. Hybrid, PHEV)', 'Princeton (TMMI)', 'Indiana, US', '#7 (TX 350)'],
+  ['Tundra and Tundra Hybrid', 'San Antonio (TMMTX)', 'Texas, US', '#19 / #49'],
+  ['Sequoia (Hybrid)', 'San Antonio (TMMTX)', 'Texas, US', '#48'],
+  ['Corolla', 'Blue Springs (TMMMS)', 'Mississippi, US (Cars.com: or Aichi, Japan)', '#56'],
+  ['Corolla Cross and Hybrid', 'Huntsville (Mazda Toyota Manufacturing)', 'Alabama, US', '#54 / #20'],
+  ['Lexus RX 350, 350h, 500h', 'Cambridge (TMMC)', 'Ontario, Canada', '—'],
+  ['Lexus NX and NX Hybrid', 'Cambridge (TMMC)', 'Ontario, Canada', '—'],
+  ['Tacoma', 'Tijuana (TMMBC) and Apaseo el Grande', 'Baja California and Guanajuato, Mexico', '—'],
+];
+
+const faq = [
+  { q: 'Is Toyota an American company?', a: 'No. Toyota Motor Corporation is Japanese, but it builds a large share of its US-market vehicles here: Toyota says it assembles about half of the vehicles it sells in the US in the US, and 76 percent in North America.' },
+  { q: 'Are Toyotas made in America?', a: 'Many are. The Camry, Highlander, Grand Highlander, Sienna, Tundra, Sequoia, Corolla, Corolla Cross and Lexus TX are assembled in Kentucky, Indiana, Texas, Mississippi or Alabama, from Toyota\'s 2026 US plant list.' },
+  { q: 'Where is the Toyota Tacoma made?', a: 'In Mexico, at Toyota\'s plants in Baja California and Guanajuato. In July 2026 Toyota announced that Tacoma production will move from Baja California to its expanded San Antonio, Texas plant over about four years.' },
+  { q: 'Where is the Toyota Camry made?', a: 'In Georgetown, Kentucky, Toyota\'s first and largest US plant (opened 1986). The Camry, now hybrid-only, ranks #11 in Cars.com\'s 2026 American-Made Index.' },
+  { q: 'Where is the Toyota RAV4 made?', a: 'The current RAV4 Hybrid is built in Georgetown, Kentucky, and at Toyota\'s plants in Ontario, Canada.' },
+  { q: 'Which Toyota is the most American-made?', a: 'In Cars.com\'s 2026 American-Made Index, the Lexus TX 350 (Princeton, Indiana) ranks highest of any Toyota or Lexus, at #7 of 86. The Camry is next at #11.' },
+];
+const sources = [
+  { label: 'Toyota Motor Corp.: Country Contribution, United States (September 2026), US plants and models', url: TOYOTA_US },
+  { label: 'Toyota: hybrid production investment (Nov 18, 2025), share of US sales assembled in the US and North America', url: 'https://pressroom.toyota.com/?p=111192' },
+  { label: 'Toyota: $3.6B San Antonio expansion (July 6, 2026), Tundra, Sequoia and Tacoma move', url: 'https://pressroom.toyota.com/?p=115849' },
+  { label: 'Toyota Canada: Canadian production of the 6th-generation RAV4 (Jan 23, 2026)', url: 'https://media.toyota.ca/en/releases/2026/toyota-starts-canadian-production-of-the-all-new-6th-generation-.html' },
+  { label: 'Toyota: North American operations map (Tacoma plants in Mexico)', url: 'https://www.toyota.com/usa/operations' },
+  { label: 'Cars.com: 2026 American-Made Index', url: 'https://www.cars.com/american-made-index/' },
+  { label: 'NHTSA: American Automobile Labeling Act reports (parts content by model)', url: 'https://www.nhtsa.gov/part-583-american-automobile-labeling-act-reports' },
+  { label: 'NHTSA: VIN decoder (vPIC)', url: 'https://vpic.nhtsa.dot.gov/decoder/' },
+];
+---
+<Guide
+  slug="where-are-toyotas-made"
+  title="Where Are Toyotas Made? US Plants by Model (Is Toyota American Made?)"
+  h1="Where Are Toyotas Made?"
+  description="Where Toyotas sold in the US are made, model by model, from Toyota's own plant lists: Camry in Kentucky, Highlander and Sienna in Indiana, Tundra in Texas, Corolla in Mississippi, Tacoma in Mexico. About half are assembled in the US."
+  answer="Toyota is a Japanese company, but <strong>about half of the Toyotas sold in the US are assembled in the US</strong>, and <strong>76 percent in North America</strong> (Toyota, 2025). The <strong>Camry</strong> is built in Kentucky, the <strong>Highlander, Grand Highlander and Sienna</strong> in Indiana, the <strong>Tundra and Sequoia</strong> in Texas, the <strong>Corolla</strong> in Mississippi and the <strong>Corolla Cross</strong> in Alabama. The <strong>RAV4 Hybrid</strong> comes from Kentucky and Canada and the <strong>Tacoma</strong> from Mexico."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Toyota', 'Automotive manufacturing', 'Lexus']}
+  briefInterest="Toyota" briefHeading="Shopping for a US-built Toyota?"
+  related={[{ href: '/used-japanese-cars', label: 'Used Toyotas and other Japanese cars in stock' }]}
+>
+  <h2>Where each Toyota and Lexus is built</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Plants and models from Toyota's September 2026 US plant list, Toyota Canada and Toyota's operations map. The last column is the model's rank of 86 in Cars.com's 2026 American-Made Index, which weighs assembly location, parts, engines, transmissions and US manufacturing jobs; "—" means not ranked.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Plant</th><th scope="col">Where</th><th scope="col">Cars.com rank</th></tr></thead>
+      <tbody>{rows.map(([m, p, w, r]) => <tr><th scope="row">{m}</th><td>{p}</td><td>{w}</td><td>{r}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>Models that appear on none of these lists, such as the 4Runner and the Prius, are imported. Toyota also builds engines, transmissions and hybrid parts in the US: in Huntsville, Alabama; Buffalo, West Virginia; Jackson, Tennessee; and Troy, Missouri; and batteries in Liberty, North Carolina.</p>
+
+  <h2>Is Toyota American made?</h2>
+  <p>The company is Japanese, headquartered in Toyota City, but its US manufacturing is large: Toyota lists 11 manufacturing plants across the US and more than 36 million vehicles assembled here since 1986. A US-assembled car still uses parts from around the world, which is why rankings like Cars.com's look at parts, engines and transmissions as well as the final assembly plant. On new cars, the label required by the American Automobile Labeling Act shows each model's US and Canadian parts share; for a used car, look the model year up in NHTSA's yearly AALA list.</p>
+
+  <h2>Is a US-built Toyota better than a Japanese-built one?</h2>
+  <p>The big reliability studies rate models, not factories, and we found no published data showing a quality difference by plant. Toyota models built in the US, Canada and Mexico all sit near the top of iSeeCars' 2026 longevity ranking. For a used car, the maintenance record matters far more than the plant. See <a href="/guides/how-long-do-toyotas-last">how long Toyotas last</a> for model-by-model lifespan figures.</p>
+
+  <h2>How to tell where a used Toyota was built</h2>
+  <ul>
+    <li><strong>The VIN:</strong> the first character shows the country of final assembly: 1, 4 or 5 for the US, 2 for Canada, 3 for Mexico and J for Japan.</li>
+    <li><strong>The door-jamb label:</strong> the federal certification label names the manufacturer and the month and year the car was built.</li>
+    <li>Every car on our lot has its VIN on its page, so you can check before you visit.</li>
+  </ul>
+</Guide>

@@ -1,0 +1,81 @@
+---
+// Lookup guide: how long Hondas last, by model, from the iSeeCars 2026 Longest
+// Lasting Cars study (modeled chance of reaching 250,000 miles), with reliability
+// context from Consumer Reports and J.D. Power. Research: docs/research/japanese-brands-sources.md.
+import Guide from '../../layouts/Guide.astro';
+
+const AVG = 5.4; // iSeeCars 2026: average vehicle's chance of reaching 250,000 miles
+// [model, % chance of reaching 250k, segment average it is compared with, note]
+const rows: [string, number, string][] = [
+  ['Honda Accord Hybrid', 18.5, '#10 overall; best non-Toyota/Lexus vehicle'],
+  ['Honda HR-V', 17.6, '#11 overall; #1 subcompact SUV'],
+  ['Honda Civic', 15.0, '#15 overall; #1 compact car'],
+  ['Honda Pilot', 14.3, '#16 overall'],
+  ['Honda Ridgeline', 13.7, '#17 overall; #2 midsize pickup'],
+  ['Honda Civic Hatchback', 13.2, '#18 overall'],
+  ['Honda CR-V', 12.7, '#21 overall; #1 compact SUV'],
+  ['Honda Odyssey', 10.7, '#27 overall'],
+  ['Honda Accord', 8.4, '#13 passenger car'],
+];
+const acura: [string, number][] = [['Acura MDX', 13.1], ['Acura ILX', 12.4], ['Acura RDX', 6.7]];
+const x = (p: number) => `${(p / AVG).toFixed(1)}×`;
+
+const faq = [
+  { q: 'How many miles does a Honda last?', a: 'Hondas are the third most likely brand to reach 250,000 miles, after Toyota and Lexus: iSeeCars puts the chance at 13.3% across the lineup, about 2.5 times the 5.4% average for all vehicles.' },
+  { q: 'How long does a Honda Civic last?', a: 'The Civic sedan has a 15.0% chance of reaching 250,000 miles, the best of any compact car and 2.8 times the average vehicle. The Civic Hatchback is close behind at 13.2%.' },
+  { q: 'How long does a Honda Accord last?', a: 'The gas Accord has an 8.4% chance of reaching 250,000 miles. The Accord Hybrid more than doubles that, at 18.5%, the 10th-best result of any vehicle in iSeeCars\' 2026 study.' },
+  { q: 'How long does a Honda CR-V last?', a: 'The CR-V has a 12.7% chance of reaching 250,000 miles, the best of any compact SUV and about four times that segment\'s average.' },
+  { q: 'How long does a Honda Pilot or Odyssey last?', a: 'The Pilot has a 14.3% chance of reaching 250,000 miles and the Odyssey 10.7%, roughly two to three times the 5.4% average.' },
+  { q: 'Are Hondas reliable?', a: 'Yes. Honda is first in Consumer Reports\' December 2026 brand reliability ranking (64 out of 100), the first time Honda has topped it since the ranking began in 2002. J.D. Power\'s 2026 dependability study, which counts problems on three-year-old cars including infotainment complaints, put Honda at 211 problems per 100 vehicles, slightly worse than the 204 average.' },
+  { q: 'What about the Honda head gasket problem?', a: 'Honda has acknowledged cylinder head gasket problems on Accord, Civic and CR-V models from 2016 to 2026 and extended the head gasket warranty to 10 years from purchase or 150,000 miles, whichever comes first (Consumer Reports). Consumer Reports found Honda\'s rate of head gasket issues no higher than the all-brand average. On a used one, ask whether the repair was done.' },
+];
+const sources = [
+  { label: 'iSeeCars: Longest Lasting Cars Study, 2026 (chance of reaching 250,000 miles)', url: 'https://www.iseecars.com/longest-lasting-cars-study' },
+  { label: 'iSeeCars: Longest Lasting Car Brands Study, 2026', url: 'https://www.iseecars.com/longest-lasting-car-brands-study' },
+  { label: 'iSeeCars: Longest-lasting SUVs (segment leaders)', url: 'https://www.iseecars.com/articles/longest-lasting-suvs-the-top-models-and-brands' },
+  { label: 'Consumer Reports: Who Makes the Most Reliable Cars (December 2026), incl. Honda head gasket note', url: 'https://www.consumerreports.org/cars/car-reliability-owner-satisfaction/who-makes-the-most-reliable-cars-a7824554938/' },
+  { label: 'J.D. Power 2026 U.S. Vehicle Dependability Study (release text via AutoInformed)', url: 'https://autoinformed.com/j-d-power-vehicle-dependability-problems-at-new-highs/' },
+];
+---
+<Guide
+  slug="how-long-do-hondas-last"
+  title="How Long Do Hondas Last? Miles by Model (Civic, Accord, CR-V, Pilot)"
+  h1="How Long Do Hondas Last?"
+  description="How long Hondas last, by model: chance of reaching 250,000 miles from iSeeCars' 2026 study. Accord Hybrid 18.5%, HR-V 17.6%, Civic 15.0%, CR-V 12.7%, Accord 8.4%, against a 5.4% average. Plus the head gasket question."
+  answer="A Honda has a <strong>13.3% chance of reaching 250,000 miles</strong>, about 2.5 times the 5.4% average and third among all brands (iSeeCars, 2026). By model: <strong>Accord Hybrid 18.5%</strong>, <strong>HR-V 17.6%</strong>, <strong>Civic 15.0%</strong>, <strong>Pilot 14.3%</strong>, <strong>CR-V 12.7%</strong>, <strong>Odyssey 10.7%</strong> and the gas <strong>Accord 8.4%</strong>. Every Honda in the study beats the average."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Honda', 'Vehicle reliability', 'Used car']}
+  briefInterest="Honda" briefHeading="Want a Honda with plenty of miles left?"
+  related={[{ href: '/used-japanese-cars', label: 'Used Hondas and other Japanese cars in stock' }]}
+>
+  <h2>Honda lifespan by model</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Chance of reaching 250,000 miles, iSeeCars Longest Lasting Cars Study (September 2026). It models survival from the average odometer reading at each age across more than 395 million cars; models discontinued before the 2022 model year are left out. All-vehicle average: {AVG}%.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Chance of 250,000+ miles</th><th scope="col">vs. average</th><th scope="col">Where it ranks</th></tr></thead>
+      <tbody>{rows.map(([m, p, n]) => <tr><th scope="row">{m}</th><td><strong>{p.toFixed(1)}%</strong></td><td>{x(p)}</td><td>{n}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>Hondas lead three segments outright: the HR-V among subcompact SUVs, the CR-V among compact SUVs and the Civic among compact cars. The Accord Hybrid is the surprise: it is the highest-ranked vehicle in the whole study that is not a Toyota or a Lexus, and it more than doubles the gas Accord's figure.</p>
+
+  <h2>Honda vs. Toyota</h2>
+  <p>On lifespan, Toyota is ahead: 19.7% of Toyotas are expected to reach 250,000 miles against 13.3% of Hondas, mostly because Toyota's big trucks and SUVs (Sequoia, 4Runner, Tundra) score so high. Car for car the gap is small, and it flips in places: the Civic (15.0%) beats the Corolla (5.4%), and the HR-V and CR-V beat the RAV4 (7.9%). On predicted reliability of new models, Consumer Reports now puts Honda first and Toyota second, 64 to 63. Our <a href="/guides/how-long-do-toyotas-last">Toyota lifespan chart</a> has every Toyota model.</p>
+
+  <h2>Acura, Honda's luxury brand</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Same study. Acura ranks fourth of all brands at 9.5% and fourth in Consumer Reports' 2026 reliability ranking; the RDX leads luxury compact SUVs.</caption>
+      <thead><tr><th scope="col">Acura model</th><th scope="col">Chance of 250,000+ miles</th></tr></thead>
+      <tbody>{acura.map(([m, p]) => <tr><th scope="row">{m}</th><td>{p.toFixed(1)}%</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>Buying a high-mileage Honda</h2>
+  <ul>
+    <li><strong>Head gasket (2016–2026 Accord, Civic, CR-V):</strong> ask whether the head gasket repair has been done or is covered under Honda's 10-year/150,000-mile extension for that car.</li>
+    <li><strong>Maintenance Minder records:</strong> Hondas tell the driver when service is due; ask for the records that show it was done.</li>
+    <li><strong>Hybrids (Accord, CR-V, Civic Hybrid):</strong> check the hybrid battery's age and any remaining warranty in that car's booklet.</li>
+    <li><strong>Recalls:</strong> every car's page here lists its NHTSA recalls for the model year.</li>
+  </ul>
+  <p>How a car's mileage compares with its age matters as much as the total: see <a href="/guides/how-many-miles-is-too-many-for-a-used-car">how many miles is too many for a used car</a>.</p>
+</Guide>

@@ -1,0 +1,76 @@
+---
+// Lookup guide: where Honda and Acura models sold in the US are built, from Honda's
+// 2026 North America manufacturing FactBook and Honda press releases, plus the
+// Cars.com 2026 American-Made Index. Research: docs/research/japanese-brands-sources.md.
+import Guide from '../../layouts/Guide.astro';
+
+const FACTBOOK = 'https://hondanews.com/en-US/releases/digital-factbook-north-america-manufacturing';
+// [model, plant, where, Cars.com 2026 American-Made Index rank of 86]
+const rows: [string, string, string, string][] = [
+  ['Ridgeline', 'Lincoln', 'Alabama, US', '#5'],
+  ['Odyssey', 'Lincoln', 'Alabama, US', '#6'],
+  ['Passport', 'Lincoln', 'Alabama, US', '#10'],
+  ['Pilot', 'Lincoln', 'Alabama, US', '#32'],
+  ['Accord and Accord Hybrid', 'Marysville', 'Ohio, US', '#8 / #60'],
+  ['Acura Integra (incl. Type S)', 'Marysville', 'Ohio, US', '#18'],
+  ['Acura MDX (incl. Type S)', 'East Liberty', 'Ohio, US', '#9'],
+  ['Acura RDX', 'East Liberty (per Cars.com)', 'Ohio, US', '#16'],
+  ['CR-V and CR-V Hybrid', 'East Liberty; Greensburg; Alliston', 'Ohio and Indiana, US; Ontario, Canada', '#80 / #42'],
+  ['Civic Hatchback (and Hybrid)', 'Greensburg', 'Indiana, US', '#86 (Civic)'],
+  ['Civic Sedan, Si and Hybrid', 'Alliston', 'Ontario, Canada (Cars.com: or Yorii, Japan)', '#86 / #84 (Hybrid)'],
+  ['HR-V', 'Celaya', 'Guanajuato, Mexico', '—'],
+  ['Acura ADX', 'Celaya', 'Guanajuato, Mexico', '—'],
+];
+
+const faq = [
+  { q: 'Is Honda an American company?', a: 'No. Honda Motor Co. is Japanese, headquartered in Tokyo and founded in 1948. But it builds most of what it sells here in the US: more than 62% of the Honda and Acura vehicles sold in the US in 2025 were made in America, and nearly 99% in North America (Honda).' },
+  { q: 'Are Hondas made in America?', a: 'Most are. The Accord, CR-V, Civic Hatchback, Pilot, Passport, Odyssey and Ridgeline are built in Ohio, Indiana or Alabama, along with the Acura MDX and Integra. The HR-V and Acura ADX come from Mexico, and the Civic Sedan from Canada.' },
+  { q: 'Where is the Honda CR-V made?', a: 'At three plants: East Liberty, Ohio; Greensburg, Indiana; and Alliston, Ontario, Canada. The CR-V Hybrid is built at all three too.' },
+  { q: 'Where is the Honda Civic made?', a: 'The Civic Hatchback is built in Greensburg, Indiana; the Civic Sedan, Si and Civic Hybrid sedan in Alliston, Ontario. Cars.com also lists Yorii, Japan as a source for some Civics.' },
+  { q: 'Where is the Honda Accord made?', a: 'Only in Marysville, Ohio. Honda says the Accord, Acura Integra, MDX and RDX are produced exclusively in Ohio.' },
+  { q: 'Which Honda is the most American-made?', a: 'The Ridgeline, built in Lincoln, Alabama, ranks #5 of 86 in Cars.com\'s 2026 American-Made Index, the highest of any Honda. Honda had five of the top 10, more than any other brand.' },
+];
+const sources = [
+  { label: 'Honda: 2026 Digital FactBook, North America manufacturing (plants and models)', url: FACTBOOK },
+  { label: 'Honda: five vehicles in the top 10 of the Cars.com 2026 American-Made Index (June 23, 2026)', url: 'https://hondanews.com/en-US/honda-automobiles/releases/release-856480ac451cc93c91977bd2fd00085e-honda-tops-all-brands-with-five-vehicles-in-top-10-of-carscom-2026-american-made-index' },
+  { label: 'American Honda: 2026 US automobile business outlook (Jan 14, 2026)', url: 'https://hondanews.com/en-US/honda-corporate/releases/american-honda-offers-outlook-on-2026-us-automobile-business' },
+  { label: 'Honda: new Ohio plant announcement (Nov 2026), North American share of US sales', url: 'https://global.honda/en/newsroom/news/2026/c261110beng.html' },
+  { label: 'Cars.com: 2026 American-Made Index', url: 'https://www.cars.com/american-made-index/' },
+  { label: 'NHTSA: VIN decoder (vPIC)', url: 'https://vpic.nhtsa.dot.gov/decoder/' },
+  { label: 'NHTSA: American Automobile Labeling Act reports (parts content by model)', url: 'https://www.nhtsa.gov/part-583-american-automobile-labeling-act-reports' },
+];
+---
+<Guide
+  slug="where-are-hondas-made"
+  title="Where Are Hondas Made? US Plants by Model (Is Honda American Made?)"
+  h1="Where Are Hondas Made?"
+  description="Where Hondas sold in the US are made, model by model, from Honda's own plant list: Accord in Ohio, CR-V in Ohio, Indiana and Canada, Pilot, Odyssey and Ridgeline in Alabama, HR-V in Mexico. Over 62% are made in America."
+  answer="Honda is a Japanese company, but <strong>more than 62% of the Hondas and Acuras sold in the US in 2025 were made in America</strong>, and nearly 99% in North America (Honda). The <strong>Accord</strong> is built only in Ohio; the <strong>CR-V</strong> in Ohio, Indiana and Canada; the <strong>Pilot, Passport, Odyssey and Ridgeline</strong> in Alabama; the <strong>Civic Hatchback</strong> in Indiana and the <strong>Civic Sedan</strong> in Canada. The <strong>HR-V</strong> comes from Mexico."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Honda', 'Automotive manufacturing', 'Acura']}
+  briefInterest="Honda" briefHeading="Looking for an American-built Honda?"
+  related={[{ href: '/used-japanese-cars', label: 'Used Hondas and other Japanese cars in stock' }]}
+>
+  <h2>Honda and Acura plants by model</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Plants from Honda's 2026 North America manufacturing FactBook (Acura RDX from Cars.com and Honda's June 2026 release). Last column: rank of 86 in Cars.com's 2026 American-Made Index, which scores assembly, parts, engines, transmissions and US jobs; "—" means not ranked.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Plant</th><th scope="col">Where</th><th scope="col">Cars.com rank</th></tr></thead>
+      <tbody>{rows.map(([m, p, w, r]) => <tr><th scope="row">{m}</th><td>{p}</td><td>{w}</td><td>{r}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>Honda also builds the engines and transmissions for many of these models here: engines in Anna, Ohio, hybrid systems and CVTs in Russells Point, Ohio, and 10-speed automatics for the Pilot, Passport, Odyssey and MDX in Tallapoosa, Georgia.</p>
+
+  <h2>Is Honda American made?</h2>
+  <p>By where its cars are built, Honda is one of the most American automakers: Honda says its 62% US-made share of 2025 sales was the second-highest of any full-line automaker, and it had five of the top 10 vehicles in Cars.com's 2026 American-Made Index (Ridgeline, Odyssey, Accord, MDX, Passport). For Acura alone the figure is higher: more than 85% of Acuras sold in America in 2025 were made in America. Its Marysville, Ohio plant began building the Accord on November 1, 1982, the first US auto plant established by a Japanese automaker, and Honda announced a new $3 billion Ohio plant in November 2026.</p>
+
+  <h2>Why the Civic ranks last</h2>
+  <p>The Civic (#86) and Civic Hybrid (#84) sit at the bottom of Cars.com's index even though the hatchback is built in Indiana. The sedan comes from Canada and some Civics from Japan, and the index scores parts and powertrain sourcing as well as final assembly. The Ridgeline, Odyssey and Passport, all built in Alabama, rank near the top instead.</p>
+
+  <h2>Checking a used Honda's origin</h2>
+  <ul>
+    <li><strong>VIN first character:</strong> 1, 4 or 5 = United States, 2 = Canada, 3 = Mexico, J = Japan.</li>
+    <li><strong>Door-jamb label:</strong> the federal certification label names the manufacturer and the month and year of build.</li>
+    <li>Where it was built does not predict how long it lasts; the service record does. See <a href="/guides/how-long-do-hondas-last">how long Hondas last</a> for each model's lifespan figures.</li>
+  </ul>
+</Guide>

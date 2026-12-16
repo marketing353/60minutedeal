@@ -1,0 +1,99 @@
+---
+// Reference guide: every Japanese car brand sold in the US, who owns it, its luxury
+// brand, US plants and 2025 US sales. Facts from company profiles, shareholder
+// disclosures and year-end sales releases. Research: docs/research/japanese-brands-sources.md.
+import Guide from '../../layouts/Guide.astro';
+import { num } from '../../lib/format';
+
+// [brand, parent / ownership, founded + HQ of parent, builds in the US?, 2025 US sales]
+const brands: [string, string, string, string, number][] = [
+  ['Toyota', 'Toyota Motor Corp.', '1937, Toyota City', 'Yes: KY, IN, TX, MS, AL', 2147811],
+  ['Lexus', 'Toyota (luxury brand, US launch 1989)', '—', 'Yes: Lexus TX in Indiana', 370260],
+  ['Honda', 'Honda Motor Co.', '1948, Tokyo', 'Yes: OH, IN, AL', 1297144],
+  ['Acura', 'Honda (luxury brand, US launch 1986)', '—', 'Yes: MDX and Integra in Ohio', 133433],
+  ['Nissan', 'Nissan Motor Co. (Renault holds 17.1%)', '1933, Yokohama', 'Yes: Smyrna, TN; Canton, MS', 873307],
+  ['Infiniti', 'Nissan (luxury brand, US launch 1989)', '—', 'Yes: QX60 and QX65 in Tennessee', 52846],
+  ['Subaru', 'Subaru Corp. (Toyota holds 21.46%)', '1953, Tokyo', 'Yes: Lafayette, IN', 643591],
+  ['Mazda', 'Mazda Motor Corp. (Toyota holds 5.1%)', '1920, Hiroshima', 'Yes: CX-50 in Huntsville, AL (with Toyota)', 410346],
+  ['Mitsubishi', 'Mitsubishi Motors (Nissan holds 26.67%)', '1970, Tokyo', 'No: US plant closed 2015', 94754],
+];
+
+const faq = [
+  { q: 'What is Honda\'s luxury brand?', a: 'Acura. Honda launched it in the US on March 27, 1986, and Honda calls it the first luxury Japanese car brand. Acura sold 133,433 vehicles in the US in 2025.' },
+  { q: 'Is Acura owned by Honda?', a: 'Yes. Acura is Honda\'s luxury brand, not a separate company. Acuras are built in Honda plants: the MDX alongside the CR-V in East Liberty, Ohio, and the Integra alongside the Accord in Marysville, Ohio.' },
+  { q: 'Is Lexus owned by Toyota?', a: 'Yes. Lexus is Toyota\'s luxury brand; US dealers began selling the first two Lexus models, the LS 400 and ES 250, in September 1989. The US-built Lexus TX comes from Toyota\'s Princeton, Indiana plant, which also builds the Highlander and Sienna.' },
+  { q: 'Who owns Infiniti?', a: 'Nissan. Infiniti went on sale in the US on November 8, 1989, when its first 51 dealers opened.' },
+  { q: 'Does Toyota own Subaru or Mazda?', a: 'Not outright. Toyota is Subaru\'s largest shareholder with 21.46% (March 2026), and holds about 5% of both Mazda (5.1%) and Suzuki (5.0%), from each company\'s own shareholder disclosures.' },
+  { q: 'Did Honda and Nissan merge?', a: 'No. They signed a memorandum of understanding to study a merger on December 23, 2024, and agreed to terminate it on February 13, 2025.' },
+  { q: 'Who owns Mitsubishi Motors?', a: 'It is an independent listed company; Nissan is its largest shareholder with 26.67%, followed by Mitsubishi Corporation with 22.23% (September 2026).' },
+  { q: 'What happened to Scion and Suzuki cars?', a: 'Toyota folded Scion back into the Toyota brand in 2016, rebadging the 2017 models as Toyotas. Suzuki stopped selling cars in the continental US after American Suzuki filed for Chapter 11 in November 2012; it still sells motorcycles, ATVs and marine engines here.' },
+];
+const sources = [
+  { label: 'Acura: 40 years (launch March 27, 1986)', url: 'https://acuranews.com/en-US/releases/acura-celebrates-40-years-of-precision-crafted-performance' },
+  { label: 'Toyota: history, Lexus US launch (September 1989)', url: 'https://www.toyota-global.com/company/history_of_toyota/75years/text/leaping_forward_as_a_global_corporation/chapter2/section3/item5_a.html' },
+  { label: 'Infiniti: brand history (November 8, 1989)', url: 'https://usa.infinitinews.com/en-US/releases/release-a956b62824a946ce9b7c67fa7d9e4947-infiniti-history' },
+  { label: 'Subaru: major shareholders', url: 'https://subaru.co.jp/en/ir/stock/quote.html' },
+  { label: 'Mazda: shareholder information', url: 'https://www.mazda.com/en/investors/stockinfo/situation/' },
+  { label: 'Suzuki: principal shareholders', url: 'https://www.globalsuzuki.com/ir/stock/stockSituation/index.html' },
+  { label: 'Mitsubishi Motors: stock overview and major shareholders', url: 'https://www.mitsubishi-motors.com/en/investors/stockinfo/overview.html' },
+  { label: 'Nissan: corporate governance report (Renault shareholding)', url: 'https://www.nissan-global.com/EN/COMPANY/GOVERNANCE/ASSETS/PDF/g_report.pdf' },
+  { label: 'Honda: merger MOU with Nissan (Dec 23, 2024)', url: 'https://global.honda/en/newsroom/news/2024/c241223beng.html' },
+  { label: 'Honda: termination of the MOU (Feb 13, 2025)', url: 'https://global.honda/en/newsroom/news/2025/c250213aeng.html' },
+  { label: 'Toyota: Scion transitions to Toyota (Feb 2016)', url: 'https://pressroom.toyota.com/scion-transition-toyota/' },
+  { label: 'Suzuki: US automobile distribution discontinued (Nov 2012)', url: 'https://www.globalsuzuki.com/globalnews/2012/1106.html' },
+  { label: 'Toyota: company profile', url: 'https://global.toyota/en/company/profile/overview/' },
+  { label: 'Honda: company overview', url: 'https://global.honda/en/about/overview.html' },
+  { label: 'Nissan: company profile', url: 'https://www.nissan-global.com/EN/COMPANY/PROFILE/' },
+  { label: 'Mazda: corporate outline', url: 'https://www.mazda.com/en/about/outline/' },
+  { label: 'Subaru: corporate profile (founded 1953 as Fuji Heavy Industries)', url: 'https://www.subaru.co.jp/en/outline/profile.html' },
+  { label: 'Mitsubishi Motors: company profile', url: 'https://www.mitsubishi-motors.com/en/company/profile/' },
+  { label: 'Renault Group: key figures (Nissan\'s 15% stake)', url: 'https://www.renaultgroup.com/en/finance/key-figures/' },
+  { label: 'Nissan: alliance restructuring (Nov 8, 2023)', url: 'https://global.nissannews.com/en/releases/231108-03-e' },
+  { label: 'Mitsubishi Motors: end of US vehicle production (Normal, IL, 2015)', url: 'https://www.mitsubishi-motors.com/content/dam/com/ir_en/pdf/fact/2015/fact_2015_08.pdf' },
+  { label: 'Consumer Reports: Who Makes the Most Reliable Cars (December 2026)', url: 'https://www.consumerreports.org/cars/car-reliability-owner-satisfaction/who-makes-the-most-reliable-cars-a7824554938/' },
+  { label: 'iSeeCars: Longest Lasting Car Brands Study, 2026', url: 'https://www.iseecars.com/longest-lasting-car-brands-study' },
+  { label: 'Daihatsu: becomes a wholly owned Toyota subsidiary (Toyota report, 2016)', url: 'https://www.toyota-global.com/pages/contents/investors/ir_library/toyota_report/2017/pdf/summary.pdf' },
+  { label: 'Toyota Motor North America: 2025 US sales', url: 'https://pressroom.toyota.com/toyota-motor-north-america-reports-2025-u-s-sales-results/' },
+  { label: 'American Honda: 2025 US sales', url: 'https://hondanews.com/en-US/releases/release-cf005034e20eb27505fd8e6bbb00c075-american-honda-rides-record-sales-of-light-trucks-and-electrified-models-to-post-sales-increase-in-2025' },
+  { label: 'Nissan: December 2025 sales (US full year, Nissan and Infiniti)', url: 'https://www.nissan-global.com/JP/IR/PERFORMANCE/ASSETS/2025/PDF/Nissan_Sales_202512.pdf' },
+  { label: 'Mazda: full-year 2025 US sales', url: 'https://news.mazdausa.com/2026-01-05-Mazda-Reports-December-Sales-and-Strong-Full-Year-2025-Sales-Results' },
+  { label: 'Subaru: December 2025 sales release', url: 'https://s3.amazonaws.com/subarumedia.iconicweb.com/mediasite/attachments/Subaru_December_2025_Sales_Release_FINAL.pdf' },
+  { label: 'Mitsubishi Motors: Q4 and full-year 2025 US sales', url: 'https://www.prnewswire.com/news-releases/mitsubishi-motors-reports-q4-full-year-2025-sales-302652800.html' },
+  { label: 'Subaru: Indiana hybrid production (Lafayette plant)', url: 'https://media.subaru.com/pressrelease/2419/1/subaru-indiana-automotive-begins-hybrid-production' },
+  { label: 'Nissan and Infiniti: Cars.com 2026 American-Made Index (US plants)', url: 'https://usa.nissannews.com/en-US/releases/six-nissan-and-infiniti-models-recognized-in-2026-carscom-american-made-index' },
+  { label: 'Mazda Toyota Manufacturing: one millionth vehicle', url: 'https://pressroom.toyota.com/thanks-a-million-mazda-toyota-manufacturing-celebrates-one-millionth-vehicle-by-giving-back-to-community/' },
+];
+---
+<Guide
+  slug="japanese-car-brands"
+  title="Japanese Car Brands: Who Owns Lexus, Acura, Infiniti, Subaru and Mazda?"
+  h1="Japanese Car Brands and Who Owns Them"
+  description="Every Japanese car brand sold in the US and who owns it: Lexus is Toyota's luxury brand, Acura is Honda's, Infiniti is Nissan's. Toyota holds 21% of Subaru and 5% of Mazda. Founding dates, US plants and 2025 US sales."
+  answer="Nine Japanese car brands are sold in the US, from six companies. <strong>Lexus is Toyota's luxury brand</strong>, <strong>Acura is Honda's</strong> (launched in 1986, the first Japanese luxury brand) and <strong>Infiniti is Nissan's</strong>. <strong>Subaru, Mazda and Mitsubishi</strong> are independent, but <strong>Toyota owns 21.46% of Subaru</strong> and 5.1% of Mazda, and <strong>Nissan owns 26.67% of Mitsubishi</strong>. Honda and Nissan discussed a merger in 2024 and called it off in February 2025."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Japanese car brands', 'Toyota', 'Honda', 'Nissan']}
+  briefInterest="Japanese car" briefHeading="Shopping for a used Japanese car?"
+  related={[{ href: '/used-japanese-cars', label: 'Used Japanese cars in stock' }]}
+>
+  <h2>All Japanese car brands in the US</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Ownership from each company's latest shareholder disclosure (2026). Founding year and headquarters from company profiles (Subaru's parent was founded as Fuji Heavy Industries). 2025 US sales from each brand's year-end US sales release.</caption>
+      <thead><tr><th scope="col">Brand</th><th scope="col">Owner</th><th scope="col">Parent founded, HQ</th><th scope="col">Builds in the US?</th><th scope="col">2025 US sales</th></tr></thead>
+      <tbody>{brands.map(([b, o, f, us, n]) => <tr><th scope="row">{b}</th><td>{o}</td><td>{f}</td><td>{us}</td><td>{num(n)}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>The luxury brands: Lexus, Acura and Infiniti</h2>
+  <p>All three launched in the US in the late 1980s. <strong>Acura</strong> came first, on March 27, 1986, with 60 dealers. <strong>Lexus</strong> followed in September 1989 with the LS 400 and ES 250, and <strong>Infiniti</strong> opened its first 51 dealers on November 8, 1989. Each is a division of its parent, not a separate company, and they share plants with the mainstream brand: the Acura MDX is built next to the CR-V in Ohio, and the Lexus TX next to the Highlander and Sienna in Indiana.</p>
+  <p>Lexus outsells the other two by a wide margin: 370,260 US sales in 2025, its best year ever, against 133,433 for Acura and 52,846 for Infiniti.</p>
+
+  <h2>Toyota's partners: Subaru, Mazda and Suzuki</h2>
+  <p>Toyota does not own Subaru or Mazda, but it is tied to both. It is Subaru's largest shareholder at 21.46%, and owns 5.1% of Mazda and 5.0% of Suzuki. Mazda and Toyota also run a factory together: Mazda Toyota Manufacturing in Huntsville, Alabama builds the Mazda CX-50 and the Toyota Corolla Cross. Daihatsu, which does not sell cars in the US, is a wholly owned Toyota subsidiary.</p>
+
+  <h2>Nissan, Renault and Mitsubishi</h2>
+  <p>Nissan and Renault of France own shares in each other. After the alliance was restructured in 2023, Renault holds 17.1% of Nissan directly, with another 18.7% placed in a French trust that votes neutrally, while Nissan holds 15% of Renault. Nissan in turn is Mitsubishi Motors' largest shareholder, with 26.67%. Honda and Nissan agreed in December 2024 to study combining under a joint holding company, then terminated the talks in February 2025.</p>
+
+  <h2>Which Japanese brand is most reliable?</h2>
+  <p>Honda (64) and Toyota (63) top Consumer Reports' December 2026 predicted-reliability ranking, with Lexus and Acura (61) next, then Subaru and Nissan (60). For lifespan, iSeeCars' 2026 study puts Toyota first, with a 19.7% chance of reaching 250,000 miles, ahead of Lexus (14.4%), Honda (13.3%) and Acura (9.5%). Model-by-model figures are in <a href="/guides/how-long-do-toyotas-last">how long Toyotas last</a> and <a href="/guides/how-long-do-hondas-last">how long Hondas last</a>; plants are in <a href="/guides/where-are-toyotas-made">where Toyotas are made</a> and <a href="/guides/where-are-hondas-made">where Hondas are made</a>.</p>
+</Guide>
