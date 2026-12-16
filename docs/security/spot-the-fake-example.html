@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the fake — phishing training example (collects nothing)</title>
+<style>
+  :root { --flag:#c81e1e; --ink:#0b1b2b; --muted:#5a6b7b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:#eef2f6; }
+  .banner { background:#fde68a; border-bottom:3px solid #d97706; padding:14px 18px; text-align:center; font-weight:700; }
+  .banner small { display:block; font-weight:500; color:#7c5a00; margin-top:3px; }
+  .stage { max-width:1040px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns: 1.1fr 1fr; gap:28px; align-items:start; }
+  @media (max-width:820px){ .stage{ grid-template-columns:1fr; } }
+  .mock { background:#fff; border:1px solid #d6dee6; border-radius:12px; overflow:hidden; box-shadow:0 6px 24px rgba(11,27,43,.08); }
+  .fakebar { display:flex; align-items:center; gap:8px; background:#f1f4f7; border-bottom:1px solid #d6dee6; padding:8px 12px; font-size:13px; color:#334; }
+  .fakebar .url { flex:1; background:#fff; border:1px solid #cdd7e0; border-radius:14px; padding:5px 10px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .pad { padding:26px 28px 30px; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:.3px; }
+  .logo span{ color:#1d4ed8; }
+  .alert { margin:16px 0; background:#fef2f2; border:1px solid #f3c2c2; color:#7a1414; padding:10px 12px; border-radius:8px; font-size:14px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:14px 0 5px; }
+  input { width:100%; padding:10px 12px; border:1px solid #cdd7e0; border-radius:8px; font-size:15px; background:#f8fafc; }
+  .btn { margin-top:18px; width:100%; padding:11px; border:0; border-radius:8px; background:#1d4ed8; color:#fff; font-size:15px; font-weight:600; cursor:not-allowed; opacity:.85; }
+  .foot { margin-top:14px; font-size:12px; color:var(--muted); text-align:center; }
+  .flags { }
+  .flags h2 { font-size:16px; margin:0 0 10px; }
+  .flag { background:#fff; border:1px solid #e3b5b5; border-left:5px solid var(--flag); border-radius:8px; padding:12px 14px; margin:0 0 12px; }
+  .flag b { color:var(--flag); }
+  .num { display:inline-block; min-width:22px; height:22px; line-height:22px; text-align:center; background:var(--flag); color:#fff; border-radius:50%; font-size:12px; font-weight:700; margin-right:6px; }
+  .tag { display:inline-block; background:var(--flag); color:#fff; font-size:11px; font-weight:700; border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:middle; }
+  .safe { background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:14px 16px; margin:18px 16px 32px; max-width:1008px; margin-inline:auto; }
+  .safe b{ color:#047857; }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  ⚠️ TRAINING EXAMPLE — THIS IS A FAKE LOGIN PAGE USED TO TEACH STAFF WHAT PHISHING LOOKS LIKE
+  <small>It belongs to a made-up company, it is not online, and it collects nothing. The form does not work on purpose.</small>
+</div>
+
+<div class="stage">
+
+  <!-- The mock phishing page, with red-flag markers baked in -->
+  <div class="mock" aria-label="Example of a fake login page">
+    <div class="fakebar">
+      🔓 <span class="url">http://northgate-auto-portal<b style="color:#c81e1e">-secure-login.com</b>/signin <span class="tag">flag 1</span></span>
+    </div>
+    <div class="pad">
+      <div class="logo">Northgate <span>Auto Group</span> <span style="font-size:12px;color:#5a6b7b">(fictional)</span></div>
+      <div class="alert">Your staff portal session has expired. Re-verify within <b>20 minutes</b> or your account will be locked. <span class="tag">flag 2</span></div>
+
+      <form onsubmit="return false;" aria-hidden="false">
+        <label>Work email</label>
+        <input type="text" value="" placeholder="you@northgateauto.com" disabled>
+        <label>Password <span class="tag">flag 3</span></label>
+        <input type="password" value="" placeholder="Enter your password" disabled>
+        <button type="button" class="btn" disabled>Sign in to restore access</button>
+      </form>
+
+      <p class="foot">Can't sign in? <u>Click here to contact IT</u> <span class="tag">flag 4</span></p>
+      <p class="foot" style="color:#9aa7b4">This mock page is for training. Inputs are disabled; nothing is sent or stored.</p>
+    </div>
+  </div>
+
+  <!-- The teaching callouts -->
+  <div class="flags">
+    <h2>What gives it away</h2>
+
+    <div class="flag"><span class="num">1</span><b>Look-alike web address.</b>
+      The real portal would be on the company's own domain. This one adds
+      <code>-secure-login.com</code> and uses <code>http://</code>, not <code>https://</code>.
+      Always read the address <i>after</i> the real domain name — attackers bolt words
+      like "secure", "verify" or "portal" onto a domain they own.</div>
+
+    <div class="flag"><span class="num">2</span><b>Urgency and a threat.</b>
+      "Expires in 20 minutes," "account will be locked." Pressure is designed to make
+      you act before you think. Real systems don't punish you for pausing.</div>
+
+    <div class="flag"><span class="num">3</span><b>It wants your password.</b>
+      A link in an email that drops you on a login screen is the classic trap. Reach
+      the real portal through your own bookmark, never through an email or text link.</div>
+
+    <div class="flag"><span class="num">4</span><b>The "contact IT" link is bait too.</b>
+      On a real phish, every link points back to the attacker. Hover (don't click) to
+      see where a link truly goes, and verify through a channel you already trust.</div>
+
+    <div class="flag"><span class="num">5</span><b>Not shown, but check the sender.</b>
+      The email that led here would come from a look-alike address. Hover over the
+      sender's name to see the real address before you trust it.</div>
+  </div>
+</div>
+
+<div class="safe">
+  <b>If you ever land on a page like this:</b> don't type anything. Close the tab,
+  open the real site from your bookmark, and report the message to IT. If you already
+  entered a password, change it immediately and tell your manager — fast reporting is
+  never punished.
+</div>
+
+</body>
+</html>
