@@ -48,7 +48,7 @@ const avgMiles = n ? list.reduce((s, v) => s + v.miles, 0) / n : 0;
     </section>
     <Faq items={c.faq} heading="Questions buyers ask" />
     <div class="mt-12"><Brief heading={`Check availability on used ${b.short}`} /></div>
-    <p class="mt-6">Other body types: {BODIES.filter((x) => x.slug !== slug).map((x, i) => <>{i ? ' · ' : ''}<a href={`/${x.slug}`}>{x.short}</a></>)}</p>
+    <p class="mt-6">Also browse: {BODIES.filter((x) => x.slug !== slug).map((x, i) => <>{i ? ' · ' : ''}<a href={`/${x.slug}`}>{x.short}</a></>)}</p>
     <Sources items={c.sources} checked="December 8, 2026" />
   </article>
 </Base>

@@ -1,0 +1,122 @@
+---
+// Lookup guide: Toyota towing capacity by model and year (2016–2026), from Toyota
+// press releases, toyota.com eBrochures and owner's manuals. Research:
+// docs/research/japanese-brands-sources.md (towing section).
+import Guide from '../../layouts/Guide.astro';
+import TowChart, { type TowRow } from '../../components/TowChart.astro';
+import { num } from '../../lib/format';
+
+const pr = (p: string) => `https://pressroom.toyota.com/${p}/`;
+const eb = (y: number, m: string) => `https://www.toyota.com/content/dam/toyota/brochures/pdf/${y}/${m}_ebrochure.pdf`;
+
+// Tacoma columns: max | V6 (2016–23) or i-FORCE 2.4T (2024+) | 4-cylinder / SR | i-FORCE MAX hybrid
+const tacoma: TowRow[] = [
+  { year: '2016–2018', sub: '3rd gen', values: [6800, 6800, undefined, null], note: 'V6 with the optional V6 Tow Package' },
+  { year: '2019–2020', values: [6800, 6800, undefined, null], note: 'Tow Package standard on every V6' },
+  { year: '2021–2023', values: [6800, 6800, 3500, null], note: 'Access Cab 4x2 V6 automatic; Double Cab 6,700 (4x2) / 6,400 (4x4)' },
+  { year: '2024', sub: '4th gen', values: [6500, 6500, 3500, 6000], note: 'XtraCab SR5 and PreRunner; Double Cab 6,000–6,400' },
+  { year: '2025–2026', values: [6500, undefined, undefined, undefined], note: 'Toyota\'s releases give only the maximum' },
+];
+// Tundra columns: max | 5.7 V8 (to 2021) or i-FORCE (2022+) | i-FORCE MAX hybrid
+const tundra: TowRow[] = [
+  { year: '2016–2017', sub: '2nd gen', values: [10500, 10500, null], note: '5.7 V8 Regular Cab 4x2' },
+  { year: '2018–2021', values: [10200, 10200, null], note: '5.7 V8 (Regular Cab dropped for 2018)' },
+  { year: '2022–2025', sub: '3rd gen', values: [12000, 12000, 11450], note: 'SR5 Double Cab, 6.5-ft bed, 4x2; SR grade 8,300' },
+  { year: '2026', values: [12000, undefined, undefined], note: 'Hitch and connector now standard on every grade' },
+];
+// [model, years, max lb, configuration / notes]
+const summary: [string, string, number | null, string][] = [
+  ['Tundra', '2022–2026', 12000, 'i-FORCE SR5 Double Cab 4x2; hybrid i-FORCE MAX up to 11,450'],
+  ['Sequoia', '2023–2026', 9520, 'SR5 4x2 (all i-FORCE MAX hybrid); 4x4 SR5 9,120'],
+  ['Sequoia', '2016–2022', 7400, '4x2; 4x4 7,100'],
+  ['Tacoma', '2016–2023', 6800, 'V6 with Tow Package; 4-cylinder 3,500 (2021–2023)'],
+  ['Tacoma', '2024–2026', 6500, 'i-FORCE 2.4 turbo; i-FORCE MAX hybrid 6,000'],
+  ['4Runner', '2025–2026', 6000, 'New generation; hitch standard'],
+  ['4Runner', '2016–2024', 5000, 'Every grade, hitch receiver standard'],
+  ['Highlander', '2016–2026', 5000, 'V6 through 2022, 2.4 turbo from 2023; Hybrid 3,500 (2020 on)'],
+  ['Grand Highlander', '2024–2026', 5000, 'Gas and Hybrid MAX; regular Hybrid 3,500'],
+  ['Sienna', '2016–2026', 3500, 'V6 to 2020, hybrid from 2021'],
+  ['RAV4', '2026', 3500, 'New hybrid-only generation, AWD XLE and up; FWD and LE AWD 1,750'],
+  ['RAV4', '2021–2024', 3500, 'Adventure and TRD Off-Road only; other gas 1,500, Hybrid 1,750, Prime 2,500'],
+  ['Camry', '2016–2017', null, 'Toyota does not recommend towing (owner\'s manual)'],
+];
+
+const faq = [
+  { q: 'How much can a Toyota Tacoma tow?', a: 'Up to 6,800 lb for 2016–2023 (V6 with the Tow Package; Access Cab 4x2 automatic for 2021–2023) and up to 6,500 lb for the 2024 and later Tacoma with the i-FORCE 2.4 turbo. The 2024 i-FORCE MAX hybrid is rated at 6,000 lb, and four-cylinder models at 3,500 lb.' },
+  { q: 'How much can a Toyota Tundra tow?', a: 'Up to 12,000 lb for 2022 and later (i-FORCE, SR5 Double Cab 4x2), and 11,450 lb with the i-FORCE MAX hybrid. A 2018–2021 Tundra with the 5.7 V8 is rated at 10,200 lb, and a 2016–2017 Regular Cab 4x2 at 10,500 lb.' },
+  { q: 'How much can a Toyota 4Runner tow?', a: '5,000 lb for the 2016–2024 4Runner, on every grade, and 6,000 lb for the new 2025 and later model.' },
+  { q: 'How much can a Toyota Highlander tow?', a: '5,000 lb with the gas engine (V6 to 2022, 2.4 turbo from 2023) and 3,500 lb for the Highlander Hybrid. The Grand Highlander is rated at 5,000 lb (gas and Hybrid MAX) or 3,500 lb (regular Hybrid).' },
+  { q: 'How much can a Toyota RAV4 tow?', a: 'For 2021–2024, 1,500 lb for most gas models, 1,750 lb for the Hybrid, 2,500 lb for the RAV4 Prime and 3,500 lb for the Adventure and TRD Off-Road. The new 2026 RAV4 is rated at up to 3,500 lb with AWD on XLE and higher grades.' },
+  { q: 'How much can a Toyota Sequoia tow?', a: '9,520 lb for 2023 and later (SR5 4x2) and 7,400 lb for 2016–2022 (4x2).' },
+  { q: 'Can a Toyota Camry tow?', a: 'Toyota\'s 2016–2017 Camry owner\'s manuals say "Toyota does not recommend towing a trailer with your vehicle." Later brochures list no towing figure; check the owner\'s manual for the exact car.' },
+];
+const sources = [
+  { label: 'Toyota: 2016 Tacoma (V6 Tow Package, SAE J2807)', url: pr('2016-toyota-tacoma-debut-aug17') },
+  { label: 'Toyota: 2019 Tacoma (Tow Package standard on V6)', url: pr('2019-toyota-tacoma-adds-style-capability-with-new-sx-package-and-trd-pro') },
+  { label: 'Toyota: 2021 Tacoma eBrochure (towing by cab and drive)', url: eb(2021, 'tacoma') },
+  { label: 'Toyota: 2024 Tacoma eBrochure (towing by grade)', url: eb(2024, 'tacoma') },
+  { label: 'Toyota: 2024 Tacoma i-FORCE MAX', url: pr('legendary-performance-modern-power-2024-toyota-tacoma-with-i-force-max') },
+  { label: 'Toyota: 2016 Tundra', url: pr('2016-toyota-tundra-debut') },
+  { label: 'Toyota: 2018 Tundra', url: pr('2018-toyota-tundra-full-size-pickup-does-everything-big-way') },
+  { label: 'Toyota: 2022 Tundra eBrochure', url: eb(2022, 'tundra') },
+  { label: 'Toyota: 2025 Tundra eBrochure', url: eb(2025, 'tundra') },
+  { label: 'Toyota: 2026 Tundra', url: pr('2026-toyota-tundra-a-bold-new-chapter-in-full-size-pickup-excellence') },
+  { label: 'Toyota: 2021 Sequoia eBrochure', url: eb(2021, 'sequoia') },
+  { label: 'Toyota: 2023 Sequoia eBrochure', url: eb(2023, 'sequoia') },
+  { label: 'Toyota: 2016 4Runner', url: pr('2016-toyota-4runner-debut') },
+  { label: 'Toyota: 2024 4Runner eBrochure', url: eb(2024, '4runner') },
+  { label: 'Toyota: all-new 2025 4Runner', url: pr('the-all-new-2025-toyota-4runner-the-icon-that-inspires-exploration') },
+  { label: 'Toyota: 2016 Highlander', url: pr('2016-toyota-highlander-debut') },
+  { label: 'Toyota: 2024 Highlander eBrochure', url: eb(2024, 'highlander') },
+  { label: 'Toyota: 2024 Grand Highlander eBrochure', url: eb(2024, 'grandhighlander') },
+  { label: 'Toyota: 2024 Sienna eBrochure', url: eb(2024, 'sienna') },
+  { label: 'Toyota: 2021 RAV4 eBrochure', url: eb(2021, 'rav4') },
+  { label: 'Toyota: 2021 RAV4 Prime eBrochure', url: eb(2021, 'rav4prime') },
+  { label: 'Toyota: all-new 2026 RAV4', url: pr('three-two-one-toyota-debuts-amazing-all-new-rav4') },
+  { label: 'Toyota: 2016 Camry owner\'s manual (towing)', url: 'https://assets.sia.toyota.com/publications/en/om-s/OM33C34U/pdf/OM33C34U.pdf' },
+];
+---
+<Guide
+  slug="toyota-towing-capacity"
+  title="Toyota Towing Capacity by Model and Year (Tacoma, Tundra, 4Runner, Highlander, RAV4)"
+  h1="Toyota Towing Capacity by Model"
+  description="Toyota towing capacity by model and year from Toyota's own specs: Tundra up to 12,000 lb, Sequoia 9,520, Tacoma 6,800 (2016–2023) or 6,500 (2024+), 4Runner 5,000–6,000, Highlander 5,000, Sienna 3,500, RAV4 1,500–3,500."
+  answer="The Toyota that tows the most is the <strong>2022 and later Tundra, at up to 12,000 lb</strong>, followed by the <strong>2023+ Sequoia (9,520 lb)</strong>. The <strong>Tacoma</strong> is rated at up to <strong>6,800 lb for 2016–2023</strong> and <strong>6,500 lb from 2024</strong>. The <strong>4Runner</strong> tows 5,000 lb (6,000 lb from 2025), the <strong>Highlander</strong> 5,000 lb (Hybrid 3,500), the <strong>Sienna</strong> 3,500 lb, and most <strong>RAV4s</strong> 1,500–1,750 lb, or 3,500 lb for the Adventure, TRD Off-Road and 2026 AWD models."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Toyota', 'Towing capacity', 'Toyota Tacoma', 'Toyota Tundra']}
+  briefInterest="Toyota truck or SUV" briefHeading="Tell us what you want to tow"
+  related={[{ href: '/used-trucks', label: 'Used trucks in stock' }, { href: '/used-japanese-cars', label: 'Used Toyotas and other Japanese cars' }]}
+>
+  <h2>Every Toyota's maximum towing capacity</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Highest rating Toyota published for each model and period, from Toyota press releases, toyota.com eBrochures and owner's manuals. Toyota rates its trucks and SUVs to SAE J2807 and the maximums assume the right hitch and equipment.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Years</th><th scope="col">Max towing</th><th scope="col">Configuration</th></tr></thead>
+      <tbody>{summary.map(([m, y, lb, c]) => <tr><th scope="row">{m}</th><td>{y}</td><td>{lb ? <strong>{num(lb)} lb</strong> : 'Not recommended'}</td><td>{c}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>Tacoma towing capacity by year</h2>
+  <TowChart caption="Toyota Tacoma maximum towing by model year and engine." columns={['Max', 'V6 / i-FORCE', '4-cylinder / SR', 'i-FORCE MAX']} rows={tacoma} noteHeading="Configuration" />
+  <p>The third-generation Tacoma (2016–2023) reaches 6,800 lb only with the 3.5 V6 and the Tow Package, which became standard on every V6 for 2019. The rating also depends on cab and drive: the 2021–2023 Double Cab is rated at 6,700 lb in 4x2 form and 6,400 lb as a 4x4. The redesigned 2024 Tacoma tops out slightly lower, at 6,500 lb, and the i-FORCE MAX hybrid, despite its extra torque, is rated at 6,000 lb.</p>
+
+  <h2>Tundra towing capacity by year</h2>
+  <TowChart caption="Toyota Tundra maximum towing by model year and engine." columns={['Max', '5.7 V8 / i-FORCE', 'i-FORCE MAX']} rows={tundra} noteHeading="Configuration" />
+  <p>The 2022 Tundra replaced the 5.7 V8 with twin-turbo V6 power and raised the maximum to 12,000 lb, about 1,800 lb more than the last V8 trucks. As with the Tacoma, the hybrid i-FORCE MAX is rated a little lower than the standard engine, at 11,450 lb, and the base SR grade much lower, at 8,300 lb.</p>
+
+  <h2>Toyota SUVs and the Sienna</h2>
+  <ul>
+    <li><strong>Sequoia:</strong> 7,400 lb (2016–2022, 4x2) and 9,520 lb for the hybrid-only 2023+ model.</li>
+    <li><strong>4Runner:</strong> 5,000 lb on every 2016–2024 grade, 6,000 lb from 2025.</li>
+    <li><strong>Highlander and Grand Highlander:</strong> 5,000 lb with gas power, 3,500 lb as a regular hybrid; the Grand Highlander Hybrid MAX keeps 5,000 lb.</li>
+    <li><strong>Sienna:</strong> 3,500 lb every year. Check that a hitch is actually fitted; on the 2024 Sienna, Toyota notes that fitting its tow hitch means removing or disabling the hands-free liftgate kick sensor.</li>
+    <li><strong>RAV4:</strong> light towing only for most years. The hitch was an option on 2021–2024 models.</li>
+  </ul>
+
+  <h2>Before you tow with a used Toyota</h2>
+  <ul>
+    <li>Check for a factory hitch and wiring, and on a Tacoma or Tundra, the cab, bed and drive, which change the rating.</li>
+    <li>Use the trailer and payload figures on the door-jamb label and in the owner's manual for that exact truck.</li>
+    <li>For heavier trailers, compare the <a href="/guides/ram-1500-towing-capacity-by-year">Ram 1500 towing chart</a>, rated up to 12,750 lb.</li>
+  </ul>
+</Guide>

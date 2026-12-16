@@ -1,0 +1,85 @@
+---
+// Lookup guide: how long Toyotas last, by model, from the iSeeCars 2026 Longest
+// Lasting Cars study (modeled chance of reaching 250,000 miles), with reliability
+// context from Consumer Reports and J.D. Power. Research: docs/research/japanese-brands-sources.md.
+import Guide from '../../layouts/Guide.astro';
+
+const AVG = 5.4; // iSeeCars 2026: average vehicle's chance of reaching 250,000 miles
+// [model, % chance of reaching 250k, note]
+const rows: [string, number, string][] = [
+  ['Toyota Sequoia', 42.3, '#1 of all vehicles; #1 full-size SUV'],
+  ['Toyota 4Runner', 33.1, '#3 overall; #1 midsize SUV'],
+  ['Toyota Tundra', 28.2, '#5 overall; #1 full-size pickup'],
+  ['Toyota Tacoma', 25.0, '#6 overall; #1 midsize pickup'],
+  ['Toyota Avalon', 23.2, '#8 overall; #1 large car'],
+  ['Toyota Highlander Hybrid', 20.7, '#9 overall'],
+  ['Toyota Avalon Hybrid', 17.4, '#13 overall'],
+  ['Toyota Highlander', 12.3, '#23 overall'],
+  ['Toyota Prius', 11.5, '#25 overall'],
+  ['Toyota Camry Hybrid', 11.5, '#26 overall'],
+  ['Toyota Camry', 8.8, '#1 midsize car'],
+  ['Toyota RAV4', 7.9, '#15 SUV'],
+  ['Toyota RAV4 Hybrid', 5.9, '#21 SUV'],
+  ['Toyota Corolla', 5.4, '#16 passenger car'],
+];
+const lexus: [string, number][] = [['Lexus LS', 38.8], ['Lexus RX Hybrid', 28.9], ['Lexus GX', 23.3], ['Lexus IS', 17.5], ['Lexus RX', 12.8], ['Lexus RC', 10.3], ['Lexus ES Hybrid', 5.1], ['Lexus ES', 4.1]];
+const x = (p: number) => `${(p / AVG).toFixed(1)}×`;
+
+const faq = [
+  { q: 'How many miles does a Toyota last?', a: 'Longer than any other brand\'s cars: Toyotas are the most likely of any brand to reach 250,000 miles. iSeeCars puts the brand-wide chance at 19.7%, against 5.4% for the average vehicle, and the trucks and truck-based SUVs score highest.' },
+  { q: 'How long does a Toyota Camry last?', a: 'The Camry has an 8.8% chance of reaching 250,000 miles in iSeeCars\' 2026 study, the best of any midsize car and about 1.6 times the 5.4% average. The Camry Hybrid does better, at 11.5%.' },
+  { q: 'How long does a Toyota Corolla last?', a: 'iSeeCars gives the Corolla a 5.4% chance of reaching 250,000 miles, exactly the all-vehicle average and above the 3.4% passenger-car average. The Corolla also received one of J.D. Power\'s 2026 model-level dependability awards.' },
+  { q: 'How long does a Toyota Tacoma last?', a: 'The Tacoma has a 25.0% chance of reaching 250,000 miles, the highest of any midsize pickup and 4.6 times the average vehicle.' },
+  { q: 'Which Toyota lasts the longest?', a: 'The Sequoia full-size SUV, with a 42.3% chance of reaching 250,000 miles, the highest of any vehicle in iSeeCars\' 2026 study. The 4Runner (33.1%) and Tundra (28.2%) follow.' },
+  { q: 'Are Toyotas reliable?', a: 'Yes, by every major measure. Toyota is second in Consumer Reports\' December 2026 brand reliability ranking (63 out of 100, one point behind Honda), and in J.D. Power\'s 2026 Vehicle Dependability Study it scored 185 problems per 100 three-year-old vehicles, better than the industry average of 204.' },
+];
+const sources = [
+  { label: 'iSeeCars: Longest Lasting Cars Study, 2026 (chance of reaching 250,000 miles)', url: 'https://www.iseecars.com/longest-lasting-cars-study' },
+  { label: 'iSeeCars: Longest Lasting Car Brands Study, 2026', url: 'https://www.iseecars.com/longest-lasting-car-brands-study' },
+  { label: 'Consumer Reports: Who Makes the Most Reliable Cars (December 2026)', url: 'https://www.consumerreports.org/cars/car-reliability-owner-satisfaction/who-makes-the-most-reliable-cars-a7824554938/' },
+  { label: 'J.D. Power 2026 U.S. Vehicle Dependability Study (release text via CarPro)', url: 'https://www.carpro.com/blog/j.d.-power-2026-vehicle-dependability-study-results' },
+  { label: 'NHTSA: Vehicle Survivability and Travel Mileage Schedules (DOT HS 809 952, 2006)', url: 'https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/809952' },
+];
+---
+<Guide
+  slug="how-long-do-toyotas-last"
+  title="How Long Do Toyotas Last? Miles by Model (Camry, Corolla, Tacoma, RAV4)"
+  h1="How Long Do Toyotas Last?"
+  description="How long Toyotas last, by model: chance of reaching 250,000 miles from iSeeCars' 2026 study. Sequoia 42.3%, 4Runner 33.1%, Tacoma 25.0%, Camry 8.8%, Corolla 5.4%, against a 5.4% average."
+  answer="Toyotas last longer than any other brand: <strong>a Toyota has a 19.7% chance of reaching 250,000 miles</strong>, against 5.4% for the average vehicle (iSeeCars, 2026). The longest-lasting are the <strong>Sequoia (42.3%)</strong>, <strong>4Runner (33.1%)</strong>, <strong>Tundra (28.2%)</strong> and <strong>Tacoma (25.0%)</strong>. Cars score lower: <strong>Camry 8.8%</strong> and <strong>Corolla 5.4%</strong>, which is still at or above average."
+  faq={faq} sources={sources} updated="2026-12-16"
+  about={['Toyota', 'Vehicle reliability', 'Used car']}
+  briefInterest="Toyota" briefHeading="Looking for a Toyota that will go the distance?"
+  related={[{ href: '/used-japanese-cars', label: 'Used Toyotas and other Japanese cars in stock' }]}
+>
+  <h2>How long each Toyota lasts: chance of reaching 250,000 miles</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">iSeeCars Longest Lasting Cars Study, September 2026: modeled probability that a vehicle reaches 250,000 miles, from odometer readings of over 395 million cars. Average vehicle: {AVG}%. Models discontinued before the 2022 model year are excluded.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Chance of 250,000+ miles</th><th scope="col">vs. average</th><th scope="col">Ranking</th></tr></thead>
+      <tbody>{rows.map(([m, p, n]) => <tr><th scope="row">{m}</th><td><strong>{p.toFixed(1)}%</strong></td><td>{x(p)}</td><td>{n}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p>The pattern is clear: Toyota's pickups and truck-based SUVs score highest, and every Toyota in the study is at or above the all-vehicle average. Its hybrids beat the gas versions of the same car (Camry Hybrid 11.5% vs. Camry 8.8%; Highlander Hybrid 20.7% vs. 12.3%). The RAV4 Hybrid is the exception, slightly behind the gas RAV4.</p>
+
+  <h2>Why do Toyotas last so long?</h2>
+  <p>The studies measure outcomes, not causes, but they agree on the result. Toyota tops iSeeCars' brand ranking for the share of vehicles reaching 250,000 miles, Toyota Motor won eight of J.D. Power's 2026 model-level dependability awards (Corolla, Camry, Tacoma, Sienna, 4Runner and three Lexus models), more than any other automaker, and Consumer Reports ranks Toyota second for predicted reliability. Consumer Reports notes that Toyota would have topped its ranking without its bZ electric SUV, which scored 24 out of 100; the RAV4 Plug-in Hybrid scored 93, Toyota's best.</p>
+
+  <h2>Lexus: Toyota's luxury brand lasts too</h2>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <caption class="mb-2 text-left text-sm text-muted">Same iSeeCars 2026 study. Lexus is #2 of all brands at 14.4%, and had the best J.D. Power dependability score of any brand in 2026 (151 problems per 100 vehicles).</caption>
+      <thead><tr><th scope="col">Lexus model</th><th scope="col">Chance of 250,000+ miles</th></tr></thead>
+      <tbody>{lexus.map(([m, p]) => <tr><th scope="row">{m}</th><td>{p.toFixed(1)}%</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>How to judge a high-mileage used Toyota</h2>
+  <ul>
+    <li><strong>Records over odometer.</strong> These figures describe what is possible, not a guarantee: a 150,000-mile Tacoma with oil changes on schedule is a better buy than a neglected one at 90,000.</li>
+    <li><strong>Hybrids:</strong> ask how old the hybrid battery is and whether any coverage remains; the warranty booklet for that car has the exact terms.</li>
+    <li><strong>Trucks and 4Runners:</strong> look underneath for frame rust and off-road damage, and check for a tow hitch, which tells you how the truck was used.</li>
+    <li><strong>Recalls:</strong> each car's page lists its model-year NHTSA recalls; ask for proof the work was done.</li>
+  </ul>
+  <p>For context, a federal NHTSA study (2006) estimated a typical passenger car's lifetime at about 152,000 miles, so a Toyota past 200,000 is already well beyond normal. See <a href="/guides/how-many-miles-is-too-many-for-a-used-car">how many miles is too many for a used car</a> to compare a car's miles with its age.</p>
+</Guide>
